@@ -53,7 +53,7 @@ textarea{position:fixed;left:-9999px;top:0}
   var FN={optimal:"Optimal",baryard:"Baryard",fagelbro:"Fågelbro",janslund:"Janslund",faro:"Fårö",stromsholm:"Strömsholm",emmaboda:"Emmaboda",dala:"Dala",rotbrunna:"Rotbrunna"};var cap=function(s){s=String(s||"");return FN[s]||(s?s.charAt(0).toUpperCase()+s.slice(1):"")};
   var when=o&&o.at?new Date(o.at).toLocaleString("sv-SE",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
   var rows=[["Kund",k.name||k.company||"Okänd kund"],["Telefon",k.phone],["E-post",k.email],["Ort",[k.zip,k.city].filter(Boolean).join(" ")],
-    ["Stallet",dr?nf(dr.L)+" × "+nf(dr.W)+" mm":""],["Boxar",boxes?boxes+" st":""],["Front",cap(sp.front)],["Skickad",when]].filter(function(r){return r[1]});
+    ["Stallet",dr?nf(dr.L)+" × "+nf(dr.W)+" mm":""],["Boxar",boxes?boxes+" st":""],["Front",cap(sp.front)],["Fönster, önskemål",dr&&dr.winNote?String(dr.winNote).replace(/\s+/g," ").trim():""],["Skickad",when]].filter(function(r){return r[1]});
   c.innerHTML='<h1>Ny ritning från hemsidan</h1><p class="lead">'+(o?"Kunden har ritat sitt stall i Rita din stallinredning.":"Förfrågan kunde inte läsas här, men den går ändå att lägga in i säljportalen.")+'</p>'+
     (rows.length?'<dl>'+rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>'}).join("")+'</dl>':"")+
     (d.notes?'<p class="note">'+esc(d.notes)+'</p>':"")+
