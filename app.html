@@ -3232,20 +3232,20 @@ function toggleExtra(dr,key){const f=extraFind(dr,key);
 }
 function suggestCounts(dr){if(D.ui?.touchedN)return;const r=sizeRule(dr.front),pref=r.type==="fixed"?3500:3500;
   ["N","S"].forEach(k=>{const c=dr.cfg[k];c.auto=true;c.n=Math.max(1,Math.floor(wallAvail(dr,k)/pref));autoFill(dr,k)})}
-function boxCountScreen(k,title,inner){const dr=D.drawing,c=dr.cfg[k],bx=(dr.walls[k]||[]).filter(m=>m.t==="box"),ws=[...new Set(bx.map(m=>m.w))],r=sizeRule(dr.front),mode=c.mode==="sista"?"fast":c.mode==="per"?"per":c.mode==="fast"?"fast":"lika",minW=r.type==="fixed"?r.list[0]:r.min;
+function boxCountScreen(k,title,inner){const dr=D.drawing,c=dr.cfg[k],bx=(dr.walls[k]||[]).filter(m=>m.t==="box"),ws=[...new Set(bx.map(m=>inW246(dr,m)))],r=sizeRule(dr.front),mode=c.mode==="sista"?"fast":c.mode==="per"?"per":c.mode==="fast"?"fast":"lika",minW=r.type==="fixed"?r.list[0]:r.min;
   const sel=Math.min((D.ui.bsel||{})[k]||0,Math.max(0,bx.length-1)),rest=c.rest||0,aw=aisle(dr);
   /* v243 (Nikki 12/11): samma boxnummer som i ritningen, t.ex. 8, 9, 10 på långsida B */
   const _lay243=mode==="per"&&bx.length?layout(dr):[],bnr=(m,i)=>(_lay243.find(o=>o.k===k&&o.m.t==="box"&&(o.m===m||(m.id&&o.m.id===m.id)))||{}).nr||i+1;
-  const strip=mode==="per"&&bx.length?`<div class="wstrip" role="group" aria-label="Boxarna längs väggen">${bx.map((m,i)=>`<button type="button" class="wseg ${sel===i?"on":""}" style="flex:${m.w} 1 0" data-bsel="${k}:${i}" aria-pressed="${sel===i}"><b>Box ${bnr(m,i)}</b><span class="num">${mm(m.w)}</span></button>`).join("")}${rest>0?`<span class="wrest" style="flex:${rest} 1 0" title="Kvar mot väggen"><span class="num">${mm(rest)}</span></span>`:""}</div>
-     <div class="wsel"><span class="bwl">Box ${bnr(bx[sel],sel)}, bredd</span>${widthPick("w-box:"+k+":"+sel,bx[sel].w,dr.front)}</div>`:"";
+  const strip=mode==="per"&&bx.length?`<div class="wstrip" role="group" aria-label="Boxarna längs väggen">${bx.map((m,i)=>`<button type="button" class="wseg ${sel===i?"on":""}" style="flex:${m.w} 1 0" data-bsel="${k}:${i}" aria-pressed="${sel===i}"><b>Box ${bnr(m,i)}</b><span class="num">${mm(inW246(dr,m))}</span></button>`).join("")}${rest>0?`<span class="wrest" style="flex:${rest} 1 0" title="Kvar mot väggen"><span class="num">${mm(rest246(rest))}</span></span>`:""}</div>
+     <div class="wsel"><span class="bwl">Box ${bnr(bx[sel],sel)}, bredd</span>${widthPick("w-box:"+k+":"+sel,wcur246(dr,bx[sel]),dr.front)}</div>`:"";
   const gab=k!=="S"?"":`<div class="bwpick lform"><span class="bwl">Boxar längs gavlarna (L-form)</span><p class="hint3">Vill du ha boxarna i ett L? Lägg boxar längs en gavel. Med 0 boxar på långsida B går stallgången längs långsidan.</p><div class="gsteps">${[["W","Vänster gavel"],["E","Höger gavel"]].map(([g,lab])=>{const n=(dr.walls[g]||[]).filter(m=>m.t==="box").length;return `<div class="gstep"><span>${lab}</span><button type="button" data-sn="${g}" data-v="-1" aria-label="Färre boxar, ${lab.toLowerCase()}">−</button><b class="num">${n}</b><button type="button" data-sn="${g}" data-v="1" aria-label="Fler boxar, ${lab.toLowerCase()}">+</button></div>`}).join("")}</div></div>`;
-  return `${inner?"":`<h2>${title}</h2><p class="lead">Välj antal boxar och hur breda de ska vara${r.type==="fixed"?`, ${esc(prod(dr.front)?.name)} finns bara i vissa storlekar`:""}.</p>`}
+  return `${inner?"":`<h2>${title}</h2><p class="lead">Välj antal boxar och hur breda de ska vara${r.type==="fixed"?`, ${esc(prod(dr.front)?.name)} finns bara i vissa storlekar`:""}. Måtten är invändiga. Varje mellanvägg och front är 50 mm.</p>`}
    <div class="bigstep"><button type="button" data-sn="${k}" data-v="-1" aria-label="Färre">−</button><div><b class="num">${bx.length}</b><span>boxar</span></div><button type="button" data-sn="${k}" data-v="1" aria-label="Fler">+</button></div>
    ${bx.length?`<div class="bwpick"><span class="bwl">Bredd per box</span><div class="seg seg3"><button type="button" class="opt" data-smode="${k}" data-v="lika" aria-pressed="${mode==="lika"}">Fyll jämnt</button><button type="button" class="opt" data-smode="${k}" data-v="fast" aria-pressed="${mode==="fast"}">Samma bredd</button><button type="button" class="opt" data-smode="${k}" data-v="per" aria-pressed="${mode==="per"}">Olika bredd</button></div>
    ${mode==="fast"?widthPick("w-std:"+k,c.std,dr.front):""}${strip}</div>
    ${depthPick(k,c.d||bx[0]?.d||3500)}
    ${(c.rest||0)>0||c.align==="end"?`<div class="bwpick"><span class="bwl">Boxarna står mot</span><div class="seg"><button type="button" class="opt" data-salign="${k}" data-v="start" aria-pressed="${c.align!=="end"}">Vänster gavel</button><button type="button" class="opt" data-salign="${k}" data-v="end" aria-pressed="${c.align==="end"}">Höger gavel</button></div><p class="hint3">Det som blir över (${mm(c.rest||0)} mm) hamnar på andra sidan.</p></div>`:""}`:""}
-   <div class="resline ${c.err||(bx.length&&aw<2500)?"bad":""}">${c.err?esc(c.err):bx.length?`<b>${bx.length} boxar à ${ws.map(mm).join(" / ")} mm</b> · ${mm(rest)} mm kvar mot väggen${rest>=Math.max(minW,2900)?", det får plats en box till":""}`:"Inga boxar längs den här väggen"}${bx.length?(aw<2500?` · ${aw<=0?"Boxarna på långsidorna möts, minska djupet.":`Stallgången blir bara ${mm(aw)} mm, minst 2 500 mm rekommenderas.`}`:c.err?"":` · <span style="white-space:nowrap">stallgång ${mm(aw)} mm</span>`):""}</div>${inner?"":gab}`}
+   <div class="resline ${c.err||(bx.length&&aw<2500)?"bad":""}">${c.err?esc(c.err):bx.length?`<b>${bx.length} boxar à ${ws.map(mm).join(" / ")} mm</b> · ${mm(rest246(rest))} mm kvar mot väggen${rest>=Math.max(minW,2900)?", det får plats en box till":""}`:"Inga boxar längs den här väggen"}${bx.length?(aw<2500?` · ${aw<=0?"Boxarna på långsidorna möts, minska djupet.":`Stallgången blir bara ${mm(aw)} mm, minst 2 500 mm rekommenderas.`}`:c.err?"":` · <span style="white-space:nowrap">stallgång ${mm(aw)} mm</span>`):""}</div>${inner?"":gab}`}
 /* v128: långsida A, B och gavlarna i samma steg (Carl 12/11) */
 function abGable(dr){return ["W","E"].map(g=>(dr.walls[g]||[]).filter(m=>m.t==="box").length)}
 function abSame(){return false;const u=D.ui||{},dr=D.drawing;if(u.bsame!==undefined)return !!u.bsame;if(!dr||!dr.cfg)return true;const a=dr.cfg.N||{},b=dr.cfg.S||{},g=abGable(dr);
@@ -3265,7 +3265,7 @@ function boxesScreen(){const dr=D.drawing,same=abSame(),g=abGable(dr),gOn=g[0]+g
   const gab=open==="G"?`<div class="abside on">${`<div class="abh"><span class="abb g">G</span><b>Gavlarna</b><button type="button" class="abx" data-gclose aria-label="Ta bort boxarna längs gavlarna">×</button></div>`}<div class="abbody"><div class="gsteps abg">${[["W","Vänster"],["E","Höger"]].map(([k,lab],i)=>`<div class="gstep"><span>${lab}</span><button type="button" data-sn="${k}" data-v="-1" aria-label="Färre boxar, ${lab.toLowerCase()} gavel">−</button><b class="num">${g[i]}</b><button type="button" data-sn="${k}" data-v="1" aria-label="Fler boxar, ${lab.toLowerCase()} gavel">+</button></div>`).join("")}</div><p class="hint3">Djup och bredd följer långsidan. Med 0 boxar på långsida B går stallgången längs långsidan.</p>${(()=>{const CI=cornerInfo(dr);if(!CI.length)return "";const lay=layout(dr);return `<div class="abcorner"><span class="bwl">Hörnen</span>${CI.map(c=>{const nr=lay.find(o=>!o.door&&o.k===c.row&&o.i===c.rIdx)?.nr,ng=lay.find(o=>!o.door&&o.k===c.g&&o.i===c.gIdx)?.nr;return `<button type="button" class="abct" data-cornert="${c.key}" aria-pressed="${c.on}"><span class="abcb"></span>Box ${nr} tar hörnet ${CORNER_TXT[c.key]}</button>`+(c.ch>0?`<button type="button" class="abct" data-cornertg="${c.key}" aria-pressed="${c.gon}"><span class="abcb"></span>Box ${ng} tar hörnet ${CORNER_TXT[c.key]}</button>`:"")}).join("")}<p class="hint3">Eller dra boxens vägg ut till kanten i ritningen.</p></div>`})()}</div></div>`
     :gOn?`<div class="abside">${head("G","Gavlarna",`<span class="abs">${gsum}</span>`,1)}</div>`
     :`<div class="abside">${head("G","Gavlarna",`<span class="abs">Inga boxar</span>`,1)}</div>`;
-  return `<h2>Hur många boxar?</h2><p class="lead">Välj antal boxar längs varje vägg.</p><details class="rsg-d rsg-top"><summary><i class="vm-dots"><i style="background:#23412a"></i><i style="background:#b8862f"></i><i style="background:#3f6f8f"></i></i><b>Ändra boxarna direkt i ritningen</b><span>Visa hur</span></summary><div class="rsg"><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="32" y1="3" x2="32" y2="27" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M22 34h20M22 34l4-3M22 34l4 3M42 34l-4-3M42 34l-4 3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Bredare eller smalare box</b>Dra linjen mellan två boxar åt sidan.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="4" y1="26" x2="60" y2="26" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M50 30v8M50 30l-3 3M50 30l3 3M50 38l-3-3M50 38l3-3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Djupare eller grundare</b>Dra fronten, boxarnas nederkant, upp eller ner.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#f1e6c9" stroke="#c9a86a" stroke-width="2"/><path d="M47 9v12M41 15h12M47 9l-2.5 2.5M47 9l2.5 2.5M47 21l-2.5-2.5M47 21l2.5-2.5M41 15l2.5-2.5M41 15l2.5 2.5M53 15l-2.5-2.5M53 15l-2.5 2.5" stroke="#23412a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>Flytta en box</b>Ta tag mitt i boxen och dra den längs väggen. Håll Shift och tryck på flera boxar för att flytta dem tillsammans.</span></div><p class="rsg-f">Måtten här under ändras samtidigt.</p></div></details>
+  return `<h2>Hur många boxar?</h2><p class="lead">Välj antal boxar längs varje vägg. Måtten är invändiga. Varje mellanvägg och front är 50 mm.</p><details class="rsg-d rsg-top"><summary><i class="vm-dots"><i style="background:#23412a"></i><i style="background:#b8862f"></i><i style="background:#3f6f8f"></i></i><b>Ändra boxarna direkt i ritningen</b><span>Visa hur</span></summary><div class="rsg"><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="32" y1="3" x2="32" y2="27" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M22 34h20M22 34l4-3M22 34l4 3M42 34l-4-3M42 34l-4 3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Bredare eller smalare box</b>Dra linjen mellan två boxar åt sidan.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="4" y1="26" x2="60" y2="26" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M50 30v8M50 30l-3 3M50 30l3 3M50 38l-3-3M50 38l3-3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Djupare eller grundare</b>Dra fronten, boxarnas nederkant, upp eller ner.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#f1e6c9" stroke="#c9a86a" stroke-width="2"/><path d="M47 9v12M41 15h12M47 9l-2.5 2.5M47 9l2.5 2.5M47 21l-2.5-2.5M47 21l2.5-2.5M41 15l2.5-2.5M41 15l2.5 2.5M53 15l-2.5-2.5M53 15l-2.5 2.5" stroke="#23412a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>Flytta en box</b>Ta tag mitt i boxen och dra den längs väggen. Håll Shift och tryck på flera boxar för att flytta dem tillsammans.</span></div><p class="rsg-f">Måtten här under ändras samtidigt.</p></div></details>
 
    ${side("N","Långsida A")}${side("S","Långsida B")}${gab}`}
 const _rw134=()=>{try{const f=S.rsFlash;if(!f||Date.now()-f.t>1500)return;document.querySelectorAll("#wizscroll .abside.on, #wizscroll .rcard, #wizscroll .mf").forEach(el=>{el.classList.remove("rs-flash");void el.offsetWidth;el.classList.add("rs-flash")})}catch(e){}};
@@ -3976,7 +3976,7 @@ function sumHTML(){const dr=D.drawing,sp=D.spec||{},pr=D.project||{},stall=D.ui.
   const row=(lbl,val,j)=>`<button type="button" class="sm-row" data-sumgo="${j}"><span class="sm-k">${esc(lbl)}</span><span class="sm-v">${val?esc(val):none}</span><span class="sm-ed">Ändra ${svg("chev",14)}</span></button>`;
   const card=(t,rows)=>`<div class="sm-card"><p class="sm-t">${esc(t)}</p>${rows.join("")}</div>`;
   const C=[];
-  if(stall&&dr){const lay=layout(dr),bx=k=>lay.filter(o=>o.k===k&&o.m.t==="box"),ws=k=>{const b=bx(k);if(!b.length)return "Inga boxar";const u=[...new Set(b.map(o=>mm(+o.m.w)))];return `${b.length} ${b.length===1?"box":"boxar"} · ${u.join(" / ")} mm ${b.length===1?"bred":"breda"}`};
+  if(stall&&dr){const lay=layout(dr),bx=k=>lay.filter(o=>o.k===k&&o.m.t==="box"),ws=k=>{const b=bx(k);if(!b.length)return "Inga boxar";const u=[...new Set(b.map(o=>mm(inW246(dr,o.m))))];return `${b.length} ${b.length===1?"box":"boxar"} · ${u.join(" / ")} mm ${b.length===1?"bred":"breda"}`};
     const rooms=lay.filter(o=>o.m.t==="room").map(o=>o.m.name).filter(Boolean),fr=typeof fmixOn==="function"&&fmixOn()&&fmixList().length>1?fmixList().map(id=>prod(id)?.name).join(" + "):prod(sp.front)?.name;
     const vent=D.ui.more?.vent||D.ui.vg?.done?[dr.intag?`Friskluftsintag i ${bx("N").length+bx("S").length} boxar`:"",+dr.fans?`${dr.fans} fläkt${+dr.fans>1?"ar":""} ${dr.fanType==="vagg"?"på väggen":"i taket"}`:""].filter(Boolean).join(" · "):"";
     const names=dr.names?Object.keys(dr.names).length:0,extra=[names?`${names} namnskylt${names>1?"ar":""}`:"",dr.note?"kommentar":"",(D.attachments?.length||window.__pubFiles?.length)?`${(D.attachments?.length||0)+(window.__pubFiles?.length||0)} bild${(D.attachments?.length||0)+(window.__pubFiles?.length||0)>1?"er":""}`:""].filter(Boolean).join(" · ");
@@ -4225,7 +4225,7 @@ function wallPaintBar(){const L=wmixList(),b=L.includes(D.ui.wbrush)?D.ui.wbrush
   return `<div class="pbar">${steps}<div class="pbar-t"><span><small class="pb-k">Steg 2 av 2</small><b>Tryck på mellanväggarna som ska vara <em style="--fc:${wmixColor(b)}">${esc(wmixName(b))}</em></b><small>Mellanväggarna är de färgade strecken (B1) mellan boxarna.</small></span></div><div class="pbar-pens">${L.map(id=>`<button type="button" class="fx-pen" data-wbrush="${id}" aria-pressed="${id===b}" style="--fc:${wmixColor(id)}"><i></i><span><b>${esc(wmixName(id))}</b><small>${c[id]||0} st</small></span></button>`).join("")}</div></div>`}
 function xFields(k,m,label,noWall){const dr=D.drawing,f=extraFind(dr,k),isDoor=m.t==="door",num=(att,val,lab,step)=>`<div class="xf"><span>${lab}</span><div class="xw"><button type="button" data-${att}b="${k}" data-v="-${step}" aria-label="Minska">−</button><label><input type="text" inputmode="numeric" data-${att}="${k}" value="${mm(val)}"><em>mm</em></label><button type="button" data-${att}b="${k}" data-v="${step}" aria-label="Öka">+</button></div></div>`;
   const pos=isDoor?doorFrom244(dr,k):0,WN={N:"Långsida A",S:"Långsida B",W:"Gavel",E:"Andra gaveln"};
-  return `<div class="xfields">${num("sxwin",m.w,"Bredd",100)}${isDoor?num("sxpos",pos,doorFromLabel244(f),100):num("sxdin",+m.d||3500,"Djup",100)}
+  return `<div class="xfields">${num("sxwin",inW246(dr,m),"Bredd",100)}${isDoor?num("sxpos",pos,doorFromLabel244(f),100):num("sxdin",+m.d||3500,"Djup",100)}
    ${isDoor&&!noWall?`<div class="xf wide"><span>Vägg</span><div class="seg">${["N","S","W","E"].map(w=>`<button type="button" class="opt" data-sxwall="${k}" data-v="${w}" aria-pressed="${f.k===w}">${WN[w]}</button>`).join("")}</div><small class="faint">Dörren öppnas utåt. Du kan också dra den i ritningen.</small></div>`:""}</div>`}
 function doorStart(dr,key){const f=extraFind(dr,key);return f&&f.door?+f.m.p||0:0}
 function wallLen(dr,k){return k==="N"||k==="S"?dr.L:gableSpan(dr,k).len}
@@ -4674,7 +4674,7 @@ const RS_STD=[3000,3500,4000];
 document.addEventListener("click",e=>{if(S.vmenu&&!(e.target.closest&&e.target.closest(".vm"))){S.vmenu=null;try{cfgPanelRefresh()}catch(_){}}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vmenu){S.vmenu=null;try{cfgPanelRefresh()}catch(_){}}});
 function rsSnap(v,alt,list){if(list)return list.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);if(alt)return Math.round(v/10)*10;for(const s2 of RS_STD)if(Math.abs(v-s2)<120)return s2;return Math.round(v/100)*100}
-function rsLim(dr,m){if(m.t==="room")return {min:1000,max:9000,list:null};const r=sizeRule(dr.front);return r.type==="fixed"?{min:r.list[0],max:r.list[r.list.length-1],list:r.list}:{min:r.min,max:Math.min(r.max,r.free?6000:r.max),list:null}}
+function rsLim(dr,m){if(m.t==="room")return {min:1000,max:Math.max(+dr.L||0,+dr.W||0),list:null};const r=sizeRule(dr.front);return r.type==="fixed"?{min:r.list[0],max:r.list[r.list.length-1],list:r.list}:{min:r.min,max:Math.min(r.max,r.free?6000:r.max),list:null}}
 function rsPer(dr,k){const c=dr.cfg?.[k];if(!c)return;boxLock(dr,k);if(c.mode!=="per"){c.ws=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>+m.w);c.mode="per"}}
 function rsSetW(dr,k,m,w){m.w=w;if(m.t==="box"){const c=dr.cfg?.[k];if(c){const bi=(dr.walls[k]||[]).filter(x=>x.t==="box").indexOf(m);c.ws=c.ws||[];c.ws[bi]=w}}}
 function rsEdges(dr){const out=[];for(const k of ["N","S","W","E"]){const ms=dr.walls[k]||[],len=wallLen2(dr,k);let pos=0;ms.forEach((m,i)=>{pos+=+m.w||0;if(m.t!=="box"&&m.t!=="room")return;const nx=ms[i+1];
@@ -4697,8 +4697,8 @@ const _ed134=enableDrag;enableDrag=function(host,getDr,onLive,onEnd){_ed134(host
   host.onpointermove=e=>{if(!rs)return pm&&pm.call(host,e);const dr=getDr();if(!rs.moved){if(Math.hypot(e.clientX-rs.x0,e.clientY-rs.y0)<4)return;rs.moved=true;try{host.setPointerCapture(rs.pid)}catch(_){}host.classList.add("dragging");
       if(rs.t==="edge"){const ms=dr.walls[rs.k],keep=rs.gapRef;if(ms[rs.i].t==="box"||(rs.kind==="pair"&&ms[rs.i+1].t==="box"))rsPer(dr,rs.k);rs.gapRef=rs.kind==="gap"?ms[rs.i+1]:rs.kind==="lgap"?ms[rs.i-1]:null}}
     const p=toPlan(e);if(!p)return;const lng=k=>k==="N"||k==="S";
-    if(rs.t==="edge"){const u=(lng(rs.k)?p.x:p.y)-wallBase(dr,rs.k),nw=rsApply(dr,rs,u,e.altKey),m=dr.walls[rs.k][rs.i];S.dragTip={x:p.x,y:p.y,t:`${mm(nw)} mm${m.t==="box"?` · ${m2(nw,+m.d||3500)} m²`:""}`}}
-    else if(rs.t==="front"){const k=rs.k,raw=k==="N"?p.y:k==="S"?dr.W-p.y:k==="W"?p.x:dr.L-p.x;const oth=k==="N"?"S":k==="S"?"N":null,mxD=oth&&depthMax(dr,oth)>0?Math.max(2000,dr.W-depthMax(dr,oth)-2000):5000,raw2=rsSnap(raw,e.altKey),d=Math.max(2000,Math.min(5000,mxD,raw2));dr.cfg=dr.cfg||{};dr.cfg[k]=dr.cfg[k]||{n:0,mode:"lika",std:3500,auto:true};dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d});autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`djup ${mm(d)} mm${raw2>mxD&&d===mxD?" · minst 2 m stallgång":""}`}}
+    if(rs.t==="edge"){const u=(lng(rs.k)?p.x:p.y)-wallBase(dr,rs.k),nw=rsApply(dr,rs,u,e.altKey),m=dr.walls[rs.k][rs.i];S.dragTip={x:p.x,y:p.y,t:`${mm(inW246(dr,m))} mm${m.t==="box"?` · ${m2(inW246(dr,m),+m.d||3500)} m²`:""}`}}
+    else if(rs.t==="front"){const k=rs.k,raw=k==="N"?p.y:k==="S"?dr.W-p.y:k==="W"?p.x:dr.L-p.x;const oth=k==="N"?"S":k==="S"?"N":null,mxD=oth&&depthMax(dr,oth)>0?Math.max(2000,dr.W-depthMax(dr,oth)-2000-50):5000,raw2=rsSnap(raw,e.altKey),d=Math.max(2000,Math.min(5000,mxD,raw2));dr.cfg=dr.cfg||{};dr.cfg[k]=dr.cfg[k]||{n:0,mode:"lika",std:3500,auto:true};dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d});autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`djup ${mm(d)} mm${raw2>mxD&&d===mxD?" · minst 2 m stallgång":""}`}}
     else{if(rs.a==="L")dr.L=Math.max(5000,Math.min(80000,rsSnap(rs.L0+(e.clientX-rs.x0)/rs.sc,e.altKey)));else{const mnW=depthMax(dr,"N")+depthMax(dr,"S")+2000,raw=rsSnap(rs.W0+(e.clientY-rs.y0)/rs.sc,e.altKey);dr.W=Math.max(4000,mnW,Math.min(30000,raw));rs.minHit=raw<mnW}D.ui.measured=true;autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`${mm(dr.L)} × ${mm(dr.W)} mm${rs.a!=="L"&&rs.minHit?" · minst 2 m stallgång":""}`};
       try{const iL=document.getElementById("wm-L"),iW=document.getElementById("wm-W"),ao=document.getElementById("areaout");if(iL)iL.value=dr.L;if(iW)iW.value=dr.W;if(ao)ao.textContent=(dr.L*dr.W/1e6).toLocaleString("sv-SE",{maximumFractionDigits:1})+" m²";
         const live=rs.a==="L"?iL:iW;if(live){const mf=live.closest(".mf");if(mf&&!mf.classList.contains("rs-live"))mf.classList.add("rs-live")}}catch(_){}}
@@ -4891,7 +4891,7 @@ function planSVG(dr,{interactive=false,sel=null,lvl=9}={}){
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="${isSel?"#fff3cf":m.t==="room"?"#f7f5ef":"#fff"}" stroke="${INK}" stroke-width="12" ${hit}`));
       const c=tf(w/2,d/2);
       if(m.t==="box"){
-        g.push(txt(c[0],c[1]-60*F,`Hästbox ${o.nr}`,`text-anchor="middle" font-size="${190*F}" fill="${INK}" pointer-events="none"`)+txt(c[0],c[1]+170*F,`${m2(w,d)} m²`,`text-anchor="middle" font-size="${160*F}" fill="${INK}" pointer-events="none"`));
+        g.push(txt(c[0],c[1]-60*F,`Hästbox ${o.nr}`,`text-anchor="middle" font-size="${190*F}" fill="${INK}" pointer-events="none"`)+txt(c[0],c[1]+170*F,`${m2(inW246(dr,m),d)} m²`,`text-anchor="middle" font-size="${160*F}" fill="${INK}" pointer-events="none"`));
         if(lvl>=3){// front: dubbellinje mot stallgången
         g.push(line(0,d,w,d,`stroke="${INK}" stroke-width="14"`)+line(0,d+45,w,d+45,`stroke="${INK}" stroke-width="8"`));
         const dw=Math.min(1250,w-500),left=m.dir==="H"?w-250-dw:250,right=left+dw;
@@ -4938,10 +4938,10 @@ function planSVG(dr,{interactive=false,sel=null,lvl=9}={}){
   // måttsättning (cyan)
   const dimH=(x1,x2,y,label,up=true)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${CY}" stroke-width="10"/><line x1="${x1}" y1="${y-110}" x2="${x1}" y2="${y+110}" stroke="${CY}" stroke-width="10"/><line x1="${x2}" y1="${y-110}" x2="${x2}" y2="${y+110}" stroke="${CY}" stroke-width="10"/>`+txt((x1+x2)/2,y+(up?-55:170*F),label,`text-anchor="middle" font-size="${160*F}" fill="${INK}"`);
   const dimV=(y1,y2,x,label,left=true)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${CY}" stroke-width="10"/><line x1="${x-110}" y1="${y1}" x2="${x+110}" y2="${y1}" stroke="${CY}" stroke-width="10"/><line x1="${x-110}" y1="${y2}" x2="${x+110}" y2="${y2}" stroke="${CY}" stroke-width="10"/><text x="${x+(left?-60*F:170*F)}" y="${(y1+y2)/2}" font-size="${160*F}" fill="${INK}" text-anchor="middle" transform="rotate(-90 ${x+(left?-60*F:170*F)} ${(y1+y2)/2})">${label}</text>`;
-  let cum=0;if(lvl>=2){(dr.walls.N||[]).forEach(m=>{g.push(dimH(cum,cum+ +m.w,-650,mm(m.w)));cum+=+m.w});
-  cum=0;(dr.walls.S||[]).forEach(m=>{g.push(dimH(cum,cum+ +m.w,W+650,mm(m.w),false));cum+=+m.w});
-  ["W","E"].forEach(k=>{let y=gableSpan(dr,k).y0;(dr.walls[k]||[]).forEach(m=>{g.push(dimV(y,y+ +m.w,k==="W"?-650:L+650,mm(m.w),k==="W"));y+=+m.w})});
-  const dN=depthMax(dr,"N"),dS=depthMax(dr,"S");if(dN)g.push(dimV(0,dN,-1250,mm(dN)));if(dS)g.push(dimV(W-dS,W,-1250,mm(dS)));}
+  let cum=0;if(lvl>=2){(dr.walls.N||[]).forEach(m=>{g.push(dimH(cum,cum+ +m.w,-650,mm(inW246(dr,m))));cum+=+m.w});
+  cum=0;(dr.walls.S||[]).forEach(m=>{g.push(dimH(cum,cum+ +m.w,W+650,mm(inW246(dr,m)),false));cum+=+m.w});
+  ["W","E"].forEach(k=>{let y=gableSpan(dr,k).y0;(dr.walls[k]||[]).forEach(m=>{g.push(dimV(y,y+ +m.w,k==="W"?-650:L+650,mm(inW246(dr,m)),k==="W"));y+=+m.w})});
+  const dN=depthMax(dr,"N"),dS=depthMax(dr,"S");if(dN)g.push(dimV(0,dN,-1250,mm(dN-fx246(dr,"N"))));if(dS)g.push(dimV(W-dS,W,-1250,mm(dS-fx246(dr,"S"))));}
   g.push(dimH(0,L,-1250,mm(L)));g.push(dimV(0,W,L+1250,mm(W),false));
   const pad=1250+500*F;
   return `<svg viewBox="${-pad} ${-pad} ${L+pad*2} ${W+pad*2}" xmlns="http://www.w3.org/2000/svg" font-family="Carlito,Calibri,Arial,sans-serif" role="img" aria-label="Planritning">
@@ -4994,7 +4994,7 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
       const BS=Math.min(680*F,w*.42,d*.34),b1=Math.min(200*F,w*.11),b2=Math.min(250*F,w*.13);
       g.push(T(c[0],c[1]-BS*.75,"HÄSTBOX",`text-anchor="middle" ${sans} font-size="${b1}" font-weight="700" letter-spacing="${b1*.25}" fill="${C.mute}" pointer-events="none"`));
       g.push(T(c[0],c[1]+BS*.32,o.nr,`text-anchor="middle" ${serif} font-size="${BS}" font-weight="500" fill="${C.ink}" pointer-events="none"`));
-      if(!(lvl>=3&&(dr.names||{})[o.nr]))g.push(T(c[0],c[1]+BS*.32+b2*1.3,`${m2(w+cx0+cx1,d)} m²`,`text-anchor="middle" ${sans} font-size="${b2}" font-weight="700" fill="${C.ink}" opacity=".75" letter-spacing="${4*F}" pointer-events="none"`));
+      if(!(lvl>=3&&(dr.names||{})[o.nr]))g.push(T(c[0],c[1]+BS*.32+b2*1.3,`${m2(w+cx0+cx1-(w-inW246(dr,m)),d)} m²`,`text-anchor="middle" ${sans} font-size="${b2}" font-weight="700" fill="${C.ink}" opacity=".75" letter-spacing="${4*F}" pointer-events="none"`));
       const mixd=(dr.fmix&&Object.keys(dr.fmix).length)||paint==="front"||paint==="show",fcol=mixd&&typeof fmixColor==="function"?fmixColor(o.f):C.front;if(lvl>=3){if(lvl>=4&&fillC(dr.fill))g.push(poly([[0,d-190],[w,d-190],[w,d],[0,d]],`fill="url(#ppplank)" stroke="${C.ink}" stroke-width="6" pointer-events="none"`));
         if(lvl>=4&&hasDecor(dr,o.f||dr.front))g.push(line(60,d-250,w-60,d-250,`stroke="#c9a24e" stroke-width="34" pointer-events="none"`)+line(60,d-250,w-60,d-250,`stroke="#7a5a1e" stroke-width="8" stroke-dasharray="120 60" pointer-events="none"`));
         {const nm=(dr.names||{})[o.nr]||"";if(nm){const pc=[c[0],c[1]+BS*.32+b2*1.25],pw=Math.min(w*.88,(nm.length*98+230)*F),ph=Math.max(290*F,b2*1.7);over.push(`<g class="np" pointer-events="none"><rect x="${pc[0]-pw/2}" y="${pc[1]-ph/2}" width="${pw}" height="${ph}" rx="${ph*.22}" fill="url(#ppbrass)" stroke="#8a6a2c" stroke-width="${7*F}"/><circle cx="${pc[0]-pw/2+ph*.28}" cy="${pc[1]}" r="${13*F}" fill="#8a6a2c"/><circle cx="${pc[0]+pw/2-ph*.28}" cy="${pc[1]}" r="${13*F}" fill="#8a6a2c"/>`+T(pc[0],pc[1]+42*F,esc(nm),`text-anchor="middle" ${serif} font-style="italic" font-size="${Math.min(190*F,(pw-ph*.9)/(nm.length*.45))}" fill="#3d2c0c"`)+`</g>`)}}if(mixd)g.push(T(c[0],c[1]+BS*.32+b2*1.3+b2*1.35,esc((prod(o.f)?.name||"").toUpperCase()),`text-anchor="middle" font-family="Carlito,Calibri,Arial,sans-serif" font-size="${b2*(paint==="front"||paint==="show"?1.15:1)}" font-weight="700" letter-spacing="${b2*.12}" fill="${fcol}" pointer-events="none"`));g.push(line(0,d,w,d,`stroke="${fcol}" stroke-width="${mixd?70:40}"`)+line(0,d+60,w,d+60,`stroke="${C.line}" stroke-width="7"`));
@@ -5012,7 +5012,7 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
     }else if(m.t==="room"){
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="${C.room}" stroke="${C.roomLine}" stroke-width="12" ${hit} ${m.id&&m.id===D.ui?.snap?'class="snap"':""}`));
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="url(#pp-room)" pointer-events="none"`));g.push(roomFixtures(m,tf,w,d,F));
-      {const nm=m.name||"Rum",fs=Math.min(Math.max(250*F,Math.min(w,d)*.16),(w-160)/(nm.length*.56));g.push(T(c[0],c[1]+fs*.3,esc(nm),`text-anchor="middle" ${serif} font-size="${fs}" fill="${C.ink}" font-style="italic" pointer-events="none"`));g.push(T(c[0],c[1]+fs*.3+fs*.8,`${m2(w,d)} m²`,`text-anchor="middle" ${sans} font-size="${fs*.6}" font-weight="700" fill="${C.ink}" opacity=".7" pointer-events="none"`));}
+      {const nm=m.name||"Rum",fs=Math.min(Math.max(250*F,Math.min(w,d)*.16),(w-160)/(nm.length*.56));g.push(T(c[0],c[1]+fs*.3,esc(nm),`text-anchor="middle" ${serif} font-size="${fs}" fill="${C.ink}" font-style="italic" pointer-events="none"`));g.push(T(c[0],c[1]+fs*.3+fs*.8,`${m2(inW246(dr,m),d)} m²`,`text-anchor="middle" ${sans} font-size="${fs*.6}" font-weight="700" fill="${C.ink}" opacity=".7" pointer-events="none"`));}
       if(openBay(m))g.push(line(60,d,w-60,d,`stroke="${C.aisle}" stroke-width="40" pointer-events="none"`));else{const dw=Math.min(900,w-300),l=w/2-dw/2;g.push(line(l,d,l+dw,d,`stroke="${C.aisle}" stroke-width="40" pointer-events="none"`)+line(l,d,l,d+dw*.92,`stroke="${C.line}" stroke-width="12" stroke-linecap="round" pointer-events="none"`));
       {const a=tf(l,d+dw*.92),b=tf(l+dw*.92,d);g.push(`<path d="M ${a[0]} ${a[1]} A ${dw*.92} ${dw*.92} 0 0 ${k==="N"||k==="E"?0:1} ${b[0]} ${b[1]}" fill="none" stroke="${C.line}" stroke-width="6" stroke-dasharray="28 22" opacity=".5" pointer-events="none"/>`)}}
       if(m.win)over.push(line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.glass}" stroke-width="${WT*.4}"`)+line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.line}" stroke-width="6"`));
@@ -5062,11 +5062,11 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   const dimH=(x1,x2,y,label,up=true,big=false,free=false)=>`<line x1="${x1-TK*1.2}" y1="${y}" x2="${x2+TK*1.2}" y2="${y}" stroke="${DC}" stroke-width="${big?SW*1.3:SW}" ${free?'stroke-dasharray="60 40"':""}/>${tick(x1,y)}${tick(x2,y)}`+T((x1+x2)/2,y+(up?-FS*.32:FS*1.05),label,`text-anchor="middle" ${sans} font-size="${big?FS*1.15:FS}" fill="${free?C.mute:DT}" font-weight="700" ${free?'font-style="italic"':""}`);
   const dimV=(y1,y2,x,label,left=true,big=false)=>{const tx=x+(left?-FS*.32:FS*1.05),ty=(y1+y2)/2;return `<line x1="${x}" y1="${y1-TK*1.2}" x2="${x}" y2="${y2+TK*1.2}" stroke="${DC}" stroke-width="${big?SW*1.3:SW}"/><line x1="${x-TK}" y1="${y1-TK}" x2="${x+TK}" y2="${y1+TK}" stroke="${DC}" stroke-width="${SW*2}"/><line x1="${x-TK}" y1="${y2-TK}" x2="${x+TK}" y2="${y2+TK}" stroke="${DC}" stroke-width="${SW*2}"/><text x="${tx}" y="${ty}" ${sans} font-size="${big?FS*1.15:FS}" fill="${DT}" font-weight="700" text-anchor="middle" transform="rotate(-90 ${tx} ${ty})">${label}</text>`};
   const o1=WT+FS*2.1,o2=o1+FS*2.3;
-  const chain=(k,y,up)=>{const ro=rowOff(dr),CS=cornerInfo(dr).filter(c=>c.on&&c.row===k),cA=CS.some(c=>c.g==="W"),cB=CS.some(c=>c.g==="E");let cum=ro.a;const ms=dr.walls[k]||[],ys=up?-WT-60:W+WT+60;if(ro.a>5&&!cA){g.push(dimH(0,ro.a,y,mm(ro.a),up,false,true));g.push(ext(0,ys,0,y+(up?-TK*1.6:TK*1.6)))}const LE=L-ro.b;ms.forEach((m,i)=>{const w=+m.w,x0=i===0&&cA?0:cum,lastB=i===ms.length-1&&cB;let x1=lastB?L:cum+w;if(x0>=LE-5&&!lastB){cum+=w;return}const cut=x1>LE+5&&!lastB;if(cut)x1=LE;g.push(dimH(x0,x1,y,mm(cut?w:x1-x0),up,false,m.t==="gap"));g.push(ext(x0,ys,x0,y+(up?-TK*1.6:TK*1.6)));cum+=w});cum=Math.min(cum,LE);const fr=LE-cum>=50;
-    if(fr){g.push(dimH(cum,LE,y,`ledigt ${mm(LE-cum)}`,up,false,true))}if(ro.b>5&&!cB)g.push(dimH(LE,L,y,mm(ro.b),up,false,true));g.push(ext(fr?LE:cum,ys,fr?LE:cum,y+(up?-TK*1.6:TK*1.6)));if(fr)g.push(ext(cum,ys,cum,y+(up?-TK*1.6:TK*1.6)));if(ro.b>5)g.push(ext(L,ys,L,y+(up?-TK*1.6:TK*1.6)))};
+  const chain=(k,y,up)=>{const ro=rowOff(dr),CS=cornerInfo(dr).filter(c=>c.on&&c.row===k),cA=CS.some(c=>c.g==="W"),cB=CS.some(c=>c.g==="E");let cum=ro.a;const ms=dr.walls[k]||[],ys=up?-WT-60:W+WT+60;if(ro.a>5&&!cA){g.push(dimH(0,ro.a,y,mm(ro.a),up,false,true));g.push(ext(0,ys,0,y+(up?-TK*1.6:TK*1.6)))}const LE=L-ro.b;ms.forEach((m,i)=>{const w=+m.w,x0=i===0&&cA?0:cum,lastB=i===ms.length-1&&cB;let x1=lastB?L:cum+w;if(x0>=LE-5&&!lastB){cum+=w;return}const cut=x1>LE+5&&!lastB;if(cut)x1=LE;g.push(dimH(x0,x1,y,mm(cut?w:x1-x0-(w-inW246(dr,m))),up,false,m.t==="gap"));g.push(ext(x0,ys,x0,y+(up?-TK*1.6:TK*1.6)));cum+=w});cum=Math.min(cum,LE);const fr=LE-cum>=50;
+    if(fr){g.push(dimH(cum,LE,y,`ledigt ${mm(LE-cum-tail246(dr,k))}`,up,false,true))}if(ro.b>5&&!cB)g.push(dimH(LE,L,y,mm(ro.b),up,false,true));g.push(ext(fr?LE:cum,ys,fr?LE:cum,y+(up?-TK*1.6:TK*1.6)));if(fr)g.push(ext(cum,ys,cum,y+(up?-TK*1.6:TK*1.6)));if(ro.b>5)g.push(ext(L,ys,L,y+(up?-TK*1.6:TK*1.6)))};
   if(lvl>=2){chain("N",-o1,true);chain("S",W+o1,false);
-    if(lvl>=5||rumOn244())["W","E"].forEach(k=>{let y=gableSpan(dr,k).y0;(dr.walls[k]||[]).forEach(m=>{g.push(dimV(y,y+ +m.w,k==="W"?-o1:L+o1,mm(m.w),k==="W"));y+=+m.w})});
-    if(aN)g.push(dimV(0,aN,-o2,mm(aN)));if(A>0&&aN&&aS)g.push(dimV(aN,W-aS,-o2,mm(A)));if(aS)g.push(dimV(W-aS,W,-o2,mm(aS)))}
+    if(lvl>=5||rumOn244())["W","E"].forEach(k=>{let y=gableSpan(dr,k).y0;(dr.walls[k]||[]).forEach(m=>{g.push(dimV(y,y+ +m.w,k==="W"?-o1:L+o1,mm(inW246(dr,m)),k==="W"));y+=+m.w})});
+    if(aN){const f=fx246(dr,"N");g.push(dimV(0,aN-f,-o2,mm(aN-f)));if(f)g.push(dimV(aN-f,aN,-o2,""))}if(A>0&&aN&&aS)g.push(dimV(aN,W-aS,-o2,mm(A)));if(aS){const f=fx246(dr,"S");g.push(dimV(W-aS+f,W,-o2,mm(aS-f)));if(f)g.push(dimV(W-aS,W-aS+f,-o2,""))}}
   g.push(dimH(0,L,-o2,`${mm(L)} mm`,true,true));g.push(ext(0,-WT-60,0,-o2-TK*1.6),ext(L,-WT-60,L,-o2-TK*1.6));g.push(dimV(0,W,L+o2,`${mm(W)} mm`,false,true));
   // långsida A / B. Tydliga märken på väggen
   {const BR=FS*.95,badge=(x,y,t,cap,capY)=>`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${BR}" fill="${hl?"#e5cb7e":C.ink}" stroke="${C.box}" stroke-width="${BR*.13}"/>`+T(x,y+BR*.42,t,`text-anchor="middle" ${serif} font-size="${BR*1.25}" font-weight="600" fill="${hl?C.ink:"#fdfcfb"}"`)+(cap?T(x+BR*1.35,capY,cap,`${sans} font-size="${FS*.78}" font-weight="700" letter-spacing="${FS*.18}" fill="${C.ink}"`):"")+`</g>`;
@@ -5583,7 +5583,7 @@ document.addEventListener("click",async e=>{
     keys.forEach(key=>{const cur=dr.wmix[key]||dr.wall;if(d.wpart&&cur===b&&b!==dr.wall)delete dr.wmix[key];else if(b===dr.wall)delete dr.wmix[key];else dr.wmix[key]=b});saveD();wizRefresh();return}
   if(d.dirall){const dr=D.drawing;layout(dr).filter(o=>o.m.t==="box").forEach(o=>{const right=d.dirall==="R";o.m.dir=(o.k==="N"||o.k==="E")?(right?"H":"V"):(right?"V":"H")});(["N","S","W","E"]).forEach(k=>{if(dr.cfg&&dr.cfg[k])dr.cfg[k].dir=null});D.ui.doorTouched=true;saveD();wizRefresh();return}
   if(d.fdoor){const o=layout(D.drawing).find(x=>x.nr===+d.fdoor);if(o){o.m.dir=o.m.dir==="H"?"V":"H";D.ui.doorTouched=true;toast(`Box ${o.nr}: ${hingeTxt(o.k,o.m.dir,o.f||D.drawing.front)}`);saveD();wizRefresh()}return}
-  if(d.sxwinb){const m=extraMod(D.drawing,d.sxwinb);if(m){setExtraW(D.drawing,d.sxwinb,m.w+ +d.v);saveD();wizRefresh()}return}
+  if(d.sxwinb){const m=extraMod(D.drawing,d.sxwinb);if(m){setExtraW(D.drawing,d.sxwinb,cc246(D.drawing,m,inW246(D.drawing,m)+ +d.v));saveD();wizRefresh()}return}
   if(d.sxdinb){const m=extraMod(D.drawing,d.sxdinb);if(m){m.d=Math.max(1500,Math.min(6000,(+m.d||3500)+ +d.v));m.dset=true;saveD();wizRefresh()}return}
   if(d.sxposb){setDoorFrom244(D.drawing,d.sxposb,doorFrom244(D.drawing,d.sxposb)+ +d.v);saveD();wizRefresh();return}
   if(d.sxwall){moveDoorWall(D.drawing,d.sxwall,d.v);saveD();wizRefresh();return}
@@ -5605,7 +5605,7 @@ document.addEventListener("click",async e=>{
   if(d.sn==="S"||d.smode==="S"||d.sd==="S"||d.salign==="S")D.ui.bsame=0;
   if(d.sn){D.ui.measured=true;const dr=D.drawing;dr.cfg=dr.cfg||{};dr.cfg[d.sn]=dr.cfg[d.sn]||{n:0,mode:"lika",std:3500,d:(dr.cfg.N||{}).d||3500,auto:true};const c=dr.cfg[d.sn],cur=(dr.walls[d.sn]||[]).filter(m=>m.t==="box").length;const pre171=(d.sn==="W"||d.sn==="E")&&+d.v>0?gableKeep171(dr):null;c.n=Math.max(0,Math.min(20,cur+ +d.v));c.auto=true;D.ui.touchedN=true;autoFill(dr,d.sn);if(d.sn==="W"||d.sn==="E"||abGable(dr).some(x=>x)){autoAll(dr);autoFill(dr,d.sn);autoAll(dr);fitBoxes(dr)}if(pre171)pre171();saveD();wizRefresh();return}
   if(d.salign){const c=D.drawing.cfg[d.salign];c.align=d.v;autoAll(D.drawing);saveD();wizRefresh();return}
-  if(d.smode){const c=D.drawing.cfg[d.smode];if(d.v==="per"&&c.mode!=="per")c.ws=(D.drawing.walls[d.smode]||[]).filter(m=>m.t==="box").map(m=>m.w);if(d.v==="fast"&&c.mode!=="fast"&&c.mode!=="sista"){const b0=(D.drawing.walls[d.smode]||[]).find(m=>m.t==="box");c.std=nearestSize(Math.min(b0?.w||3500,4000),D.drawing.front)}c.mode=d.v;c.auto=true;autoFill(D.drawing,d.smode);saveD();wizRefresh(true);return}
+  if(d.smode){const c=D.drawing.cfg[d.smode];mig246(D.drawing);if(d.v==="per"&&c.mode!=="per")c.ws=(D.drawing.walls[d.smode]||[]).filter(m=>m.t==="box").map(m=>wcur246(D.drawing,m));if(d.v==="fast"&&c.mode!=="fast"&&c.mode!=="sista"){const b0=(D.drawing.walls[d.smode]||[]).find(m=>m.t==="box");c.std=nearestSize(Math.min(b0?wcur246(D.drawing,b0):3500,4000),D.drawing.front)}c.mode=d.v;c.auto=true;autoFill(D.drawing,d.smode);saveD();wizRefresh(true);return}
   if(d.d3size&&d.d3size.startsWith("w-std:")&&!t.closest("#drw2")){const k=d.d3size.slice(6);D.drawing.cfg[k].std=+d.v;D.drawing.cfg[k].auto=true;autoFill(D.drawing,k);saveD();wizRefresh(true);return}
   if(t.dataset.pfoot!==undefined){const c=$(".pcard");if(c&&innerWidth>900)c.scrollIntoView({behavior:"smooth",block:"center"});else{openSheet(`<div class="sh-body" style="padding-top:34px">${priceCard(drawLvl(wizPages()))}</div>`,"");animTotals.last=null;animTotals()}return}
   if(d.dopen){D.ui.dopen=D.ui.dopen||{};D.ui.dopen[d.dopen]=!D.ui.dopen[d.dopen];wizRefresh();return}
@@ -5689,7 +5689,7 @@ document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.sxdin){const m=extraMod(D.drawing,t.dataset.sxdin),v=+String(t.value).replace(/\s/g,"");if(m&&v>0){m.d=Math.max(1500,Math.min(6000,Math.round(v)));m.dset=true;saveD()}wizRefresh();return}
   if(t.matches&&t.matches("[data-vfront]")){D.spec=D.spec||{};D.spec.front=t.value;D.ui.chosen=D.ui.chosen||{};syncSpec();saveD();wizRefresh();return}
   if(t.dataset.sxpos){const v=+String(t.value).replace(/\s/g,"");if(v>=0){setDoorFrom244(D.drawing,t.dataset.sxpos,v);saveD()}wizRefresh();return}
-  if(t.dataset.sxwin){const v=+String(t.value).replace(/\s/g,"");if(v>0){setExtraW(D.drawing,t.dataset.sxwin,v);saveD()}wizRefresh();return}
+  if(t.dataset.sxwin){const v=+String(t.value).replace(/\s/g,"");if(v>0){setExtraW(D.drawing,t.dataset.sxwin,cc246(D.drawing,extraMod(D.drawing,t.dataset.sxwin),v));saveD()}wizRefresh();return}
   if(t.id==="wcatsel"){wizCat=t.value;wizRefresh();return}
   if(t.dataset.urgent!==undefined){D.prio=t.checked?"Brådskande":"Normal";saveD();return}
   if(t.dataset.d3sizein&&t.dataset.d3sizein.startsWith("w-std:")&&!t.closest("#drw2")){const k=t.dataset.d3sizein.slice(6),dr=D.drawing,r=sizeRule(dr.front);const raw=Math.round(+String(t.value).replace(/\s/g,"").replace(",","."));if(!(raw>0))return;const v=Math.max(r.min,Math.min(r.max,raw));if(v!==raw)toast(`${prod(dr.front)?.name} görs ${mm(r.min)}–${mm(r.max)} mm`);dr.cfg[k].std=v;dr.cfg[k].auto=true;autoFill(dr,k);saveD();wizRefresh(true);return}
@@ -6068,7 +6068,7 @@ function winSync(dr,say){if(!dr||!dr.walls)return;const W=wins(dr);let moved=0,d
     let gl=0;try{gl=gableSpan(dr,k).len-used(dr,k)}catch(_){gl=0}if(gl<2000)continue;m.w=Math.min(+m.w||0,Math.floor(gl/100)*100);dr.walls[k]=dr.walls[k]||[];dr.walls[k].push(m);autoAll(dr);
     if(okNow()){if(typeof toast==="function")setTimeout(()=>toast(`${room.name||"Rummet"} fick plats på ${(WALL_ON[k]||k)}, ${mm(m.w)} mm brett`),40);return r}}
   const S1=JSON.parse(snap);dr.walls=S1.w;dr.cfg=S1.c;autoAll(dr);
-  if(minW(dr.walls)<lim){const c=dr.cfg[from];if(c){c.mode="per";c.ws=(pw[from]||[]).filter(m=>m.t==="box").map(m=>+m.w);autoAll(dr)}}
+  if(minW(dr.walls)<lim){const c=dr.cfg[from];if(c){c.mode="per";c.ws=(pw[from]||[]).filter(m=>m.t==="box").map(m=>{const cur=(dr.walls[from]||[]).find(x=>x.id===m.id);return free246(dr)&&cur?+m.w-25*sideN246(dr,cur):+m.w});autoAll(dr)}}
   if(ovfInfo(dr).length&&typeof toast==="function")setTimeout(()=>toast(`${room.name||"Rummet"} får inte plats utan att boxarna blir för smala. Se det röda i ritningen.`),40);
   return r}}
 /* v169: lucka 10 – hästnamn och front per box sitter i boxen (id), inte i numret. Läsarna använder fortfarande nummer;
@@ -6109,7 +6109,7 @@ function frontBackBtn(){const b=S.frontBack,sp=D.spec||{};if(!b||!b.from||b.from
 /* v171 (Carl 13/11): offerttexten säger om fönstren är nya eller befintliga, och listar boxarnas mått per sida. */
 {const _sr171=specRows;specRows=function(sp,dr){const rows=_sr171.apply(this,arguments);try{const r=rows.find(x=>x[0]==="Fönster");if(r){const nw=(D.items||[]).map(i=>i.product).filter(id=>id==="stalfonster"||id==="trafonster").map(id=>prod(id)?.name).filter(Boolean);r[1]=(nw.length?`nya ${nw.join(" + ")}, `:"befintliga, ")+r[1]}}catch(_){}return rows}}
 {const _pl171=publicLines;publicLines=function(d){const L=_pl171.apply(this,arguments);try{const dr=d.drawing;if(dr&&d.ui?.kind==="stall"){const i=L.findIndex(x=>x[0]==="Antal boxar i skissen");if(i>=0){const lay=layout(dr).filter(o=>o.m&&o.m.t==="box"),add=[];
-  ["N","S","W","E"].forEach(k=>{const b=lay.filter(o=>o.k===k);if(!b.length)return;const wc={};b.forEach(o=>{const w=mm(+o.m.w);wc[w]=(wc[w]||0)+1});const ws=Object.keys(wc),ds=[...new Set(b.map(o=>mm(+o.m.d||0)))];add.push([`Boxar ${WALL_NAME[k].charAt(0).toLowerCase()+WALL_NAME[k].slice(1)}`,`${b.length} st · ${ws.length===1?ws[0]+" mm breda":ws.map(w=>wc[w]+" × "+w).join(", ")+" mm breda"} · ${ds.join(" / ")} mm djupa`])});
+  ["N","S","W","E"].forEach(k=>{const b=lay.filter(o=>o.k===k);if(!b.length)return;const wc={};b.forEach(o=>{const w=mm(inW246(dr,o.m));wc[w]=(wc[w]||0)+1});const ws=Object.keys(wc),ds=[...new Set(b.map(o=>mm(+o.m.d||0)))];add.push([`Boxar ${WALL_NAME[k].charAt(0).toLowerCase()+WALL_NAME[k].slice(1)}`,`${b.length} st · ${ws.length===1?ws[0]+" mm breda":ws.map(w=>wc[w]+" × "+w).join(", ")+" mm breda"} · ${ds.join(" / ")} mm djupa (invändigt)`])});
   L.splice(i+1,0,...add)}}}catch(_){}return L}}
 
 /* v171: startdörren är kundens först när kunden rört den. Läggs boxar på dess gavel flyttar den till andra gaveln (om den är fri). */
@@ -7268,7 +7268,7 @@ boxMove2=function(dr,k,id,t,snap){const len=rowLen244(dr,k),g=msel244(),ids=new 
     if(d>0){for(let j=f+1;j<it.length;j++){const pe=it[j-1].s+it[j-1].w;if(it[j].s<pe)it[j].s=pe}}
     else if(d<0){for(let j=l-1;j>=f;j--){if(ids.has(it[j].m.id))continue;const ns=it[j+1].s;if(it[j].s+it[j].w>ns)it[j].s=ns-it[j].w}}
     return it.reduce((a,o)=>Math.max(a,o.s+o.w),0)};
-  let d=Math.round(t/100)*100-snap[bi].s;d=Math.max(d,prevEnd-snap[f].s);
+  let d=Math.round((t-snap[bi].s)/100)*100;d=Math.max(d,prevEnd-snap[f].s);
   for(let n=0;n<4;n++){const over=place(d)-len;if(over<=0)break;d-=over}
   /* snäpp: mot grannen eller väggen till vänster, annars mot grannen eller väggen till höger */
   place(d);const gl=it[f].s-prevEnd,last=it.length-1,moved=it[last].s!==snap[last].s||ids.has(it[last].m.id);
@@ -7338,9 +7338,10 @@ function wallParts244(dr,k){const ms=dr.walls[k]||[],lng=k==="N"||k==="S",L0=lng
   return {L0,parts,avail:L0-parts.reduce((a,p)=>a+p[1],0),df}}
 /* Förklaringen till varför boxarna inte får plats, med samma tal som röda rutan. null när de får plats. */
 function boxWhy244(dr,k){const bx=(dr.walls[k]||[]).filter(m=>m.t==="box");if(!bx.length)return null;const sum=bx.reduce((a,m)=>a+(+m.w||0),0),P=wallParts244(dr,k),over=Math.round(sum-P.avail);if(over<=0)return null;
-  const on=WALL_ON[k]||"väggen",c=dr.cfg?.[k]||{},same=bx.every(m=>+m.w===+bx[0].w),r=sizeRule(dr.front),nm=prod(dr.front)?.name;
+  const on=WALL_ON[k]||"väggen",c=dr.cfg?.[k]||{},iw246=bx.map(m=>inW246(dr,m)),same=iw246.every(v=>v===iw246[0]),r=sizeRule(dr.front),nm=prod(dr.front)?.name;
   const why=P.parts.length?` (väggen ${mm(P.L0)} mm minus ${andList244(P.parts.map(p=>`${p[0]} ${mm(p[1])} mm`))})`:"";
-  const head=same&&bx.length>1?`${bx.length} boxar à ${mm(+bx[0].w)} mm blir ${mm(sum)} mm`:`Boxarna blir ${mm(sum)} mm`;
+  const pw246=Math.round(sum-iw246.reduce((a,v)=>a+v,0)),mv246=pw246>0?` och mellanväggarna ${mm(pw246)} mm`:"";
+  const head=same&&bx.length>1?`${bx.length} boxar à ${mm(iw246[0])} mm${mv246} blir ${mm(sum)} mm`:`Boxarna${mv246?" med mellanväggarna":""} blir ${mm(sum)} mm`;
   const dfx=P.df>0?` ${mm(P.df)} mm ${(dr.doors||[]).filter(d=>d.k===k).length>1?"vid ingångarna":"före ingången"} går inte att använda${r.type==="fixed"&&nm?` med ${nm}${/s$/.test(nm)?"":"s"} fasta storlekar`:", där får ingen hel box plats"}.`:"";
   /* en ingång utan passage (den ryms inte) står framför en box: säg det, så att dörrens bredd inte saknas i räkningen */
   let dib="";try{const lay=layout(dr),nrs=[];(dr.doors||[]).filter(d=>d.k===k).forEach(d=>{const p0=+d.p||0,p1=p0+(+d.w||0);lay.forEach(o=>{if(!o.door&&o.k===k&&o.m.t==="box"&&o.start<p1-20&&o.start+(+o.m.w)>p0+20)nrs.push(o.nr)})});
@@ -7607,7 +7608,7 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
 
 /* ===== v244 (Nikki 26/11): ytterdörrarna och zoom i ritningen =====
    E (17) När man drar en ytterdörr snäpper den till väggens mitt och en markering "Mitt på väggen" syns så länge den står där. Alt stänger av snäppet.
-   F (18) Hängning på ytterdörren, sett inifrån stallet: tryck på dörren i ritningen (som boxdörrarna) eller välj Vänster/Höger i dörrens ruta.
+   F (18) Hängning på ytterdörren. v246 (Nikki 30/11): kunden väljer sett utifrån, från den sida dörren öppnas mot. Lagras sett inifrån: tryck på dörren i ritningen (som boxdörrarna) eller välj Vänster/Höger i dörrens ruta.
           Enkeldörr: bladets gångjärnssida. Pardörr med olika breda blad: sidan där det breda (aktiva) bladet sitter. Pardörr med lika blad: inget val.
    G (19) Dörrens mått räknas från valt hörn: vänstra/högra på långsidan, övre/nedre på gaveln. Rubriken över måttet följer valet.
    K (30) Zoom i planritningen: knappar, Ctrl/Cmd + mushjul och nyp på styrplattan. Inzoomad ritning panoreras med drag på tom yta eller mellanslag + drag. */
@@ -7632,7 +7633,9 @@ function doorHandle3d244(d,a,b,ln,ink){/* handtaget sitter vid det (aktiva) blad
   const s=w?doorSplit244(d)/w:.5,dir=doorHingeEnd244(d)?1:-1,p=pt(s),q=pt(s+dir*.08);
   return ln([p[0],1050,p[1]],[q[0],1050,q[1]],`stroke="${ink}" stroke-width="2.2"`)}
 function setDoorHinge244(dr,key,h){const f=extraFind(dr,key);if(!f||!f.door||!doorHingeable244(f.m))return false;f.m.hinge=h==="H"?"H":"V";return true}
-function hingeSay244(d){return doorSingle244(d)?`Dörren hänger till ${HINGE244[doorHinge244(d)]}, sett inifrån`:`Det stora bladet sitter till ${HINGE244[doorHinge244(d)]}, sett inifrån`}
+/* v246 (Nikki 30/11): hängning anges alltid sett utifrån, från den sida dörren öppnas mot. Ytterdörrarna öppnas utåt, så det är utsidan. */
+function hingeOut246(d){return doorHinge244(d)==="V"?"H":"V"}
+function hingeSay244(d){return doorSingle244(d)?`Dörren hänger till ${HINGE244[hingeOut246(d)]}, sett utifrån`:`Det stora bladet sitter till ${HINGE244[hingeOut246(d)]}, sett utifrån`}
 
 /* ---------- G: mått från valfritt hörn ---------- */
 function doorFromEnd244(d){return !!d&&d.from==="b"}
@@ -7671,7 +7674,7 @@ function doorSnapMark244(dr){const s=S.doorSnap244;if(!s||!dr)return "";const L=
 {const _xf244=xFields;xFields=function(k,m){let h=_xf244.apply(this,arguments);try{const dr=D.drawing,f=extraFind(dr,k);if(!f||!f.door)return h;
   const gav=f.k==="W"||f.k==="E",end=doorFromEnd244(f.m),chip=(att,v,on,txt,tip)=>`<button type="button" class="c244" ${att}="${k}|${v}" aria-pressed="${on}"${tip?` title="${tip}"`:""}>${txt}</button>`;
   const from=`<div class="xf wide x244"><span>Mät</span><div class="c244s">${chip("data-dfrom244","a",!end,`Från ${doorCorner244(f.k,false)} hörnet`)}${chip("data-dfrom244","b",end,`Från ${doorCorner244(f.k,true)} hörnet`)}</div></div>`;
-  const hinge=doorHingeable244(f.m)?`<div class="xf wide x244"><span>Hängning</span><div class="c244s">${chip("data-dhinge244","V",doorHinge244(f.m)==="V","Vänster")}${chip("data-dhinge244","H",doorHinge244(f.m)==="H","Höger")}</div><small class="faint">${doorSingle244(f.m)?"sett inifrån stallet":"där det stora bladet sitter, sett inifrån"}</small></div>`:"";
+  const hinge=doorHingeable244(f.m)?`<div class="xf wide x244"><span>Hängning</span><div class="c244s">${chip("data-dhinge244","H",hingeOut246(f.m)==="V","Vänster")}${chip("data-dhinge244","V",hingeOut246(f.m)==="H","Höger")}</div><small class="faint">${doorSingle244(f.m)?"sett utifrån, från den sida dörren öppnas mot":"där det stora bladet sitter, sett utifrån"}</small></div>`:"";
   const j=h.lastIndexOf("</div>");return j>0?h.slice(0,j)+from+hinge+h.slice(j):h}catch(_){return h}}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dfrom244],[data-dhinge244]");if(!b||!D.drawing)return;
   const dr=D.drawing,[key,v]=(b.dataset.dfrom244||b.dataset.dhinge244).split("|"),f=extraFind(dr,key);if(!f||!f.door)return;e.preventDefault();
@@ -7692,7 +7695,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* ---------- texten till säljaren och summeringen ---------- */
 function doorDesc244(dr,d){const w=+d.w||0,p=+d.p||0,end=doorFromEnd244(d),dist=Math.round(end?Math.max(0,wallLen(dr,d.k)-p-w):p);
-  const typ=doorSingle244(d)?`enkeldörr hängd till ${HINGE244[doorHinge244(d)]} sett inifrån`:doorHingeable244(d)?`pardörr med stora bladet till ${HINGE244[doorHinge244(d)]} sett inifrån`:"pardörr";
+  const typ=doorSingle244(d)?`enkeldörr hängd till ${HINGE244[hingeOut246(d)]} sett utifrån`:doorHingeable244(d)?`pardörr med stora bladet till ${HINGE244[hingeOut246(d)]} sett utifrån`:"pardörr";
   return `${WALL_NAME[d.k]} ${mm(w)} mm, ${typ}, ${mm(dist)} mm från ${doorCorner244(d.k,end)} hörnet`}
 
 /* ---------- K: zoom i planritningen ---------- */
@@ -7735,6 +7738,122 @@ addEventListener("keydown",e=>{if(e.key!==" "||Z244.z<=1)return;const t=e.target
 addEventListener("keyup",e=>{if(e.key!==" ")return;Z244.space=false;const c=document.getElementById("cfgcanvas");if(c)c.classList.remove("zspace244")});
 addEventListener("blur",()=>{Z244.space=false;Z244.pan=null});
 try{zSync244()}catch(_){}
+
+/* ================= v246a (Nikki 30/11) =================
+   nr 38 Rummet ska gå att dra större tills det fyller ytan mot ytterväggen eller mot nästa box.
+   Förut: max 9 000 mm vid drag, och bara luckor som en flyttad box lämnat gav handtag. Nu får ett rums kant mot vilken ledig yta som helst
+   (inte en ingång) ett handtag, åt båda håll. Boxarnas handtag är oförändrade. */
+{const _rse246=rsEdges;rsEdges=function(dr){const out=_rse246(dr),has=(k,i,kind)=>out.some(e=>e.k===k&&e.i===i&&e.kind===kind);
+  const free=m=>!!m&&m.t==="gap"&&!m.doorGap&&!m.doorFill;
+  for(const k of ["N","S","W","E"]){const ms=dr.walls[k]||[];let pos=0;ms.forEach((m,i)=>{const s0=pos;pos+=+m.w||0;if(m.t!=="room")return;
+    if(free(ms[i-1])&&!has(k,i,"lgap"))out.push({k,i,kind:"lgap",pos:s0,side:"L"});
+    if(free(ms[i+1])&&!out.some(e=>e.k===k&&e.i===i&&e.kind!=="lgap"))out.push({k,i,kind:"gap",pos})})}
+  return out}}
+
+/* ================= v246b (Nikki nr 20, svar 30/11 "Det stämmer precis"): mellanväggar och fronter bygger 50 mm =================
+   Exempel från mejlet: 4 boxar à 3 500 mm + 3 mellanväggar à 50 mm = 14 150 mm. Stallgången blir 50 mm smalare per sida med boxar.
+   Modell:
+   - Bredd: m.w är fortsatt boxens plats i raden från mitt mellanvägg till mitt mellanvägg, så all geometri (dra, snäppa, ingångar, rum,
+     röda rutan) är oförändrad. Kunden ser och skriver invändiga mått: invändig bredd = m.w minus 25 mm för varje sida som har en
+     mellanvägg. Mot ytterväggen och mot ett rum med egna väggar finns ingen mellanvägg (regeln från v244, nr 22).
+     Fyll jämnt ger lika invändiga bredder. Samma bredd och Olika bredd är invändiga mått för fronter med valfri längd.
+     Fronter med fasta längder (Strömsholm, Emmaboda, Fårö, Baryard, Rotbrunna): längden räknas som förut, där ingår stolpen på 50 mm.
+   - Djup: m.d är boxens invändiga djup, som förut. Fronten ligger utanför: raden tar d + 50 mm där det finns boxar,
+     så stallgången blir 50 mm smalare per sida med boxar. */
+function sides246(dr){if(!dr||!dr.walls)return new Map();const C=sides246._c||(sides246._c={});
+  let sg=(+dr.L||0)+"x"+(+dr.W||0)+"|"+JSON.stringify(dr.corner||{})+"|";for(const k of ["N","S","W","E"]){sg+=k+":";for(const m of dr.walls[k]||[])sg+=(m.t||"")+(+m.w||0)+(m.t==="room"&&openBay(m)?"o":"")+",";}
+  if(C.dr===dr&&C.sg===sg&&C.map)return C.map;
+  const P=new Set(),map=new Map();
+  try{partList(dr).forEach(e=>P.add(e.o.k+":"+Math.round(e.o.start+e.x)))}catch(_){}
+  try{layout(dr).forEach(o=>{if(o.door)return;const w=+o.m.w||0;map.set(o.m,[P.has(o.k+":"+Math.round(o.start))?1:0,P.has(o.k+":"+Math.round(o.start+w))?1:0])})}catch(_){}
+  C.dr=dr;C.sg=sg;C.map=map;return map}
+function sideN246(dr,m){const v=m&&sides246(dr).get(m);return v?v[0]+v[1]:0}
+/* invändig bredd (boxar, spolspilta, ledig yta). Rum med egna väggar har ingen mellanvägg mot sig och visas som förut. */
+function inW246(dr,m){if(!m)return 0;return Math.max(0,(+m.w||0)-25*sideN246(dr,m))}
+/* tillbaka från invändigt mått till platsen i raden */
+function cc246(dr,m,v){return m?Math.round(+v||0)+25*sideN246(dr,m):+v}
+function free246(dr){return sizeRule(dr.front).type!=="fixed"}
+function wcur246(dr,m){return free246(dr)?inW246(dr,m):+m.w}
+/* det som står kvar mot väggen: står boxen mer än 150 mm från väggen har den en mellanvägg där, 25 mm av ytan är väggen */
+function rest246(r){r=+r||0;return r>150?r-25:r}
+function tail246(dr,k){const ms=(dr.walls[k]||[]).filter(m=>m.t!=="gap"),l=ms[ms.length-1],v=l&&sides246(dr).get(l);return v&&v[1]?25:0}
+/* fronten: 50 mm där raden har boxar. fx246 = hur mycket fronten lägger till radens djup (0 när ett rum är djupare). */
+function depthMax0_246(dr,k){return Math.max(0,...(dr.walls[k]||[]).filter(m=>m.t==="box"||m.t==="room").map(m=>+m.d||0))}
+depthMax=function(dr,k){return Math.max(0,...(dr.walls[k]||[]).filter(m=>m.t==="box"||m.t==="room").map(m=>(+m.d||0)+(m.t==="box"?50:0)))};
+function fx246(dr,k){return depthMax(dr,k)-depthMax0_246(dr,k)}
+{const _gs246=gableSpan;gableSpan=function(dr,k){const g=_gs246(dr,k),a=fx246(dr,"N"),b=fx246(dr,"S");if(!a&&!b)return g;return {...g,y0:g.y0+a,y1:g.y1-b,len:g.len-a-b}}}
+
+/* ---------- Ritningar sparade före v246: Olika bredd sparades som platsen i raden, nu som invändigt mått ---------- */
+function mig246(dr){if(!dr||dr.t246)return;try{if(free246(dr))for(const k of ["N","S","W","E"]){const c=dr.cfg?.[k];if(!c||c.mode!=="per"||!Array.isArray(c.ws))continue;
+    const bx=(dr.walls[k]||[]).filter(m=>m.t==="box");c.ws=c.ws.map((v,i)=>bx[i]?Math.max(0,(+v||0)-25*sideN246(dr,bx[i])):v)}}catch(_){}dr.t246=1}
+
+/* ---------- Bredderna i raden ----------
+   Samma bredd och Olika bredd: det kunden valt är invändigt. Omräkningen sker direkt i computeWidths, innan resten av autoFill
+   (ingångar, rum, ledig yta, Lås boxplacering) använder bredderna, så att allt i raden räknas med boxarnas verkliga plats.
+   Var mellanväggarna sitter beror på var boxarna slutar (mot väggen eller ute på golvet), så raden räknas om tills det står still. */
+function ctx246(){return computeWidths._c246||null}
+{const _cw246=computeWidths;computeWidths=function(avail,n,mode,std,f,ws){const r=_cw246.apply(this,arguments),x=ctx246();
+  if(!x||!r||!Array.isArray(r.w)||!r.w.length||!["fast","per","sista"].includes(mode)||sizeRule(f).type==="fixed")return r;
+  const add=i=>25*(x.sd[i]??(i===0?1:2));let tot=0;
+  if(mode==="sista"){for(let i=0;i<r.w.length-1;i++){const a=add(i);r.w[i]+=a;tot+=a}r.w[r.w.length-1]=Math.max(0,r.w[r.w.length-1]-tot);return r}
+  r.w=r.w.map((w,i)=>{const a=add(i);tot+=a;return w+a});r.rest=Math.round((r.rest||0)-tot);return r}}
+function lika246(dr,k){const ms=dr.walls[k]||[];let run=[];
+  const flush=()=>{if(run.length>1){const sd=run.map(m=>sideN246(dr,m)),S=run.reduce((a,m)=>a+(+m.w||0),0),h=sd.reduce((a,v)=>a+25*v,0),n=run.length,I=Math.floor((S-h)/n);let rem=(S-h)-I*n;
+      run.forEach((m,i)=>{m.w=I+(rem>0?1:0)+25*sd[i];if(rem>0)rem--})}run=[]};
+  ms.forEach(m=>{if(m.t==="box")run.push(m);else flush()});flush()}
+{const _af246=autoFill;autoFill=function(dr,k){mig246(dr);const c=dr.cfg?.[k];
+  if(!c||!c.auto||!free246(dr))return _af246.apply(this,arguments);
+  const mode=c.mode||"lika";let r;
+  if(mode==="lika"){r=_af246.apply(this,arguments);/* lika invändiga bredder i varje följd av boxar, följdens längd står kvar */for(let pass=0;pass<2;pass++){const was=(dr.walls[k]||[]).map(m=>+m.w);lika246(dr,k);if((dr.walls[k]||[]).every((m,i)=>+m.w===was[i]))break}}
+  else{const sdOf=()=>(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>sideN246(dr,m));let sd=sdOf();
+    for(let pass=0;pass<3;pass++){const prev=computeWidths._c246;computeWidths._c246={sd};try{r=_af246.apply(this,arguments)}finally{computeWidths._c246=prev}
+      const now=sdOf();if(now.length===sd.length&&now.every((v,i)=>v===sd[i]))break;sd=now}}
+  try{errText244(dr,k)}catch(_){}return r}}
+
+/* Olika bredd: det som sparas är invändigt mått (fronter med valfri längd) */
+{const _sbw246=setBoxW;setBoxW=function(k,i,v){const dr=D.drawing;mig246(dr);if(!dr||!free246(dr))return _sbw246(k,i,v);const c=dr.cfg[k],r=sizeRule(dr.front);
+  const cl=Math.max(r.min,Math.min(r.max,v));if(cl!==v)toast(`${prod(dr.front)?.name} görs ${mm(r.min)}–${mm(r.max)} mm`);v=cl;
+  if(c.mode!=="per")c.ws=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));c.mode="per";c.auto=true;c.ws=c.ws||[];c.ws[i]=v;autoFill(dr,k);saveD();wizRefresh()}}
+{const _rp246=rsPer;rsPer=function(dr,k){mig246(dr);const c=dr.cfg?.[k];if(c&&c.mode!=="per"&&free246(dr)){const ws=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));_rp246(dr,k);c.ws=ws;return}return _rp246(dr,k)}}
+{const _rsw246=rsSetW;rsSetW=function(dr,k,m,w){_rsw246(dr,k,m,w);if(m&&m.t==="box"&&free246(dr)){const c=dr.cfg?.[k];if(c&&Array.isArray(c.ws)){const bi=(dr.walls[k]||[]).filter(x=>x.t==="box").indexOf(m);if(bi>=0)c.ws[bi]=inW246(dr,m)}}}}
+
+/* Andra ställen som låser bredderna (boxdrag, Lås boxplacering, rum som tas bort) läser platsen i raden. Gör om till invändigt,
+   så att boxarna står exakt kvar. */
+function lockIn246(dr,k){const c=dr.cfg?.[k];if(!c||!free246(dr))return;const iw=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));if(!iw.length)return;
+  if(iw.every(v=>v===iw[0])){c.mode="fast";c.std=iw[0];delete c.ws}else{c.mode="per";c.ws=iw}}
+{const _bl246=boxLock;boxLock=function(dr,k){const c=dr.cfg?.[k],m0=c&&c.mode;mig246(dr);const r=_bl246.apply(this,arguments);if(c&&m0!=="per"&&c.mode!==m0)lockIn246(dr,k);else if(c&&m0==="fast"&&c.mode==="fast")lockIn246(dr,k);return r}}
+{const _tx246=toggleExtra;toggleExtra=function(dr,key){const pre={};try{if(dr&&dr.cfg)["N","S","W","E"].forEach(k=>{const c=dr.cfg[k];pre[k]={mode:c&&c.mode,iw:(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m))}})}catch(_){}
+  const r=_tx246.apply(this,arguments);
+  try{if(dr&&dr.cfg&&free246(dr))["N","S","W","E"].forEach(k=>{const c=dr.cfg[k],p=pre[k];if(!c||!p||p.mode===c.mode||!["fast","per"].includes(c.mode)||!p.iw.length)return;
+    if(p.iw.every(v=>v===p.iw[0])){c.mode="fast";c.std=p.iw[0]}else{c.mode="per";c.ws=p.iw.slice()}autoFill(dr,k)})}catch(_){}
+  return r}}
+/* Draget i en boxkant snäpper till jämna invändiga mått (3 500, 3 600 …), inte till jämna mått mellan väggarnas mitt.
+   Står kanten mot ytterväggen (v244 snäpper dit) eller är Alt nedtryckt rörs den inte. */
+{const _rsa246=rsApply;rsApply=function(dr,st,u,alt){
+  /* När kanten når fram tas den lediga ytan bort ur raden. Fortsätter draget (eller går tillbaka) läggs den in igen med 0 mm,
+     annars pekar draget på fel del av raden (i lgap-fallet blev den lediga ytan efter rummet ändrad). */
+  try{const ms0=dr.walls[st.k]||[];if(!st.mod246)st.mod246=ms0[st.i];const ai=ms0.indexOf(st.mod246);
+    if(ai>=0&&st.gapRef&&(st.kind==="lgap"||st.kind==="gap")&&ms0.indexOf(st.gapRef)<0){st.gapRef.w=0;if(st.kind==="lgap"){ms0.splice(ai,0,st.gapRef);st.i=ai+1}else{ms0.splice(ai+1,0,st.gapRef);st.i=ai}}
+    else if(ai>=0)st.i=ai}catch(_){}
+  const nw=_rsa246.apply(this,arguments);try{const ms=dr.walls[st.k],a=ms[st.i];
+    if(alt||!a||(a.t!=="box"&&!(a.t==="room"&&openBay(a)))||(a.t==="box"&&!free246(dr)))return nw;const h=25*sideN246(dr,a);if(!h)return nw;
+    const inner=(+a.w||0)-h,snap=rsSnap(inner,false,null),d=snap-inner;if(!d||Math.abs(d)>120)return nw;
+    if(st.kind==="pair"){const b=ms[st.i+1];if(!b||(+b.w||0)-d<1000)return nw;rsSetW(dr,st.k,a,(+a.w)+d);rsSetW(dr,st.k,b,(+b.w)-d)}
+    else if(st.kind==="gap"||st.kind==="lgap"){const g=st.gapRef;if(!g||ms.indexOf(g)<0||(+g.w||0)-d<0)return nw;rsSetW(dr,st.k,a,(+a.w)+d);g.w=(+g.w)-d;if(g.w<=0)ms.splice(ms.indexOf(g),1)}
+    else{const len=wallLen2(dr,st.k),end=ms.reduce((x,m)=>x+(+m.w||0),0);if(end+d>len||Math.abs(len-end)<2)return nw;rsSetW(dr,st.k,a,(+a.w)+d)}
+    if(dr.cfg?.[st.k]?.auto)autoFill(dr,st.k);return +a.w}catch(_){return nw}}}
+
+/* ---------- Ritningen: mellanväggarna och fronterna syns med sin tjocklek, 50 mm ---------- */
+function bands246(dr,col,op){try{const out=[];const pt=(o,x,y)=>o.tf(x,y).map(v=>Math.round(v*10)/10).join(",");
+    layout(dr).forEach(o=>{if(o.door||!o.m||o.m.t!=="box")return;const w=+o.m.w||0,d=+o.m.d||0;out.push(`<polygon points="${pt(o,0,d)} ${pt(o,w,d)} ${pt(o,w,d+50)} ${pt(o,0,d+50)}"/>`)});
+    partList(dr).forEach(e=>{const d=+e.d||+e.o.m.d||0,x=e.x;out.push(`<polygon points="${pt(e.o,x-25,0)} ${pt(e.o,x+25,0)} ${pt(e.o,x+25,d)} ${pt(e.o,x-25,d)}"/>`)});
+    return out.length?`<g class="t246" fill="${col}" fill-opacity="${op}" pointer-events="none">${out.join("")}</g>`:""}catch(_){return ""}}
+function put246(svg,band){if(!band||typeof svg!=="string")return svg;const i=svg.indexOf('<g class="rs-h');if(i>0)return svg.slice(0,i)+band+svg.slice(i);const j=svg.lastIndexOf("</svg>");return j>0?svg.slice(0,j)+band+svg.slice(j):svg}
+{const _pp246=planPretty;planPretty=function(dr,o){const svg=_pp246.apply(this,arguments);if(!dr||((o&&o.lvl!=null?o.lvl:9)<2))return svg;return put246(svg,bands246(dr,"#8a7a55",".5"))}}
+{const _ps246=planSVG;planSVG=function(dr){const svg=_ps246.apply(this,arguments);return put246(svg,bands246(dr,"#555",".35"))}}
+
+try{if(D&&D.drawing){mig246(D.drawing);autoAll(D.drawing)}}catch(_){}
+try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
 
 </script>
 
