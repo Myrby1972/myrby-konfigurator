@@ -3252,7 +3252,7 @@ function boxCountScreen(k,title,inner){const dr=D.drawing,c=dr.cfg[k],bx=(dr.wal
   /* v243 (Nikki 12/11): samma boxnummer som i ritningen, t.ex. 8, 9, 10 på långsida B */
   const _lay243=mode==="per"&&bx.length?layout(dr):[],bnr=(m,i)=>(_lay243.find(o=>o.k===k&&o.m.t==="box"&&(o.m===m||(m.id&&o.m.id===m.id)))||{}).nr||i+1;
   const strip=mode==="per"&&bx.length?`<div class="wstrip" role="group" aria-label="Boxarna längs väggen">${bx.map((m,i)=>`<button type="button" class="wseg ${sel===i?"on":""}" style="flex:${m.w} 1 0" data-bsel="${k}:${i}" aria-pressed="${sel===i}"><b>Box ${bnr(m,i)}</b><span class="num">${mm(inW246(dr,m))}</span></button>`).join("")}${rest>0?`<span class="wrest" style="flex:${rest} 1 0" title="Kvar mot väggen"><span class="num">${mm(rest246(rest))}</span></span>`:""}</div>
-     <div class="wsel"><span class="bwl">Box ${bnr(bx[sel],sel)}, bredd</span>${widthPick("w-box:"+k+":"+sel,wcur246(dr,bx[sel]),dr.front)}</div>`:"";
+     <div class="wsel"><span class="bwl">Box ${bnr(bx[sel],sel)}, bredd</span>${widthPick("w-box:"+k+":"+sel,wcur246(dr,bx[sel]),fOf250(dr,bx[sel]))}</div>`:"";
   const gab=k!=="S"?"":`<div class="bwpick lform"><span class="bwl">Boxar längs gavlarna (L-form)</span><p class="hint3">Vill du ha boxarna i ett L? Lägg boxar längs en gavel. Med 0 boxar på långsida B går stallgången längs långsidan.</p><div class="gsteps">${[["W","Vänster gavel"],["E","Höger gavel"]].map(([g,lab])=>{const n=(dr.walls[g]||[]).filter(m=>m.t==="box").length;return `<div class="gstep"><span>${lab}</span><button type="button" data-sn="${g}" data-v="-1" aria-label="Färre boxar, ${lab.toLowerCase()}">−</button><b class="num">${n}</b><button type="button" data-sn="${g}" data-v="1" aria-label="Fler boxar, ${lab.toLowerCase()}">+</button></div>`}).join("")}</div></div>`;
   return `${inner?"":`<h2>${title}</h2><p class="lead">Välj antal boxar och hur breda de ska vara${r.type==="fixed"?`, ${esc(prod(dr.front)?.name)} finns bara i vissa storlekar`:""}. ${msr248()}</p>`}
    <div class="bigstep"><button type="button" data-sn="${k}" data-v="-1" aria-label="Färre">−</button><div><b class="num">${bx.length}</b><span>boxar</span></div><button type="button" data-sn="${k}" data-v="1" aria-label="Fler">+</button></div>
@@ -5293,7 +5293,7 @@ function newDrawing3(q){
     cfg:{N:{n:5,mode:"lika",std:3500,d:3500,auto:true},S:{n:4,mode:"lika",std:3500,d:3500,auto:true},W:{n:0,mode:"lika",std:3500,d:3500,auto:true},E:{n:0,mode:"lika",std:3500,d:3500,auto:true}}};
   autoAll(dr);return dr;
 }
-function boxWarnings(dr){const out=[];layout(dr).forEach(o=>{if(o.m.t==="box"&&!sizeOK(inW246(dr,o.m),dr.front))out.push(`Hästbox ${o.nr}: ${mm(inW246(dr,o.m))} mm tillverkas inte i ${prod(dr.front)?.name}. Närmaste är ${mm(nearestSize(inW246(dr,o.m),dr.front))} mm.`)});return out}
+function boxWarnings(dr){const out=[];layout(dr).forEach(o=>{if(o.m.t==="box"&&!sizeOK(inW246(dr,o.m),o.f||dr.front))out.push(`Hästbox ${o.nr}: ${mm(inW246(dr,o.m))} mm tillverkas inte i ${prod(o.f||dr.front)?.name}. Närmaste är ${mm(nearestSize(inW246(dr,o.m),o.f||dr.front))} mm.`)});return out}
 
 /* ============ GUIDAD SKISS (för en helt ny säljare) ============ */
 let DOPEN={1:true,2:true,3:true,4:false,5:false};
@@ -7562,13 +7562,13 @@ delete LVL_OF["s-extra"];
 
 /* Exempel (v203): Nästa på exempelsidan går till Rum, sedan Front (fönster finns redan i varje box). Bakåt samma väg. */
 window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#wiz [data-wnext],#wiz [data-wprev]");if(!t||!exMode203())return;
-  const PG=wizPages(),at=k=>PG.findIndex(p=>p.key===k),mi=at("matt"),ri=at("rum"),fi=at("front");if(mi<0||ri<0||fi<0)return;
-  const st=S.wizStep||0,nx=t.hasAttribute("data-wnext"),to=nx?(st===mi?ri:st===ri?fi:-1):(st===fi?ri:st===ri?mi:-1);if(to<0)return;
+  const PG=wizPages(),at=k=>PG.findIndex(p=>p.key===k),mi=at("matt"),bi=at("boxA"),ri=at("rum"),fi=at("front");if(mi<0||bi<0||ri<0||fi<0)return;
+  const st=S.wizStep||0,nx=t.hasAttribute("data-wnext"),to=nx?(st===mi?bi:st===bi?ri:st===ri?fi:-1):(st===fi?ri:st===ri?bi:st===bi?mi:-1);if(to<0)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(nx&&st===mi){try{if(!wins(D.drawing).length)applyBoxWins(D.drawing)}catch(_){}}
   if(nx)D.ui.reach=Math.max(D.ui.reach||0,to);renderWiz.dir=nx?1:-1;S.wizStep=to;saveD();renderWiz();const ws=document.getElementById("wizscroll");if(ws)ws.scrollTop=0},true);
-fixLbl203=function(){try{if(!exMode203())return;const k=cfgPgKey();if(k!=="matt"&&k!=="rum")return;const b=document.querySelector("#wiz [data-wnext]");if(b&&!b.classList.contains("skip"))b.innerHTML=`Nästa: ${k==="matt"?"Rum":"Front"} ${svg("chev",20)}`}catch(_){}};
-{const _sp244=startPick178;startPick178=function(){const h=_sp244.apply(this,arguments);return typeof h==="string"?h.replace("Sedan väljer du front.","Sedan ser du över rummen och väljer front."):h}}
+fixLbl203=function(){try{if(!exMode203())return;const k=cfgPgKey();if(k!=="matt"&&k!=="boxA"&&k!=="rum")return;const b=document.querySelector("#wiz [data-wnext]");if(b&&!b.classList.contains("skip"))b.innerHTML=`Nästa: ${k==="matt"?"Boxar":k==="boxA"?"Rum":"Front"} ${svg("chev",20)}`}catch(_){}};
+{const _sp244=startPick178;startPick178=function(){const h=_sp244.apply(this,arguments);return typeof h==="string"?h.replace("Sedan väljer du front.","Sedan ser du över boxarna och rummen och väljer front."):h}}
 
 /* En ritning sparad före v244 har stegnummer i den gamla ordningen (rummen efter Dekorbräda). Översätt en gång, så öppnas samma sida som förut. */
 function legacyPages244(PG){const rum=PG.filter(p=>RUM_KEYS244.includes(p.key));if(!rum.length)return null;const rest=PG.filter(p=>!rum.includes(p)),at=rest.findIndex(p=>p.key==="mer");if(at<0)return null;rest.splice(at,0,...rum);return rest}
@@ -7984,6 +7984,80 @@ function moreDoors249(){const dr=D.drawing;if(!dr)return "";const ex=extraDoors2
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ingadd249]");if(!b)return;e.preventDefault();e.stopPropagation();
   const dr=D.drawing,k=b.dataset.ingadd249;if(!dr)return;if(doors(dr).length>=20){toast("Det går att rita upp till 20 dörrar");return}
   const key=addDoor249(dr,k),on=WT249[k].charAt(0).toLowerCase()+WT249[k].slice(1);if(key===false){toast(`Det får inte plats en dörr till på ${on}. Gör den andra dörren smalare eller välj en annan vägg.`);return}if(!key)return;saveD();wizRefresh();toast(`Dörren är tillagd på ${on}. Dra den dit den sitter.`)},true);
+
+/* ================= v250 (Nikki 30/11 eftermiddag): gaveldörr var som helst, blandade fronter, exempelstallen via Boxar ================= */
+
+/* ---------- 1. Ytterdörr var som helst längs väggen ----------
+   "Kan inte flytta dörren längre upp på ritningen. Jag försöker sätta den 1 m från övre hörnet."
+   Förut (v163) fick en gaveldörr bara stå mot stallgången och en långsidesdörr bara mellan gavelraderna. Nu hela väggen,
+   som för dörrar på långsidan (Nikki 35: dörrar var som helst). Passagen räknas som förut bara inom raden (doorSpans). */
+doorZone=function(dr,k,w){const len=(k==="N"||k==="S")?(+dr.L||0):(+dr.W||0);return {lo:0,hi:len-(+w||0)}};
+
+/* ---------- 2. Blanda fronter: varje box följer sin egen fronts storlekar ----------
+   "Om jag först väljer strömsholm som front, men sedan blanda fronter och väljer Dala så säger den ändå att den inte får plats."
+   Förut räknades alla boxar med den först valda frontens regler. Nu: box med fast front (Strömsholm, Fårö …) får en storlek ur
+   sin lista plus fästpunkterna (v248), box med valfri längd (Dala, Optimal …) får invändigt mått plus 25 mm per mellanvägg (v246).
+   Gäller rader där någon box har en annan front än huvudfronten. */
+function fixF250(f){try{return sizeRule(f).type==="fixed"}catch(_){return false}}
+function mixed250(dr){try{return !!(dr&&dr.fmix&&Object.keys(dr.fmix).some(k=>dr.fmix[k]&&dr.fmix[k]!==dr.front))}catch(_){return false}}
+function fronts250(dr){if(!dr||!dr.walls)return new Map();const C=fronts250._c||(fronts250._c={});
+  let sg=(dr.front||"")+"|"+JSON.stringify(dr.fmix||{})+"|"+JSON.stringify(dr.corner||{})+"|";for(const k of ["N","S","W","E"]){sg+=k+":";for(const m of dr.walls[k]||[])sg+=(m.t||"")+(m.id||"")+",";}
+  if(C.dr===dr&&C.sg===sg&&C.map)return C.map;const map=new Map();try{layout(dr).forEach(o=>{if(o.m&&o.m.t==="box")map.set(o.m,o.f||dr.front)})}catch(_){}
+  C.dr=dr;C.sg=sg;C.map=map;return map}
+function fOf250(dr,m){return (m&&mixed250(dr)&&fronts250(dr).get(m))||dr.front}
+function rowMixed250(dr,k){if(!mixed250(dr))return false;return (dr.walls[k]||[]).some(m=>m.t==="box"&&fOf250(dr,m)!==dr.front)}
+/* måttet kunden ser: fast front = frontens längd, valfri längd = invändigt, för varje box efter dess egen front */
+inW246=function(dr,m){if(!m)return 0;if(m.t!=="box")return boxIn248(dr,m);return fixF250(fOf250(dr,m))?fl248(dr,m):boxIn248(dr,m)};
+cc246=function(dr,m,v){if(!m)return +v;return m.t==="box"&&fixF250(fOf250(dr,m))?Math.round(+v||0)+fadd248(dr,m):Math.round(+v||0)+25*sideN246(dr,m)};
+var CTX250=null;
+{const _cw250=computeWidths;computeWidths=function(avail,n,mode,std,f,ws){const x=CTX250;if(!x||!(n>0))return _cw250.apply(this,arguments);
+  const F=i=>x.fs[i]||x.def,R=i=>sizeRule(F(i)),A=Array.from({length:n},(_,i)=>x.ad[i]??(fixF250(F(i))?x.defFix:50));
+  const cap=r=>Math.min(r.max,r.free?4000:r.max);
+  const fit=(v,i)=>{const r=R(i);return r.type==="fixed"?nearestSize(v,F(i)):Math.max(r.min,Math.min(r.max,Math.round(+v||0)))};
+  const down=(v,i)=>{const r=R(i);if(r.type==="fixed"){const c=r.list.filter(z=>z<=v);return c.length?c[c.length-1]:r.list[0]}return Math.max(r.min,Math.min(r.max,Math.floor(v)))};
+  const room=avail-A.reduce((a,b)=>a+b,0);let val=[];
+  if(mode==="per"){ws=ws||[];val=A.map((_,i)=>fit(ws[i]??ws[ws.length-1]??std,i))}
+  else if(mode==="fast"){val=A.map((_,i)=>fit(std,i))}
+  else if(mode==="sista"){for(let i=0;i<n-1;i++)val.push(fit(std,i));val.push(down(room-val.reduce((a,b)=>a+b,0),n-1))}
+  else{const t=room/n,fx=[],fr=[];for(let i=0;i<n;i++)(R(i).type==="fixed"?fx:fr).push(i);val=Array(n).fill(0);fx.forEach(i=>val[i]=down(t,i));
+    if(fr.length){const left=room-fx.reduce((a,i)=>a+val[i],0),each=Math.floor(left/fr.length);fr.forEach(i=>{const r=R(i);val[i]=Math.max(r.min,Math.min(cap(r),each))});
+      let rem=left-fr.reduce((a,i)=>a+val[i],0);/* resten fördelas en millimeter i taget, som Fyll jämnt annars */for(let g=0;rem>0&&g<20000;g++){let moved=false;for(const i of fr){if(rem<=0)break;if(val[i]<cap(R(i))){val[i]++;rem--;moved=true}}if(!moved)break}}
+    else{let sum=val.reduce((a,b)=>a+b,0),ch=true;while(ch){ch=false;for(const i of fx){const L=R(i).list,nx=L[L.indexOf(val[i])+1];if(nx&&sum-val[i]+nx<=room){sum+=nx-val[i];val[i]=nx;ch=true}}}}}
+  const w=val.map((v,i)=>v+A[i]),sum=w.reduce((a,b)=>a+b,0),rest=Math.round(avail-sum);
+  return {w,rest,err:rest<0?`Boxarna blir ${mm(sum)} mm men väggen har ${mm(avail)} mm, ${mm(-rest)} mm för mycket. Gör någon box smalare eller ta bort en.`:""}}}
+function info250(dr,k){const bx=(dr.walls[k]||[]).filter(m=>m.t==="box");return {fs:bx.map(m=>fOf250(dr,m)),ad:bx.map(m=>fixF250(fOf250(dr,m))?fadd248(dr,m):25*sideN246(dr,m))}}
+{const _af250=autoFill;autoFill=function(dr,k){const c=dr&&dr.cfg?.[k];if(!c||!c.auto||!rowMixed250(dr,k))return _af250.apply(this,arguments);
+  const def=dr.front,defFix=dr.post&&dr.post!=="ingen"?(PW248[dr.post]||50):50;let x=info250(dr,k),r;
+  for(let pass=0;pass<4;pass++){const prev=CTX250;CTX250={...x,def,defFix};try{r=_af250.apply(this,arguments)}finally{CTX250=prev}const y=info250(dr,k);if(JSON.stringify(y)===JSON.stringify(x))break;x=y}
+  try{errText244(dr,k)}catch(_){}return r}}
+/* v246:s utjämning av invändiga bredder gäller inte en blandad rad (fasta storlekar ska stå kvar) */
+{const _lk250=lika246;lika246=function(dr,k){if(rowMixed250(dr,k))return;return _lk250.apply(this,arguments)}}
+/* dra i boxkanten: storlekarna för boxens egen front */
+{const _rl250=rsLim;rsLim=function(dr,m){if(!m||m.t!=="box"||!mixed250(dr))return _rl250.apply(this,arguments);const f=fOf250(dr,m),r=sizeRule(f);
+  if(r.type==="fixed"){const a=fadd248(dr,m);return {min:r.list[0]+a,max:r.list[r.list.length-1]+a,list:r.list.map(v=>v+a)}}return {min:r.min,max:Math.min(r.max,r.free?6000:r.max),list:null}}}
+/* det som sparas (Samma bredd, Olika bredd) är måttet kunden ser för varje box */
+function lock250(dr,k){const c=dr.cfg?.[k];if(!c)return;const iw=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));if(!iw.length)return;
+  if(iw.every(v=>v===iw[0])){c.mode="fast";c.std=iw[0];delete c.ws}else{c.mode="per";c.ws=iw}}
+{const _bl250=boxLock;boxLock=function(dr,k){const c=dr.cfg?.[k],m0=c&&c.mode,r=_bl250.apply(this,arguments);if(c&&m0!=="per"&&rowMixed250(dr,k))lock250(dr,k);return r}}
+{const _rp250=rsPer;rsPer=function(dr,k){const c=dr.cfg?.[k],r=_rp250.apply(this,arguments);if(c&&c.mode==="per"&&rowMixed250(dr,k))c.ws=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));return r}}
+{const _rs250=rsSetW;rsSetW=function(dr,k,m,w){_rs250.apply(this,arguments);if(m&&m.t==="box"&&rowMixed250(dr,k)){const c=dr.cfg?.[k];if(c&&Array.isArray(c.ws)){const bi=(dr.walls[k]||[]).filter(x=>x.t==="box").indexOf(m);if(bi>=0)c.ws[bi]=inW246(dr,m)}}}}
+{const _sb250=setBoxW;setBoxW=function(k,i,v){const dr=D.drawing,c=dr&&dr.cfg?.[k];if(c&&c.mode!=="per"&&rowMixed250(dr,k)){c.ws=(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m));c.mode="per"}return _sb250.apply(this,arguments)}}
+{const _tx250=toggleExtra;toggleExtra=function(dr,key){const pre={};try{if(mixed250(dr))["N","S","W","E"].forEach(k=>{if(!rowMixed250(dr,k))return;const c=dr.cfg?.[k];pre[k]={mode:c&&c.mode,iw:(dr.walls[k]||[]).filter(m=>m.t==="box").map(m=>inW246(dr,m))}})}catch(_){}
+  const r=_tx250.apply(this,arguments);
+  try{Object.keys(pre).forEach(k=>{const c=dr.cfg?.[k],p=pre[k];if(!c||!p||p.mode===c.mode||!["fast","per"].includes(c.mode)||!p.iw.length)return;
+    if(p.iw.every(v=>v===p.iw[0])){c.mode="fast";c.std=p.iw[0];delete c.ws}else{c.mode="per";c.ws=p.iw.slice()}autoFill(dr,k)})}catch(_){}
+  return r}}
+/* när fronter målas på boxarna räknas raderna om direkt */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fbox],[data-fside],[data-fmixpick],[data-fmode]");if(!b)return;
+  setTimeout(()=>{try{const dr=D.drawing;if(!dr)return;const before=JSON.stringify(["N","S","W","E"].map(k=>(dr.walls[k]||[]).map(m=>+m.w||0)));autoAll(dr);
+    if(JSON.stringify(["N","S","W","E"].map(k=>(dr.walls[k]||[]).map(m=>+m.w||0)))!==before){saveD();wizRefresh()}}catch(_){}},0)});
+
+/* ---------- 3. Exempelstallen går via Boxar ----------
+   "Toppen om man även i exempelstallen kan lägga till/ta bort och ändra boxar, så att man kommer till samma sida med val av
+   boxarnas storlek som om man har ritat själv." Nästa: Exempel → Boxar → Rum → Front (förut Exempel → Rum → Front). */
+
+try{if(D&&D.drawing){autoAll(D.drawing)}}catch(_){}
+try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
 
 </script>
 
