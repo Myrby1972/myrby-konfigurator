@@ -2699,6 +2699,14 @@ html.sending239 .wiz-foot button:not([data-wsend]){pointer-events:none;opacity:.
 #wiz .balls247 .seg3 .opt{white-space:normal;line-height:1.25;min-height:46px;width:100%}
 
 
+/* v249: fler dörrar */
+#wiz .ing249{margin-top:10px}
+#wiz .ing249add{margin-top:16px}
+#wiz .ing249add .hint3{margin:0 0 8px}
+#wiz .ing249seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#wiz .ing249seg .opt{white-space:normal;line-height:1.25;min-height:44px;width:100%}
+
+
 </style>
 
 <div class="app">
@@ -4140,8 +4148,8 @@ function wizScreens(){
      <div class="dimin"><div class="mf"><label for="wm-L">Längd</label><input id="wm-L" type="text" inputmode="numeric" data-wm="L" value="${dr.L}" placeholder="t.ex. 24000"><em>mm</em></div><span class="dimx">×</span><div class="mf"><label for="wm-W">Bredd</label><input id="wm-W" type="text" inputmode="numeric" data-wm="W" value="${dr.W}" placeholder="t.ex. 11500"><em>mm</em></div></div>
      <div class="msum"><p class="hintline">Golvyta <b id="areaout">${(dr.L*dr.W/1e6).toLocaleString("sv-SE",{maximumFractionDigits:1})} m²</b></p>
      <div class="ceilrow"><label for="wm-ceil">Takhöjd <small>normalt minst 2 700 mm</small></label><div class="ceilin"><input id="wm-ceil" type="text" inputmode="numeric" data-wm="ceil" value="${dr.ceil}" aria-label="Takhöjd i mm"><em>mm</em></div></div></div></div>`},
-   {id:"s-ing",pg:"ing",sec:"Stallet",sub:"Ingångar",html:()=>`<h2>Var kommer man in i stallet?</h2><p class="lead">Kryssa i väggarna som har en ytterdörr. Den ritas in direkt.</p><div class="movetip">${svg("move",22)}<span><b>Dra dörren i ritningen</b>Ta tag i dörren och dra den längs väggen. Måttet här under följer med. Tryck på dörren för att byta hängning.</span></div>
-     <div class="xlist entr">${[["door-W","Gaveln till vänster","Ytterdörr"],["door-N","Långsida A","Ytterdörr"],["door-S","Långsida B","Ytterdörr"],["door-E","Gaveln till höger","Ytterdörr"]].map(([k,t,sub])=>{const f=extraFind(dr,k),on=!!f;return `<div class="xrow ${on?"on":""}"><button type="button" class="xtog" data-ingang="${k}" aria-pressed="${on}"><span class="tick">${svg("check",14)}</span><b>${t}</b></button>${ib("room:"+k,1)}${on?xFields(k,f.m,t,true):`<span class="xdef">${sub}</span>`}</div>`}).join("")}</div>`},
+   {id:"s-ing",pg:"ing",sec:"Stallet",sub:"Ingångar",html:()=>`<h2>Var kommer man in i stallet?</h2><p class="lead">Kryssa i väggarna som har en ytterdörr. Den ritas in direkt. Fler dörrar lägger du till längst ner.</p><div class="movetip">${svg("move",22)}<span><b>Dra dörren i ritningen</b>Ta tag i dörren och dra den längs väggen. Måttet här under följer med. Tryck på dörren för att byta hängning.</span></div>
+     <div class="xlist entr">${[["door-W","Gaveln till vänster","Ytterdörr"],["door-N","Långsida A","Ytterdörr"],["door-S","Långsida B","Ytterdörr"],["door-E","Gaveln till höger","Ytterdörr"]].map(([k,t,sub])=>{const f=extraFind(dr,k),on=!!f;return `<div class="xrow ${on?"on":""}"><button type="button" class="xtog" data-ingang="${k}" aria-pressed="${on}"><span class="tick">${svg("check",14)}</span><b>${t}</b></button>${ib("room:"+k,1)}${on?xFields(k,f.m,t,true):`<span class="xdef">${sub}</span>`}</div>`}).join("")}</div>${moreDoors249()}`},
    {id:"s-boxA",pg:"boxA",sec:"Boxar",sub:"Boxar",html:()=>boxesScreen()},
    {id:"s-win",pg:"win",sec:"Boxar",sub:"Fönster",html:()=>`<h2>Var sitter fönstren idag?</h2><p class="lead">Fönstren sitter oftast mitt i boxens yttervägg. Markera var de finns, så syns ljuset i ritningen och du får förslag på nya fönster senare. Helt frivilligt.</p>
      <div class="movetip">${svg("move",22)}<span><b>Dra fönstret dit det sitter</b>Fler fönster? Tryck på knappen Lägg till ett fönster.</span></div>
@@ -4231,7 +4239,7 @@ function wallPaintBar(){const L=wmixList(),b=L.includes(D.ui.wbrush)?D.ui.wbrush
    <div class="pb-add">${[...WALLS().map(p=>p.id),"egen"].filter(id=>id!==L[0]).map(id=>`<button type="button" class="pb-chip" data-wmixpick="${id}"><span class="pb-th" ${id==="egen"?"":ph(img(id))}></span>+ ${esc(wmixName(id))}</button>`).join("")}</div></div>`;
   return `<div class="pbar">${steps}<div class="pbar-t"><span><small class="pb-k">Steg 2 av 2</small><b>Tryck på mellanväggarna som ska vara <em style="--fc:${wmixColor(b)}">${esc(wmixName(b))}</em></b><small>Mellanväggarna är de färgade strecken (B1) mellan boxarna.</small></span></div><div class="pbar-pens">${L.map(id=>`<button type="button" class="fx-pen" data-wbrush="${id}" aria-pressed="${id===b}" style="--fc:${wmixColor(id)}"><i></i><span><b>${esc(wmixName(id))}</b><small>${c[id]||0} st</small></span></button>`).join("")}</div></div>`}
 function xFields(k,m,label,noWall){const dr=D.drawing,f=extraFind(dr,k),isDoor=m.t==="door",num=(att,val,lab,step)=>`<div class="xf"><span>${lab}</span><div class="xw"><button type="button" data-${att}b="${k}" data-v="-${step}" aria-label="Minska">−</button><label><input type="text" inputmode="numeric" data-${att}="${k}" value="${mm(val)}"><em>mm</em></label><button type="button" data-${att}b="${k}" data-v="${step}" aria-label="Öka">+</button></div></div>`;
-  const pos=isDoor?doorFrom244(dr,k):0,WN={N:"Långsida A",S:"Långsida B",W:"Gavel",E:"Andra gaveln"};
+  const pos=isDoor?doorFrom244(dr,k):0,WN={N:"Långsida A",S:"Långsida B",W:"Vänster gavel",E:"Höger gavel"};
   return `<div class="xfields">${num("sxwin",inW246(dr,m),"Bredd",100)}${isDoor?num("sxpos",pos,doorFromLabel244(f),100):num("sxdin",+m.d||3500,"Djup",100)}
    ${isDoor&&!noWall?`<div class="xf wide"><span>Vägg</span><div class="seg">${["N","S","W","E"].map(w=>`<button type="button" class="opt" data-sxwall="${k}" data-v="${w}" aria-pressed="${f.k===w}">${WN[w]}</button>`).join("")}</div><small class="faint">Dörren öppnas utåt. Du kan också dra den i ritningen.</small></div>`:""}</div>`}
 function doorStart(dr,key){const f=extraFind(dr,key);return f&&f.door?+f.m.p||0:0}
@@ -6124,7 +6132,7 @@ function frontBackBtn(){const b=S.frontBack,sp=D.spec||{};if(!b||!b.from||b.from
  const _mdw=moveDoorWall;moveDoorWall=function(dr,key){const f=extraFind(dr,key);if(f&&f.m)delete f.m.auto0;return _mdw.apply(this,arguments)};
  let busy=false;const hasB=(dr,k)=>(dr.walls[k]||[]).some(m=>m.t==="box");
  const fix=dr=>{if(busy||!dr||!dr.walls)return;const d=doors(dr).find(x=>x.auto0&&(x.k==="W"||x.k==="E"));if(!d||!hasB(dr,d.k))return;const o=d.k==="W"?"E":"W",snap=JSON.stringify({w:dr.walls,c:dr.cfg,d:dr.doors}),o0=ovfInfo(dr).length;
-   busy=true;try{for(const k of [o,"S","N"]){if((k==="W"||k==="E")&&hasB(dr,k))continue;const S0=JSON.parse(snap);dr.walls=S0.w;dr.cfg=S0.c;dr.doors=S0.d;const dd=doors(dr).find(x=>x.auto0);if(!dd)break;dd.k=k;dd.xk="door-"+k;if(k==="W"||k==="E")centerGableDoor(dr,dd.xk);else centerDoor(dr,dd.xk);autoAll(dr);
+   busy=true;try{for(const k of [o,"S","N"]){if((k==="W"||k==="E")&&hasB(dr,k))continue;const S0=JSON.parse(snap);dr.walls=S0.w;dr.cfg=S0.c;dr.doors=S0.d;const dd=doors(dr).find(x=>x.auto0);if(!dd)break;dd.k=k;if(!doors(dr).some(x=>x!==dd&&x.xk==="door-"+k))dd.xk="door-"+k;if(k==="W"||k==="E")centerGableDoor(dr,dd.xk);else centerDoor(dr,dd.xk);autoAll(dr);
      if(!ovfInfo(dr).length){if(typeof toast==="function")setTimeout(()=>toast(`Ingången flyttades till ${WALL_ON[k]||k} så att boxen får plats. Dra den dit du vill.`),60);return}}
      const S1=JSON.parse(snap);dr.walls=S1.w;dr.cfg=S1.c;dr.doors=S1.d}finally{busy=false}};
  const _aa171=autoAll;autoAll=function(dr){const r=_aa171.apply(this,arguments);fix(dr);return r};
@@ -7144,7 +7152,7 @@ function mirror233(dr){if(!dr||!dr.walls)return dr;const L=+dr.L||0;
     const c=dr.cfg&&dr.cfg[k];if(c&&c.align)c.align=c.align==="end"?"start":"end";
     const ro=rowOff(dr),rest=Math.round(L-ro.a-ro.b-ms.reduce((s,m)=>s+(+m.w||0),0));if(!had&&rest>5&&!(c&&c.align))ms.unshift({id:uid2(),t:"gap",w:rest,pad233:true});dr.walls[k]=ms});
   const flipK=k=>k==="W"?"E":k==="E"?"W":k;
-  (Array.isArray(dr.doors)?dr.doors:[]).forEach(d=>{const w=+d.w||0;if(d.k==="N"||d.k==="S")d.p=Math.round(L-(+d.p||0)-w);else{d.k=flipK(d.k);if(d.xk)d.xk="door-"+d.k}});
+  (Array.isArray(dr.doors)?dr.doors:[]).forEach(d=>{const w=+d.w||0;if(d.k==="N"||d.k==="S")d.p=Math.round(L-(+d.p||0)-w);else d.k=flipK(d.k);if(d.xk)d.xk=String(d.xk).replace(/^door-([WE])/,(x,c)=>"door-"+(c==="W"?"E":"W"))});
   (Array.isArray(dr.wins)?dr.wins:[]).forEach(x=>{if(x.k==="N"||x.k==="S")x.p=Math.round(L-(+x.p||0));else x.k=flipK(x.k)});
   (Array.isArray(dr.wfans)?dr.wfans:[]).forEach(x=>{if(x.k==="N"||x.k==="S")x.p=Math.round(L-(+x.p||0));else x.k=flipK(x.k)});
   const after=nrOf(dr),map={};Object.keys(before).forEach(id=>{if(after[id])map[before[id]]=after[id]});
@@ -7947,6 +7955,35 @@ function lockIn248(dr,k){const c=dr.cfg?.[k];if(!c||!fix248(dr))return;const iw=
 
 try{if(D&&D.drawing){mig248(D.drawing);autoAll(D.drawing)}}catch(_){}
 try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
+
+/* ================= v249 (Nikki 30/11): fler dörrar, på valfri vägg =================
+   "Det går att flytta en dörr till en annan sida om du har fler dörrar på samma sida, men du kan inte lägga till ytterligare
+   dörrar om du t.ex har 5 eller flera dörrar totalt. Önskar knapp med att lägga till dörr på valfri sida."
+   De fyra raderna (en per vägg) är kvar. Under dem: Fler dörrar, en knapp per vägg. Saknar väggen dörr blir det den vanliga
+   raden, annars en extra dörr (nyckel door-N#2, door-N#3 …) som får en egen rad med bredd, läge, vägg och kryss för att ta bort.
+   En ny extra dörr hamnar där den inte krockar med väggens andra dörrar, så nära mitten som möjligt. */
+var WT249={W:"Gaveln till vänster",N:"Långsida A",S:"Långsida B",E:"Gaveln till höger"};
+function std249(x){return /^door-[NSWE]$/.test(String(x||""))}
+function extraDoors249(dr){return doors(dr).filter(d=>d.xk&&!std249(d.xk))}
+function key249(dr,k){if(!extraFind(dr,"door-"+k))return "door-"+k;let n=2;while(extraFind(dr,"door-"+k+"#"+n))n++;return "door-"+k+"#"+n}
+function place249(dr,d){const L=wallLen(dr,d.k),w=+d.w||0,oth=doors(dr).filter(x=>x!==d&&x.k===d.k);
+  const tgt=(d.k==="W"||d.k==="E")?(depthMax(dr,"N")+dr.W-depthMax(dr,"S"))/2-w/2:(L-w)/2;
+  /* bara lägen där dörren får stå (på gaveln mellan boxraderna, som doorClamp säger) */
+  let best=null;for(let p0=0;p0<=Math.max(0,L-w);p0+=50){const p=doorClamp(dr,d.k,p0,w);let cl=1e9;oth.forEach(o=>{const a=+o.p||0,b=a+(+o.w||0);cl=Math.min(cl,Math.max(a-(p+w),p-b))});
+    const sc=Math.min(cl,1500),dist=Math.abs(p-tgt);if(!best||sc>best.sc||(sc===best.sc&&dist<best.dist))best={p,sc,dist}}
+  d.p=best?best.p:doorClamp(dr,d.k,tgt,w);d.ctr=false;if(d.k==="N"||d.k==="S")d.exact=true;else delete d.exact;return !best||best.sc>=0}
+function addDoor249(dr,k){if(!dr||!WT249[k])return null;const key=key249(dr,k);D.ui.measured=true;toggleExtra(dr,key);const f=extraFind(dr,key);if(!f)return null;
+  if(std249(key)){if(k==="N"||k==="S")centerDoor(dr,key);else centerGableDoor(dr,key);return key}
+  f.m.k=k;f.m.w=(EXTRAS.find(e=>e[0]==="door-"+k)||[])[2]||2000;
+  /* får dörren inte plats bredvid väggens andra dörrar läggs den inte till */
+  if(!place249(dr,f.m)){toggleExtra(dr,key);return false}doorRefill(dr,null,true);return key}
+function label249(dr,d){const same=extraDoors249(dr).filter(x=>x.k===d.k),i=same.indexOf(d);return `Extra dörr${same.length>1?" "+(i+1):""} på ${WT249[d.k].charAt(0).toLowerCase()+WT249[d.k].slice(1)}`}
+function moreDoors249(){const dr=D.drawing;if(!dr)return "";const ex=extraDoors249(dr);
+  const rows=ex.map(d=>{const t=label249(dr,d);return `<div class="xrow on"><button type="button" class="xtog" data-ingang="${esc(d.xk)}" aria-pressed="true" aria-label="Ta bort ${esc(t.toLowerCase())}"><span class="tick">${svg("check",14)}</span><b>${esc(t)}</b></button>${xFields(d.xk,d,t,false)}</div>`}).join("");
+  return `${rows?`<div class="xlist entr ing249">${rows}</div>`:""}<div class="ing249add"><p class="rub3">Fler dörrar</p><p class="hint3">Lägg till en dörr till, på valfri vägg.</p><div class="ing249seg">${["W","N","S","E"].map(k=>`<button type="button" class="opt" data-ingadd249="${k}">+ ${WT249[k]}</button>`).join("")}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ingadd249]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const dr=D.drawing,k=b.dataset.ingadd249;if(!dr)return;if(doors(dr).length>=20){toast("Det går att rita upp till 20 dörrar");return}
+  const key=addDoor249(dr,k),on=WT249[k].charAt(0).toLowerCase()+WT249[k].slice(1);if(key===false){toast(`Det får inte plats en dörr till på ${on}. Gör den andra dörren smalare eller välj en annan vägg.`);return}if(!key)return;saveD();wizRefresh();toast(`Dörren är tillagd på ${on}. Dra den dit den sitter.`)},true);
 
 </script>
 
