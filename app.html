@@ -2692,6 +2692,13 @@ html.sending239 .wiz-foot button:not([data-wsend]){pointer-events:none;opacity:.
 @media (max-width:359px){#wiz .pintro-tr{flex-wrap:wrap!important;white-space:normal!important}}
 
 
+/* v247: var mässingskulorna sitter */
+#wiz .balls247{margin-top:12px}
+#wiz .balls247 .hint3{margin:0 0 6px}
+#wiz .balls247 .seg3{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
+#wiz .balls247 .seg3 .opt{white-space:normal;line-height:1.25;min-height:46px;width:100%}
+
+
 </style>
 
 <div class="app">
@@ -3466,7 +3473,7 @@ function frontSVG(S,P,kAt,o){
   const rail=(x0,x1,y,t,k,col)=>x0<xmin&&x1<xmin?"":tube([[x0,y],[x1,y]],t,k,col)+(k<.035?"":ln(x0,y+t*.24,x1,y+t*.24,`stroke="${fr.c}" stroke-width="${w(t*.2,k)}" opacity=".7"`));
   const stile=(x,ya,yb,t,k,col)=>x<xmin?"":tube([[x,ya],[x,yb]],t,k,col)+(k<.035?"":ln(x-t*.24,ya,x-t*.24,yb,`stroke="${fr.c}" stroke-width="${w(t*.16,k)}" opacity=".6"`));
   const hwc=fr.lack?{a:fr.a,b:fr.b,c:fr.c}:null;
-  const SP=o.noPost?S.posts.filter(p=>!o.noPost(p.x,S.len)):S.posts,posts=o.balls==="med"?SP.map(p=>({...p,cap:"ball"})):SP;
+  const SP=o.noPost?S.posts.filter(p=>!o.noPost(p.x,S.len)):S.posts,posts=o.balls==="med"?SP.map(p=>(!o.ballAt||o.ballAt(p.x,S.len))?{...p,cap:"ball"}:p):SP;
   /* v228: lock och toppar ritas upprätt i skärmens plan, som de ser ut rakt framifrån på produktbilden */
   const bb=(x,y,k)=>{const c=P(x,y),m=(dx,dy)=>[fx(c[0]+dx*k),fx(c[1]-dy*k)],q=Math.PI/2;
     return {shp:(a,att)=>`<polygon points="${a.map(v=>m(v[0],v[1]).join(",")).join(" ")}" ${att}/>`,
@@ -3649,7 +3656,7 @@ function iso3d(dr,lvl){const rot=(D.ui.rot||0),a=rot*Math.PI/2,ca=Math.cos(a),sa
   const lay=layout(dr);
   lay.forEach(o=>{const {m,tf}=o,w=+m.w,d=+m.d||0;if(m.t!=="box"&&m.t!=="room")return;if(lvl<2)return;if(m.t==="room"&&lvl<5&&!rooms178())return;const q=[tf(-(o.cx0||0),0),tf(w+(o.cx1||0),0),tf(w+(o.cx1||0),d),tf(-(o.cx0||0),d)];
     F.push({d:-1e11,s:poly(q.map(p=>[p[0],0,p[1]]),`fill="${m.t==="room"?"#dfe6da":m.t==="box"&&bedOn(lvl)?"#ead7a1":"#e7ebe1"}" stroke="${m.t==="box"&&bedOn(lvl)?"#c8ac6c":"#b9c4b1"}" stroke-width="1.2"`)+(m.t==="box"&&bedOn(lvl)?bedSVG(w+(o.cx0||0)+(o.cx1||0),d,o.nr+(o.k==="S"?50:0),(x,y,h)=>{const q=tf(x-(o.cx0||0),y);return pr(q[0],h,q[1])},[1.5,1.35,1.25,1.15,1.05]):"")+(()=>{const c=tf(w/2,d/2),p=pr(c[0],0,c[1]);return m.t==="box"?`<text x="${fx(p[0])}" y="${fx(p[1]+6)}" text-anchor="middle" font-family="EB Garamond,serif" font-size="40" font-weight="600" fill="${ink}" opacity=".9" ${bedOn(lvl)?`stroke="#fbf3dc" stroke-width="6" paint-order="stroke"`:""}>${o.nr}</text>`:`<text x="${fx(p[0])}" y="${fx(p[1]+5)}" text-anchor="middle" font-family="EB Garamond,serif" font-style="italic" font-size="14" fill="${ink}">${esc(m.name||"Rum")}</text>`})()});
-    if(lvl>=3){const p0=tf(0,d),p1=tf(w,d),c=tf(w/2,d+10);if(m.t==="box"){const f=o.f||dr.front,S=frontProfile(f,w,m.dir),P=(x,y)=>{const q=tf(x,d);return pr(q[0],y,q[1])};F.push({d:dep(c[0],c[1]),s:frontSVG(S,P,()=>K*.95,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:m.dir,pre:"i3",lock:true,post:dr.post,noPost:np244(dr,o,w,false),noHw:true,decor:hasDecor(dr,f)})})}
+    if(lvl>=3){const p0=tf(0,d),p1=tf(w,d),c=tf(w/2,d+10);if(m.t==="box"){const f=o.f||dr.front,S=frontProfile(f,w,m.dir),P=(x,y)=>{const q=tf(x,d);return pr(q[0],y,q[1])};F.push({d:dep(c[0],c[1]),s:frontSVG(S,P,()=>K*.95,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:m.dir,pre:"i3",lock:true,post:dr.post,noPost:np244(dr,o,w,false),ballAt:ba247(dr,o,w,false),noHw:true,decor:hasDecor(dr,f)})})}
       else{const nm=(m.name||"").toLowerCase(),spol=openBay(m),ms=dr.walls[o.k]||[],len0=o.k==="N"||o.k==="S"?dr.L:null;
         const sides=[[0,ms[o.i-1]],[w,ms[o.i+1]]].filter(([x,nb])=>!(spol&&nb&&(nb.t==="box"||openBay(nb)))&&!(!nb&&len0&&(o.start+x<=60||o.start+x>=len0-60))).map(([x])=>{const a=tf(x,0),b=tf(x,d),mm2=tf(x,d/2);return {d:dep(mm2[0],mm2[1])+1,s:panel([a[0],a[1]],[b[0],b[1]],{solid:2600,solidC:"#e6ece2"})}});
         sides.forEach(x=>F.push(x));
@@ -3714,7 +3721,7 @@ function walk3d(dr,pos,lvl=9){const L=dr.L,W=dr.W,dN=depthMax(dr,"N"),dS=depthMa
   const GW=side=>{if(lvl<3)return;const lay=layout(dr),pl=lvl>=4?partList(dr).filter(p=>p.o.k===side):[],Xf=o=>side==="W"?+o.m.d:L-(+o.m.d),Xw=side==="W"?0:L;
     lay.filter(o=>o.k===side&&o.m.t==="box").forEach(o=>{const a=o.start,b=o.start+(+o.m.w),X1=Xf(o),xa=Math.max(near+40,Math.min(Xw,X1)),xb=Math.max(Xw,X1);if(xb<=near+40)return;G.push(poly([[xa,0,a],[xb,0,a],[xb,0,b],[xa,0,b]],`fill="${bedOn(lvl)?"#e9d398":"#e7ebe1"}"`))});
     const fronts=()=>lay.filter(o=>o.k===side&&o.m.t==="box").forEach(o=>{const X=Xf(o);if(X<=near+60)return;const w=+o.m.w,f=o.f||dr.front,S2=frontProfile(f,w,o.m.dir),P=(x,y)=>pr(X,y,side==="W"?o.start+x:o.start+w-x),kAt=()=>Math.min(.26,FOC/Math.max(300,X-camX));
-      G.push(frontSVG(S2,P,kAt,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:o.m.dir,xmin:-1e9,pre:"wk",post:dr.post,noPost:np244(dr,o,w,side==="E"),decor:hasDecor(dr,f)}))});
+      G.push(frontSVG(S2,P,kAt,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:o.m.dir,xmin:-1e9,pre:"wk",post:dr.post,noPost:np244(dr,o,w,side==="E"),ballAt:ba247(dr,o,w,side==="E"),decor:hasDecor(dr,f)}))});
     const parts=()=>pl.map(p=>({p,Z:p.o.start+p.x})).sort((u,v)=>Math.abs(v.Z-camZ)-Math.abs(u.Z-camZ)).forEach(({p,Z})=>{const xa=side==="W"?0:L-p.d,xb=side==="W"?p.d:L,x0=Math.max(near+40,xa);if(xb<=x0)return;
       const k=Math.min(.26,FOC/Math.max(300,(x0+xb)/2-camX)),tat=p.w==="mv-tat"||p.w==="egen",H=tat?2320:1300;let s2=poly([[x0,0,Z],[xb,0,Z],[xb,H,Z],[x0,H,Z]],`fill="${p.w==="egen"?"#d9d2c2":fc[0]}" stroke="${fc[1]}" stroke-width="${fx(2*k)}"`);
       const nP=Math.max(1,Math.round((xb-x0)/140));for(let i=1;i<nP;i++){const x=x0+(xb-x0)*i/nP;s2+=ln([x,0,Z],[x,H,Z],`stroke="${fc[1]}" stroke-width="${fx(8*k)}" opacity=".8"`)}
@@ -3754,7 +3761,7 @@ function walk3d(dr,pos,lvl=9){const L=dr.L,W=dr.W,dN=depthMax(dr,"N"),dS=depthMa
         }s+=sign(mid,o.m.name||"Rum");
       G.push(s);return}
     const f=o.f||dr.front,S=frontProfile(f,x1-x0,o.m.dir),P=(x,y)=>pr(x0+x,y,z),kAt=x=>Math.min(.26,FOC/Math.max(300,x0+x-camX));
-    G.push(frontSVG(S,P,kAt,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:o.m.dir,xmin:near-x0,pre:"wk",post:dr.post,noPost:np244(dr,o,x1-x0,false),decor:hasDecor(dr,f)}))});
+    G.push(frontSVG(S,P,kAt,{balls:dr.balls,fc,fr:frameCol(dr,f),name:hName(o.nr),plast:/Plast/.test(dr.fill||""),fillSet:!!dr.fill,dir:o.m.dir,xmin:near-x0,pre:"wk",post:dr.post,noPost:np244(dr,o,x1-x0,false),ballAt:ba247(dr,o,x1-x0,false),decor:hasDecor(dr,f)}))});
   GW("W");
   /* v104: halm som tittar ut under fronterna och några lösa strån i stallgången (Carl) */
   if(false&&bedOn(lvl)){let out="";rows.filter(r=>r.o.m.t==="box").forEach(({o,z,x0,x1})=>{const xs=Math.max(x0,near+150);if(x1<=xs+100)return;const len=x1-xs,sg=o.k==="N"?1:-1,AW=(zB-zA)/2;
@@ -4156,8 +4163,8 @@ function wizScreens(){
    {id:"p-yta",pg:"yta",sec:"Utförande",sub:"Yta",html:()=>`<h2>Hur ska stålet se ut?</h2><p class="lead">Varmförzinkat är standard och håller i decennier. Vill du ha färg väljer du pulverlack.</p>${(()=>{const L=lackSum();const s2=L?"+ "+krs(vat(L))+" för hela stallet":"Pris beror på val";return choice("spec.finish",[{v:"Varmförzinkad",t:"Varmförzinkat",s:"Standard",info:"fin:Varmförzinkad",p:"Ingår i priset",lo:true},{v:"Pulverlack (RAL)",t:"Pulverlackerat",s:"Valfri RAL-kulör",info:"fin:Pulverlack (RAL)",p:s2},{v:"Förzinkad + pulverlack",t:"Förzinkat + lack",s:"Extra rosttåligt",info:"fin:Förzinkad + pulverlack",p:s2}],sp.finish)})()}${/ulverlack/.test(sp.finish||"")?`<p class="hintline" style="margin-top:14px">Vilken kulör? Valfri RAL går bra, här är de vanligaste. Syns i 3D och i stallgången.</p><div class="swgrid ral">${Object.entries(RALC).map(([id,[n,c]])=>`<button type="button" class="swi ralb" data-pick1="spec.ral" data-v="${id}" aria-pressed="${(sp.ral||"RAL 9005")===id}"><span class="swbig" style="background:${c}"></span><b>${n}</b><small>${id}</small></button>`).join("")}</div>`:""}`},
    {id:"p-stolpe",pg:"stolp",sec:"Utförande",sub:"Stolpar",html:()=>`<h2>Vilka stolpar?</h2><p class="lead">En stolpe sitter vid varje mellanvägg, ingen mot yttervägg${f==="rotbrunna"?" (Rotbrunna har stolpe även där)":""}. En bredare stolpe gör boxen lite bredare.</p>${choice("spec.post",postOpts("mid"),sp.post)}`},
    {id:"p-dekor",pg:"dekor",sec:"Utförande",sub:"Dekorbräda",html:()=>`<h2>Dekorbräda?</h2><p class="lead">En dekorbräda är en list i mässingston längs fronten. Ett exklusivt avslut, men inget måste.</p>${f==="stromsholm"?`<p class="lead">Strömsholm levereras alltid med dekorbräda.</p>`:""}${choice("spec.decor",[{v:"med",t:"Med dekorbräda",info:"decor",p:MP.decor[f]===0?"Ingår i fronten":MP.decor[f]?"+"+krs(vat(MP.decor[f]))+"/box":"Offereras"},{v:"utan",t:"Utan",p:"Ingår i priset",lo:true}],f==="stromsholm"?"med":sp.decor)}
-     <h3 class="h3gap">Mässingskulor på stolparna?</h3><p class="lead">En kula i mässing på varje stolpe. Syns i 3D och stallgången.</p>
-     <div class="seg"><button type="button" class="opt" data-balls="med" aria-pressed="${D.drawing?.balls==="med"}">Med kulor</button><button type="button" class="opt" data-balls="utan" aria-pressed="${D.drawing?.balls!=="med"}">Utan kulor</button></div>`},
+     <h3 class="h3gap">Mässingskulor på stolparna?</h3><p class="lead">En kula i mässing på stolparna. Syns i 3D och stallgången.</p>
+     <div class="seg"><button type="button" class="opt" data-balls="med" aria-pressed="${D.drawing?.balls==="med"}">Med kulor</button><button type="button" class="opt" data-balls="utan" aria-pressed="${D.drawing?.balls!=="med"}">Utan kulor</button></div>${ballsOnUI247()}`},
    {id:"s-extra",pg:"rum",sec:"Rum",sub:"Rum",html:()=>`<h2>Vilka rum ska finnas?</h2><p class="lead">Tryck på de rum du vill ha. De hamnar i ritningen direkt.</p><details class="rsg-d rsg-top"><summary><i class="vm-dots"><i style="background:#23412a"></i><i style="background:#b8862f"></i><i style="background:#3f6f8f"></i></i><b>Flytta och ändra rummen i ritningen</b><span>Visa hur</span></summary><p class="rsg-p">Ta tag mitt i ett rum för att flytta det, eller dra i kanten för att göra det större eller mindre. Tryck på ett rum i ritningen så visas ett kryss om du vill ta bort det.</p></details>
      ${lockHtml244(dr)}<div class="xlist">${EXTRAS.filter(e=>e[1]==="room").map(([k,,,label])=>{const m=extraMod(dr,k),on=!!m;return `<div class="xrow ${on?"on":""}"><button type="button" class="xtog" data-sx="${k}" aria-pressed="${on}"><span class="tick">${svg("check",14)}</span><b>${esc(label||k)}</b></button>${ib("room:"+k,1)}${on?xFields(k,m,label):`<span class="xdef">${mm(EXTRAS.find(e=>e[0]===k)[2])} mm${SHOW_PRICES?" · "+(EXTRAS.find(e=>e[0]===k)[1]==="door"?"från "+krs(vat(MP.door(EXTRAS.find(e=>e[0]===k)[2]).p)):"offereras"):""}</span>`}${on?`<button type="button" class="linkbtn xmore" data-sxadd="${esc(k)}">+ Lägg till ${esc((label||k).toLowerCase())} till</button>`:""}</div>${roomCopies(dr,k).map((ck,j)=>{const cm=extraMod(dr,ck);return cm?`<div class="xrow on xcopy"><button type="button" class="xtog" data-sx="${esc(ck)}" aria-pressed="true"><span class="tick">${svg("check",14)}</span><b>${esc(label||k)} ${j+2}</b></button>${xFields(ck,cm,label)}</div>`:""}).join("")}`}).join("")}</div>`},
    {id:"s-fin",pg:"rum",sec:"Rum",html:()=>`<button type="button" class="linkbtn" data-wadv="1" style="justify-self:start">Finjustera enskilda boxar, dörrar och fönster →</button>`},
@@ -7595,7 +7602,7 @@ const SCREEN244={
   const end=()=>{const e=L.findIndex((x,i)=>i>s0&&x[0]==="#");return e<0?L.length:e},after=(keys,row)=>{let i=-1;for(const k of keys){i=L.findIndex((x,j)=>j>s0&&j<end()&&x[0]===k);if(i>=0)break}L.splice(i>=0?i+1:end(),0,row)};
   const post=sp.post||dr.post;if(post&&post!=="ingen"){
     if(egenWalls244(dr))after(["Stolpar"],["Stolpar framför egna väggar",egenNoPost244(dr)?"Utan stolpe, fronten fästs i väggen":"Med stolpe"]);
-    after(["Dekorbräda","Stolpar"],["Mässingskulor",dr.balls==="med"?"Med kulor på stolparna":"Utan kulor"])}
+    after(["Dekorbräda","Stolpar"],["Mässingskulor",dr.balls==="med"?BALLS247[ballsOn247(dr)].txt:"Utan kulor"])}
   const wn=String(dr.winNote||"").replace(/\s+/g," ").trim();if(wn)after(["Rum","Stallets innermått"],["Fönster, önskemål",wn])}catch(_){}return L}}
 /* Mejlet (Webbedits "Övrig information"): en rad "• Fönster ”…”", men bara i det utrymme som Kundens tankar lämnar. Mejlet blir då aldrig längre än det längsta v243 kunde skicka med samma kunduppgifter och länk (Kundens tankar fulla). Hela anteckningen finns alltid i PDF:en, säljportalen och på förfrågningssidan. */
 {const _pt244=publicText;publicText=function(d){const t=_pt244.apply(this,arguments);try{const wn=String((d&&d.drawing&&d.drawing.winNote)||"").replace(/\s+/g," ").trim(),k="\n• Öppna förfrågan här ",i=typeof t==="string"?t.lastIndexOf(k):-1;
@@ -7854,6 +7861,20 @@ function put246(svg,band){if(!band||typeof svg!=="string")return svg;const i=svg
 
 try{if(D&&D.drawing){mig246(D.drawing);autoAll(D.drawing)}}catch(_){}
 try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
+
+/* ================= v247 (Nikki 30/11): var mässingskulorna sitter =================
+   Med kulor: På både frontstolpar och hörnstolpar (standard), Endast hörnstolpar, Endast frontstolpar. Sparas i drawing.ballsOn.
+   Hörnstolpe: där fronten slutar, ingen box bredvid. Frontstolpe: mellan två boxar. Samma regel som hörnstolparna i ritningen (planSVG). */
+var BALLS247={alla:{t:"På både frontstolpar och hörnstolpar",txt:"Med kulor på både frontstolpar och hörnstolpar"},horn:{t:"Endast hörnstolpar",txt:"Med kulor endast på hörnstolparna"},front:{t:"Endast frontstolpar",txt:"Med kulor endast på frontstolparna"}};
+function ballsOn247(dr){const v=dr&&dr.ballsOn;return v==="horn"||v==="front"?v:"alla"}
+/* stolpen vid boxens början (x=0) eller slut (x=w) är en hörnstolpe när grannen inte är en box */
+function corAt247(dr,o,x){const ms=dr.walls[o.k]||[],nb=x<=0?ms[o.i-1]:ms[o.i+1];return !nb||nb.t!=="box"}
+/* samma koordinater som np244: profilens x=0 och x=len är boxens början och slut (omvänt när profilen ritas baklänges) */
+function ba247(dr,o,w,flip){const on=ballsOn247(dr);if(on==="alla"||!o||!o.m)return null;const a=flip?+w:0,b=flip?0:+w;
+  return (x,len)=>{const at=x<=60?a:x>=len-60?b:null;if(at==null)return on==="front";const c=corAt247(dr,o,at>0?+o.m.w:0);return on==="horn"?c:!c}}
+function ballsOnUI247(){const dr=D.drawing;if(!dr||dr.balls!=="med")return "";const on=ballsOn247(dr);
+  return `<div class="balls247"><p class="hint3">Var ska kulorna sitta?</p><div class="seg seg3">${Object.entries(BALLS247).map(([v,x])=>`<button type="button" class="opt" data-ballson247="${v}" aria-pressed="${on===v}">${x.t}</button>`).join("")}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ballson247]");if(!b||!D.drawing)return;e.preventDefault();D.drawing.ballsOn=b.dataset.ballson247;saveD();wizRefresh()});
 
 </script>
 
