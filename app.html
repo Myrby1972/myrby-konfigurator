@@ -2707,6 +2707,50 @@ html.sending239 .wiz-foot button:not([data-wsend]){pointer-events:none;opacity:.
 #wiz .ing249seg .opt{white-space:normal;line-height:1.25;min-height:44px;width:100%}
 
 
+/* v252: skicka direkt efter Utförande (bara hemsidan) */
+#wiz .cfgstep[data-pg="val"]>.mini{display:none}
+#wiz .val252{display:flex;flex-direction:column;gap:16px}
+#wiz .val252 h2{margin:0}
+#wiz .val252 .lead{margin:0}
+#wiz .val252-k{margin:0;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8a6d2f}
+#wiz .val252-ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:1.02rem;color:#23412a}
+#wiz .val252-ticks li{display:flex;align-items:center;gap:12px}
+#wiz .val252-ticks li>span{flex:none;width:26px;height:26px;border-radius:50%;background:#e3ecdf;color:#23412a;display:grid;place-items:center}
+#wiz .val252-card{margin-top:8px;border:1.5px solid #e4dccb;border-radius:18px;background:#faf7f0;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+#wiz .val252-ct{margin:0;font-family:"EB Garamond",Georgia,serif;font-size:1.45rem;font-weight:600;line-height:1.2;color:#23412a}
+#wiz .val252-cp{margin:0;font-size:.96rem;line-height:1.5;color:#3d4a3e}
+#wiz .cfgstep .val252-go[data-wnext]{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid #23412a;border-radius:999px;background:#fff;color:#23412a;font:700 1rem/1 Lato,system-ui,sans-serif!important;cursor:pointer}
+#wiz .cfgstep .val252-go[data-wnext]:hover{background:#f3efe4}
+#wiz .cfg-steps .cstep .opt252{font-weight:400;opacity:.85}
+#wiz .cfg-steps .cstep.later252 .cn{background:transparent!important;border:1.5px dashed currentColor!important;box-sizing:border-box}
+#wiz .cfg-steps .cstep.later252{opacity:.8}
+#wiz .cfg-count .sr252{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#wiz .send252{display:flex;align-items:center;gap:12px;background:#f6f2e9;border-radius:14px;padding:10px 14px}
+#wiz .send252-ic{flex:none;width:34px;height:34px;border-radius:50%;background:#23412a;color:#fff;display:grid;place-items:center}
+#wiz .send252-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#wiz .send252-t b{font-size:.98rem;color:#23412a}
+#wiz .send252-t small{font-size:.92rem;color:#3d4a3e}
+#wiz .ort252 em{font-style:normal;font-weight:400;color:#6b7268}
+#wiz .priv252{margin:4px 0 0;padding-top:14px;border-top:1px solid #e9e2d2;font-size:.92rem;line-height:1.45;color:#5d665e}
+#wiz .priv252 a{color:#23412a}
+#wiz .wiz-foot.has-esc252{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+#wiz .wiz-foot .esc252{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:8px 14px;border:1.5px solid #c9a86a;border-radius:16px;background:#faf3e3;color:#23412a;text-align:left;font:inherit;cursor:pointer}
+#wiz .wiz-foot .esc252:hover{background:#f5ead2}
+#wiz .wiz-foot .esc252:focus-visible{outline:3px solid #23412a;outline-offset:2px}
+#wiz .esc252-ic{flex:none;width:36px;height:36px;border-radius:50%;background:#23412a;color:#fff;display:grid;place-items:center}
+#wiz .esc252-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#wiz .esc252-t b{font-size:1rem;color:#23412a}
+#wiz .esc252-t small{font-size:.88rem;line-height:1.35;color:#5d5233}
+/* Kontaktsidan på hemsidan: ett sammanhållet formulär utan avdelare */
+body.pub #wiz .cfgstep[data-pg="kund"]{gap:0}
+body.pub #wiz .cfgstep[data-pg="kund"] .qblock{padding:0 0 14px!important;border-top:0!important;gap:10px}
+body.pub #wiz .cfgstep[data-pg="kund"] .qblock h2{margin-bottom:2px}
+body.pub #wiz .cfgstep[data-pg="kund"] .khint{margin:0}
+body.pub #wiz .cfgstep[data-pg="kund"] #q-r-skicka{padding-bottom:4px!important}
+/* Låga skärmar: utvägen på en rad, så att tillvalen får plats */
+@media (max-height:820px){#wiz .wiz-foot .esc252{padding:7px 14px}#wiz .esc252-ic{width:30px;height:30px}#wiz .esc252-ic svg{width:15px;height:15px}#wiz .esc252-t small{display:none}#wiz .wiz-foot.has-esc252{gap:8px!important}}
+
+
 </style>
 
 <div class="app">
@@ -4305,7 +4349,7 @@ function cfgPanel(lvl){const dr=D.drawing,stall=D.ui.kind==="stall";
     ${prodTop()}
     ${hangTip(lvl)}
     ${lvl>=2&&ovfInfo(dr).length?"":warns.slice(0,2).map(w=>`<div class="warn">${esc(w)}</div>`).join("")}
-    ${(cfgPgKey()==="kund"||cfgPgKey()==="sum")&&viewMode()==="plan"?finalSheet(lvl):`${viewMode()==="plan"?(paintOn()?paintBar():wallPaintOn()?wallPaintBar():""):(paintOn()||wallPaintOn())?`<p class="hintline">Gå tillbaka till <b>Ritning</b> för att fördela i ritningen.</p>`:""}${lvl>=1&&viewMode()==="plan"&&D.drawing&&!paintOn()&&!wallPaintOn()?`<div class="al-mob">${addLib()}</div>`:""}<div class="drw-svg cad live lv${lvl} v-${viewMode()} ${paintOn()||wallPaintOn()?"painting":""}" id="cfgcanvas" data-lvl="${lvl}">${canvasInner(dr,lvl,{interactive:lvl>=5||["matt","boxA","boxB","ing","win"].includes(cfgPgKey()),lvl,hl:cfgHL(),paint:paintOn()?"front":wallPaintOn()?"wall":(cfgPgKey()==="front"&&(D.spec||{}).front&&!fmixOn()?"show":false),doors:cfgPgKey()==="front"&&!!(D.spec||{}).front})}${viewMode()==="walk"?`<label class="wslide"><span class="ws-t">Gå i stallgången</span><span class="ws-l">Ingången</span><input type="range" class="vrange" id="walkpos" min="0" max="100" value="${D.ui.walk||0}" style="--p:${D.ui.walk||0}%" aria-label="Gå framåt i stallgången"><span class="ws-l">Längst in</span></label>`:""}${paintOn()&&viewMode()==="plan"&&fmixList().length>1?`<div class="psides"><span class="pside" data-fside="N">Hela långsida A</span><span class="pside" data-fside="S">Hela långsida B</span></div>`:""}${wallPaintOn()&&viewMode()==="plan"&&wmixList().length>1?`<div class="psides"><span class="pside" data-wside="N">Hela långsida A</span><span class="pside" data-wside="S">Hela långsida B</span></div>`:""}</div>${lvl>=4&&viewMode()==="plan"?cfgLegend():""}
+    ${(cfgPgKey()==="kund"||cfgPgKey()==="sum"||cfgPgKey()==="val")&&viewMode()==="plan"?finalSheet(lvl):`${viewMode()==="plan"?(paintOn()?paintBar():wallPaintOn()?wallPaintBar():""):(paintOn()||wallPaintOn())?`<p class="hintline">Gå tillbaka till <b>Ritning</b> för att fördela i ritningen.</p>`:""}${lvl>=1&&viewMode()==="plan"&&D.drawing&&!paintOn()&&!wallPaintOn()?`<div class="al-mob">${addLib()}</div>`:""}<div class="drw-svg cad live lv${lvl} v-${viewMode()} ${paintOn()||wallPaintOn()?"painting":""}" id="cfgcanvas" data-lvl="${lvl}">${canvasInner(dr,lvl,{interactive:lvl>=5||["matt","boxA","boxB","ing","win"].includes(cfgPgKey()),lvl,hl:cfgHL(),paint:paintOn()?"front":wallPaintOn()?"wall":(cfgPgKey()==="front"&&(D.spec||{}).front&&!fmixOn()?"show":false),doors:cfgPgKey()==="front"&&!!(D.spec||{}).front})}${viewMode()==="walk"?`<label class="wslide"><span class="ws-t">Gå i stallgången</span><span class="ws-l">Ingången</span><input type="range" class="vrange" id="walkpos" min="0" max="100" value="${D.ui.walk||0}" style="--p:${D.ui.walk||0}%" aria-label="Gå framåt i stallgången"><span class="ws-l">Längst in</span></label>`:""}${paintOn()&&viewMode()==="plan"&&fmixList().length>1?`<div class="psides"><span class="pside" data-fside="N">Hela långsida A</span><span class="pside" data-fside="S">Hela långsida B</span></div>`:""}${wallPaintOn()&&viewMode()==="plan"&&wmixList().length>1?`<div class="psides"><span class="pside" data-wside="N">Hela långsida A</span><span class="pside" data-wside="S">Hela långsida B</span></div>`:""}</div>${lvl>=4&&viewMode()==="plan"?cfgLegend():""}
     ${false&&lvl>=5&&viewMode()==="plan"&&["N","S","W","E"].some(k=>(dr.walls[k]||[]).some(m=>m.t!=="box"))?`<p class="draghint ${cfgPgKey()==="rum"?"big":""}">✥ Dra rum och dörrar i ritningen för att flytta dem.</p>`:""}`}
     <div class="cchips">${cfgChips(lvl)}</div>
     ${priceCard(lvl)}
@@ -8078,6 +8122,132 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
    boxarnas storlek som om man har ritat själv." Nästa: Exempel → Boxar → Rum → Front (förut Exempel → Rum → Front). */
 
 try{if(D&&D.drawing){autoAll(D.drawing)}}catch(_){}
+try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
+
+
+/* ================= v252 (Carl 2/12): skicka ritningen direkt efter Utförande =================
+   Bara på hemsidan (isPublic). Säljportalen har kvar sitt flöde med 8 steg.
+   1. Valsidan efter Utförande: bladet "Din stallinredning är klar" till vänster. Kunden väljer
+      "Skicka min ritning till Myrby" (direkt till Kund) eller "Fortsätt bygga" (tillvalen som förut).
+   2. Stegraden har 6 steg: Stallet, Boxar, Front, Utförande, Tillval (frivilligt), Kund.
+      Mer till gården, Detaljer och Summering ligger under Tillval.
+   3. På tillvalssidorna (Mer till gården, Montering, Dina tankar) finns alltid en knapp för att skicka direkt.
+      Valda tillval följer med. Bakåt från Kund går tillbaka dit kunden kom ifrån.
+   4. Kontaktsidan: Namn, Telefon, E-post, Var ligger stallet? (valfritt). Ingen kryssruta: raden
+      "Genom att skicka godkänner du ..." står ovanför knappen, och skicket räknas som godkännande.
+   5. PDF, säljportalen och mejlet får raden om att tillval och montering tas i nästa steg.
+   6. PostHog (på hemsidan): händelsen "Rita: val" med val = skicka | fortsatt | skicka från tillval. */
+
+const TV252=["mer","mont","tankar","sum"],ESC252=["mer","mont","tankar"];
+function on252(){try{return isPublic()&&!!D&&!!D.ui&&D.ui.kind==="stall"}catch(_){return false}}
+function ph252(ev,props){try{const w=window.parent;if(!w||w===window)return;const ph=w.posthog;if(ph&&typeof ph.capture==="function")ph.capture(ev,props||{})}catch(_){}}
+function tvNames252(){try{return (D.items||[]).filter(i=>{const c=(prod(i.product)||{}).cat;return c!=="fronter"&&c!=="mellan"}).map(i=>prodName(i.product)).filter(Boolean)}catch(_){return []}}
+function list252(a){return a.length<2?(a[0]||""):a.length===2?a[0]+" och "+a[1]:a.length===3?a[0]+", "+a[1]+" och "+a[2]:a[0]+", "+a[1]+" och "+(a.length-2)+" till"}
+function frontName252(){try{const sp=D.spec||{};if(D.drawing&&fmixOn()&&fmixList().length>1)return fmixList().map(id=>(prod(id)||{}).name).filter(Boolean).join(" + ");return (prod(sp.front)||{}).name||""}catch(_){return ""}}
+const CHK252=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>`;
+const SEND252=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>`;
+
+/* ---- 1. Valsidan ---- */
+function val252(){
+  return `<div class="val252"><p class="val252-k">Ritningen är klar</p><h2>Vill du skicka den till oss nu?</h2>
+    <p class="lead">Du har ritat allt vi behöver. Tillval och montering är enklast att ta tillsammans i ditt skräddarsydda förslag.</p>
+    <ul class="val252-ticks"><li><span>${CHK252}</span>Kostnadsfritt förslag ${esc(sv233())}</li><li><span>${CHK252}</span>Inget är bindande</li><li><span>${CHK252}</span>Du kan ändra allt efteråt</li></ul>
+    <div class="val252-card"><p class="val252-ct">Eller fortsätt bygga ditt stall</p><p class="val252-cp">Lägg till fönster, gummimattor, ventilation, dörrar och montering. Det tar ca 2 minuter, och du skickar ritningen i slutet.</p>
+    <button type="button" class="val252-go" data-wnext>Fortsätt bygga ${svg("chev",18)}</button></div></div>`}
+
+/* ---- 4. Kontaktsidan ---- */
+function sendCard252(){try{const dr=D.drawing;if(!dr)return "";const bx=layout(dr).filter(o=>o.m.t==="box").length,n=tvNames252().length;
+  const parts=["Din ritning",bx?bx+(bx===1?" box":" boxar"):"",frontName252(),n?n+" tillval":""].filter(Boolean);
+  return `<div class="send252"><span class="send252-ic">${svg("home",18)}</span><span class="send252-t"><b>Det här skickar du</b><small>${esc(parts.join(" · "))}</small></span></div>`}catch(_){return ""}}
+const KUND252={
+  "k-namn":()=>{const c=D.customer||{};return `<h2>Vart skickar vi förslaget?</h2>${sendCard252()}<label class="field"><span>Namn</span><input class="input" type="text" id="w-customer-name" data-dpath="customer.name" value="${esc(c.name||"")}" placeholder="För- och efternamn" autocomplete="name"></label>`},
+  "k-kontakt":h=>h.replace(/<p class="khint">[\s\S]*?<\/p>/,`<p class="khint">Telefon eller e-post räcker.</p>`),
+  "k-adress":()=>{const c=D.customer||{},v=[c.zip,c.city].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
+    return `<label class="field ort252"><span>Var ligger stallet? <em>(valfritt)</em></span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${esc(v)}" placeholder="Postnummer eller ort"></label><p class="khint">Så kan vi räkna på frakt och montering.</p>`},
+  "r-skicka":()=>{let x="";try{x=xReview()}catch(_){}const pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
+    return `${x}<p class="priv252">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>`}};
+/* Ort skrivs i ett fält: ett gammalt postnummer läggs ihop med orten så att inget dubbleras. */
+document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="w-customer-city"||!on252())return;try{if(D.customer&&D.customer.zip)delete D.customer.zip}catch(_){}});
+
+/* ---- Sidorna ---- */
+{const _ws252=wizScreens;wizScreens=function(){const L=_ws252.apply(this,arguments);if(!on252()||!Array.isArray(L))return L;
+  const out=[];
+  for(const x of L){if(!x){out.push(x);continue}
+    if(x.pg==="kund"&&x.id==="k-typ")continue;
+    if(x.pg==="kund"&&KUND252[x.id]){const f=KUND252[x.id],h=x.html;out.push({...x,html:()=>f(h())});continue}
+    if(TV252.includes(x.pg)){out.push({...x,sec:"Tillval",sub:x.sub||(x.pg==="mer"?"Mer till gården":x.pg==="sum"?"Summering":undefined)});continue}
+    out.push(x)}
+  const at=out.map(x=>!!x&&x.sec==="Utförande").lastIndexOf(true);
+  if(at>=0)out.splice(at+1,0,{id:"v-val",pg:"val",sec:"Utförande",html:()=>val252()});
+  return out}}
+
+/* Bladet "Din stallinredning är klar" visas också på valsidan: villkoret i cfgPanel har fått cfgPgKey()==="val" (ersättning i fix252.py). */
+
+/* ---- 2. Stegraden, valsidans fot, utvägen ---- */
+function deco252(){if(!on252())return;const w=document.getElementById("wiz");if(!w)return;const k=cfgPgKey(),later=k==="kund"&&!!D.ui.sendFrom252;
+  const tb=[...w.querySelectorAll(".cfg-steps .cstep")].find(b=>((b.querySelector(".cl")||{}).textContent||"").trim()==="Tillval");
+  if(tb&&!tb.dataset.v252){tb.dataset.v252="1";const cl=tb.querySelector(".cl"),cn=tb.querySelector(".cn");
+    if(later){tb.classList.remove("done");tb.classList.add("later252");if(cn)cn.innerHTML="";if(cl)cl.innerHTML=`Tillval<span class="opt252"> · i nästa steg</span>`;tb.setAttribute("aria-label","Tillval, tas i nästa steg");tb.title="Tillval tas i nästa steg"}
+    else if(!tb.classList.contains("done")){if(cl)cl.insertAdjacentHTML("beforeend",`<span class="opt252"> · frivilligt</span>`);tb.setAttribute("aria-label","Tillval, frivilligt")}}
+  const cc=w.querySelector(".cfg-count");if(cc&&k==="kund"&&!cc.querySelector(".sr252")){const t=(cc.textContent||"").trim();if(/^Steg \d+ av \d+$/.test(t))cc.innerHTML=`<span class="sr252">${t}</span><span aria-hidden="true">Sista steget</span>`}
+  const ft=w.querySelector(".wiz-foot");if(!ft)return;
+  if(k==="val"){const nb=ft.querySelector("[data-wnext],[data-wjump]");if(nb&&!nb.hasAttribute("data-v252send")){const b=document.createElement("button");b.type="button";b.className="btn lg grow send252btn";b.setAttribute("data-v252send","");b.innerHTML=`Skicka min ritning till Myrby ${svg("chev",20)}`;nb.replaceWith(b)}}
+  else{const PG=wizPages(),nx=PG[(S.wizStep||0)+1],nb=ft.querySelector("[data-wnext]");if(nx&&nx.key==="val"&&nb&&!nb.classList.contains("skip"))nb.innerHTML=`Nästa: Din ritning ${svg("chev",20)}`}
+  escBar252(ft,k)}
+function escBar252(ft,k){const old=ft.querySelector(".esc252");if(!ESC252.includes(k)){if(old)old.remove();ft.classList.remove("has-esc252");return}
+  const names=tvNames252(),pr=D.project||{},with_=names.length>0;const parts=names.slice();if(pr.mount)parts.push("montering");
+  const sm=parts.length?`${(s=>s.charAt(0).toUpperCase()+s.slice(1))(list252(parts))} följer med. Resten tar vi i ditt förslag.`:"Resten tar vi i ditt förslag.";
+  const html=`<span class="esc252-ic">${SEND252}</span><span class="esc252-t"><b>${with_?"Skicka ritningen med ditt tillval":"Skicka ritningen som den är"}</b><small>${esc(sm)}</small></span>${svg("chev",18)}`;
+  if(old){if(old.innerHTML!==html)old.innerHTML=html;return}
+  const b=document.createElement("button");b.type="button";b.className="esc252";b.setAttribute("data-v252esc","");b.innerHTML=html;ft.insertBefore(b,ft.firstChild);ft.classList.add("has-esc252")}
+{const _rw252=renderWiz;renderWiz=function(){
+  try{if(on252()){const PG=wizPages(),pg=PG[Math.max(0,Math.min(S.wizStep||0,PG.length-1))],k=pg&&pg.key;
+    if(k==="val"&&renderWiz._k!=="val")D.ui.view="plan";
+    if(k==="val"||TV252.includes(k))delete D.ui.sendFrom252}}catch(_){}
+  const r=_rw252.apply(this,arguments);try{deco252()}catch(_){}return r};Object.keys(_rw252).forEach(k=>{try{renderWiz[k]=_rw252[k]}catch(_){}})}
+{const _wf252=wizFoot;wizFoot=function(){const r=_wf252.apply(this,arguments);try{const ft=document.querySelector("#wiz .wiz-foot");if(ft&&on252()){const k=cfgPgKey();escBar252(ft,k);const PG=wizPages(),nx=PG[(S.wizStep||0)+1],nb=ft.querySelector("[data-wnext]");if(nx&&nx.key==="val"&&nb&&!nb.classList.contains("skip"))nb.innerHTML=`Nästa: Din ritning ${svg("chev",20)}`}}catch(_){}return r}}
+/* Valda tillval kan ändras utan omritning av foten: texten i utvägen följer med. */
+document.addEventListener("click",()=>{if(!on252())return;setTimeout(()=>{try{const ft=document.querySelector("#wiz .wiz-foot");if(ft)escBar252(ft,cfgPgKey())}catch(_){}},0)});
+
+/* ---- 3. Skicka direkt, Bakåt från Kund ---- */
+function go252(from){const PG=wizPages(),ki=PG.findIndex(p=>p.key==="kund");if(ki<0)return;
+  D.ui.sendFrom252=from;try{if(typeof TV223==="object"&&TV223)TV223.open=null}catch(_){}
+  ph252("Rita: val",{val:from==="val"?"skicka":"skicka från tillval",steg:from,tillval:tvNames252().length});
+  D.ui.reach=Math.max(D.ui.reach||0,ki);renderWiz.dir=1;S.wizStep=ki;saveD();renderWiz();const ws=document.getElementById("wizscroll");if(ws)ws.scrollTop=0}
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#wiz [data-v252send],#wiz [data-v252esc],#wiz [data-wprev],#wiz [data-wnext]");if(!t||!on252())return;
+  const k=cfgPgKey();
+  if(t.hasAttribute("data-v252send")||t.hasAttribute("data-v252esc")){e.preventDefault();e.stopImmediatePropagation();go252(k);return}
+  if(t.hasAttribute("data-wprev")&&k==="kund"&&D.ui.sendFrom252){const i=wizPages().findIndex(p=>p.key===D.ui.sendFrom252);if(i<0)return;
+    e.preventDefault();e.stopImmediatePropagation();renderWiz.dir=-1;S.wizStep=i;saveD();renderWiz();const ws=document.getElementById("wizscroll");if(ws)ws.scrollTop=0;return}
+  if(t.hasAttribute("data-wnext")&&k==="val")ph252("Rita: val",{val:"fortsatt",steg:"val",tillval:tvNames252().length})},true);
+/* Skicka = godkännande (raden ovanför knappen). */
+window.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#wiz [data-wsend]");if(!t||!isPublic()||!D||!D.ui)return;if(!D.ui.consent){D.ui.consent=true;try{ls.set("myrby.draft2",D)}catch(_){}}},true);
+
+/* Saknas namn eller kontaktuppgift visas felen direkt, utan "Sparar din ritning…" (v239 startar annars visningen före kontrollen i v174,
+   och knappen blev stående; det hände redan i v251 när rutan var ikryssad). Efter ett avbrutet skick går knappen alltid att trycka på igen. */
+function bad252(){try{const c=D.customer||{},name=String(c.name||"").trim(),ph=phoneDigits174(c.phone),em=String(c.email||"").trim();
+  return !name||(!ph&&!em)||(!!c.phone&&ph.length<6&&!em)||(!!c.phone&&ph.length<6)||(!!em&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em))}catch(_){return false}}
+{const _ps252=publicSend;publicSend=async function(){if(!isPublic())return _ps252.apply(this,arguments);
+  if(bad252()&&D&&D.ui){const c0=D.ui.consent;D.ui.consent=false;try{return await _ps252.apply(this,arguments)}finally{D.ui.consent=c0;fixBtn252()}}
+  try{return await _ps252.apply(this,arguments)}finally{fixBtn252()}}}
+function fixBtn252(){try{if(document.querySelector("#wiz .thero"))return;const b=document.querySelector("#wiz [data-wsend]");if(!b)return;document.documentElement.classList.remove("sending239");
+  if(b.disabled||b.classList.contains("sending239")){b.disabled=false;b.classList.remove("sending239");b.removeAttribute("aria-busy");b.textContent="Skicka min ritning till Myrby"}}catch(_){}}
+
+/* ---- 5. Texten till Myrby ---- */
+function note252(d){const f=d&&d.ui&&d.ui.sendFrom252;if(!f)return "";return f==="val"?"Tillval och montering tas i nästa steg":"Skickade under tillvalen, resten tas i nästa steg"}
+{const _pl252=publicLines;publicLines=function(d){const L=_pl252.apply(this,arguments);try{const f=d&&d.ui&&d.ui.sendFrom252;if(!f||!Array.isArray(L))return L;
+  const row=["Tillval och montering",f==="val"?"Tas i nästa steg. Kunden skickade ritningen direkt efter Utförande.":"Kunden skickade under tillvalen. Resten tas i nästa steg."];
+  const i=L.findIndex(x=>x[0]==="#"&&x[1]==="Projektet");if(i>=0)L.splice(i+1,0,row);else L.push(["#","Projektet"],row)}catch(_){}return L}}
+{const _pt252=publicText;publicText=function(d){const t=_pt252.apply(this,arguments);try{const n=note252(d),k="\n• Öppna förfrågan här ";if(!n||typeof t!=="string"||!isPublic()||!window.__fq)return t;
+  const i=t.lastIndexOf(k);return i<0?t:t.slice(0,i)+"\n• "+n+t.slice(i)}catch(_){return t}}}
+
+/* ---- Sparade ritningar från före v252: stegnumren flyttas förbi valsidan ---- */
+{const _ed252=emptyDraft;emptyDraft=function(){const d=_ed252.apply(this,arguments);d.ui=d.ui||{};d.ui.v252=1;return d}}
+{const _pr252=pubRestore;pubRestore=function(o){try{if(o&&o.d&&o.d.ui&&!o.d.ui.v252){const prev=D;let vi=-1;try{D=o.d;D.ui=D.ui||{};vi=wizPages().findIndex(p=>p.key==="val")}finally{D=prev}
+  if(vi>=0){if((o.step||0)>=vi)o.step=(o.step||0)+1;if((o.d.ui.reach||0)>=vi)o.d.ui.reach=(o.d.ui.reach||0)+1}o.d.ui.v252=1}}catch(_){}return _pr252.apply(this,arguments)}}
+
+/* Ritningen som öppnades när sidan laddades är ny (emptyDraft kördes före det här blocket). */
+try{if(isPublic()&&D&&D.ui&&!D.ui.v252)D.ui.v252=1}catch(_){}
 try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
 
 </script>
