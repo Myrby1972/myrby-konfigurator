@@ -2820,7 +2820,7 @@ const P = [
  {id:"spolspilta",cat:"tillbeh",name:"Spolspilta & uppställningsplats",tag:"Säker och effektiv arbetsmiljö för tvätt och skötsel.",price:"Offert / webbshop",url:"/stallinredning/stalltillbehor/",desc:"Uppställningsväggar, uppbindningsbågar, gummimattor, spolarmar och avloppslösningar.",specs:[],points:[]},
  {id:"solarium",cat:"tillbeh",name:"Solarium (Molenkoning)",tag:"IR-lampor och fläktar för återhämtning och snabb torkning.",price:"Webbshop",url:"/stallinredning/stalltillbehor/",desc:"Myrby är agent för Molenkoning i Sverige och erbjuder hela sortimentet inkl. reservdelar, service och montering. Monteras med väggfäste eller takhiss.",specs:[],points:[]},
  {id:"ventilation",cat:"tillbeh",name:"Ventilation",tag:"Friskluftsintag, fläktar och varvtalsstyrning, ny egen sida på myrby.com.",price:"Webbshop / offert",url:"/ventilation/",pop:"Ny sida",desc:"Rätt luftflöde för bort fukt, damm och ammoniak och håller jämn temperatur året runt. Friskluftsintag släpper in luft, fläktar på vägg eller tak för ut den och styrning med varvtalsregulator anpassar flödet efter temperaturen.",specs:[["Fläktar","Väggfläktar och trumfläktar, bl.a. Ziehl-Abegg och Vostermans"],["Styrning","Varvtalsregulatorer, termostater, temperaturgivare"],["Trumma","Trummor, spjäll, kompletta ventilationspaket"],["Friskluftsintag","För vägg och tak, plåthuvar, skyddsgaller"]],points:["Myrby hjälper till att beräkna rätt ventilation utifrån stallets storlek och antal hästar. Bra merförsäljning vid varje inredningsaffär"]},
- {id:"gummimattor",cat:"tillbeh",name:"Gummimatta Animat Standard",pop:"Mest såld",tag:"Pusselmatta för hästboxen, 1 209 × 818 × 18 mm.",price:"Webbshop",url:"/sv/produkt/e/213/gummimatta-animat-standard-1209x818x18-mm/",desc:"Slitstark gummimatta med pusselkant, gjord för stall och boxar. Delarna låser i varandra och ger ett stabilt och jämnt underlag.",specs:[["Mått","1 209 × 818 × 18 mm"],["Kant","Pusselkant"]],points:[]},
+ {id:"gummimattor",cat:"tillbeh",name:"Gummimatta Animat Standard",pop:"Mest såld",tag:"Pusselmatta för hästboxen, 1 209 × 818 × 18 mm.",price:"Webbshop",url:"/produkt/e/213/gummimatta-animat-standard-1209x818x18-mm/",desc:"Slitstark gummimatta med pusselkant, gjord för stall och boxar. Delarna låser i varandra och ger ett stabilt och jämnt underlag.",specs:[["Mått","1 209 × 818 × 18 mm"],["Kant","Pusselkant"]],points:[]},
  {id:"vaggbekladnad",cat:"tillbeh",name:"Väggbeklädnad",tag:"Skyddar innerväggar mot sparkar och slitage.",price:"Offert",url:"/stallinredning/stalltillbehor/",desc:"Väggplank med profiler eller plastskivor 6 till 12 mm (vit/grå), 3×1,2 m eller 3×1,5 m. Midjehöjd ca 1,3 m eller full höjd ca 2,25 m.",specs:[],points:[]},
  {id:"krubbor",cat:"tillbeh",name:"Krubbor & vattenkoppar",tag:"Vikkrubba, snurrkrubba, frostfria vattenkoppar.",price:"Webbshop",url:"/stallinredning/boxtillbehor/",desc:"Vikkrubba kan eftermonteras; snurrkrubba integreras vid tillverkning. Vattenkoppar för varm-/kallstall, lösdrift och utestall.",specs:[],points:[]},
  {id:"dekor",cat:"tillbeh",name:"Dekordetaljer",tag:"Kulor, bollar, puckar i mässing/rostfritt, dekorbågar och dekorbräda.",price:"Webbshop",url:"/stallinredning/boxtillbehor/",desc:"Exklusiva avslut på stolpar, fronter och dörrar. Dekorbräda ingår som standard i Strömsholm.",specs:[],points:[]},
@@ -5910,17 +5910,38 @@ async function publicSend(){
   const who=publicName(d),file=`Stallinredning ${who||"förfrågan"}.pdf`.replace(/[^\wåäöÅÄÖ .-]/g,""),subject=`Förfrågan stallinredning från myrby.com: ${who||"ny kund"}`,text=publicText(d);
   let pdf=null;try{pdf=await publicPDF(d)}catch(e){console.warn("pdf",e)}
   let sent=false;
-  if(cfg.formPage){try{
-    /* WebbEdit: hämta formulärsidan (samma domän), ta med dolda fält (token, viewstate) och skicka som formuläret */
-    const pg=await fetch(cfg.formPage,{credentials:"same-origin"}).then(r=>r.text()),doc=new DOMParser().parseFromString(pg,"text/html"),form=doc.querySelector("form"),fd=new FormData(),FF=cfg.fields||{};
-    form.querySelectorAll('input[type="hidden"]').forEach(i=>{if(i.name)fd.append(i.name,i.value)});
-    const put=(k,v)=>{if(FF[k])fd.append(FF[k],v)};
-    put("name",d.customer.name||d.customer.company||"");put("phone",phoneDigits174(d.customer.phone));put("email",d.customer.email||"");put("product",cfg.product||"Stallinredning");put("message",text);put("place",pubPlace225(d));put("consent","1");
-    if(pdf)put("file",new File([pdf],file,{type:"application/pdf"}));(window.__pubFiles||[]).forEach(x=>put("file",x.file));
-    for(const [k,v] of Object.entries(cfg.extra||{}))fd.append(k,v);
-    const act=new URL(form.getAttribute("action")||cfg.formPage,new URL(cfg.formPage,location.href)).href;
-    const r=await fetch(act,{method:"POST",body:fd,credentials:"same-origin"});let tx="";try{tx=await r.text()}catch(_){}window.__pubResp=pubResp174(r,tx);sent=r.ok&&/Tack f(ö|&#246;|&ouml;)r ditt meddelande/i.test(tx)} /* v176: Webbedit visar tacktexten bara när formuläret tagits emot (kontrollerat med testskick 13/11) */catch(e){console.warn("send",e)}}
-  else if(cfg.endpoint){try{
+  if(cfg.formPage){
+/* v251 (1/12, efter lanseringen): formuläret på myrby.com kräver e-post och avvisar bilagor vars innehåll inte stämmer med filtypen.
+   Kunden får ge bara telefon, så då skickas Myrbys egen adress som e-post och telefonen står först i meddelandet.
+   Går skicket inte fram provas det igen utan kundens bilder och sist utan PDF, så att förfrågan alltid kommer fram. */
+const FF=cfg.fields||{},em251=String(d.customer.email||"").trim(),tel251=String(d.customer.phone||"").trim();
+const name251=d.customer.name||d.customer.company||"Kund från Rita din stallinredning";
+const imgs251=(window.__pubFiles||[]).map(x=>x.file).filter(Boolean);
+const plans251=[[pdf,imgs251,""],[pdf,[],"Kundens bilder gick inte att bifoga."],[null,[],"Ritningen som PDF gick inte att bifoga. Öppna förfrågan via länken."]]
+.filter((p,i,a)=>i===0||p[0]!==a[i-1][0]||p[1].length!==a[i-1][1].length);
+for(const [pdf251,imgs,miss] of plans251){
+for(let n=0;n<2&&!sent;n++){
+let answered=false,tm=0;
+try{
+const pg=await fetch(cfg.formPage,{credentials:"same-origin",cache:"no-store"}).then(r=>r.text()),doc=new DOMParser().parseFromString(pg,"text/html"),form=doc.querySelector("form"),fd=new FormData();
+form.querySelectorAll('input[type="hidden"]').forEach(i=>{if(i.name)fd.append(i.name,i.value)});
+const put=(k,v)=>{if(FF[k])fd.append(FF[k],v)};
+const msg=[em251?"":"OBS: Kunden lämnade ingen e-post. Ring "+(tel251||"kunden")+".",miss,text].filter(Boolean).join("\n\n");
+put("name",name251);put("phone",phoneDigits174(d.customer.phone));put("email",em251||cfg.to||"info@myrby.com");put("product",cfg.product||"Stallinredning");put("message",msg);put("place",pubPlace225(d));put("consent","1");
+if(pdf251)put("file",new File([pdf251],file,{type:"application/pdf"}));imgs.forEach(f=>put("file",f));
+for(const [k,v] of Object.entries(cfg.extra||{}))fd.append(k,v);
+const act=new URL(form.getAttribute("action")||cfg.formPage,new URL(cfg.formPage,location.href)).href;
+const ac=new AbortController();tm=setTimeout(()=>ac.abort(),120000);
+const r=await fetch(act,{method:"POST",body:fd,credentials:"same-origin",signal:ac.signal});answered=true;
+let tx="";try{tx=await r.text()}catch(_){}window.__pubResp=pubResp174(r,tx);sent=r.ok&&/Tack f(ö|&#246;|&ouml;)r ditt meddelande/i.test(tx);
+}catch(e){console.warn("send",e)}finally{clearTimeout(tm)}
+if(answered)break;
+await new Promise(z=>setTimeout(z,1500));
+}
+if(sent)break;
+}
+}
+else if(cfg.endpoint){try{
     /* Samma väg som hemsidans "Skicka förfrågan": fältnamnen ställs in i MYRBY_PUBLIC.fields så att de matchar WebbEdit-formuläret */
     const F={name:"namn",phone:"telefon",email:"email",product:"produkt",message:"meddelande",file:"bilaga",consent:"samtycke",subject:"_subject",...(cfg.fields||{})},fd=new FormData(),put=(k,v)=>{if(F[k])fd.append(F[k],v)};
     for(const [k,v] of Object.entries(cfg.extra||{}))fd.append(k,v);
