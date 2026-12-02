@@ -2750,6 +2750,10 @@ body.pub #wiz .cfgstep[data-pg="kund"] #q-r-skicka{padding-bottom:4px!important}
 /* Låga skärmar: utvägen på en rad, så att tillvalen får plats */
 @media (max-height:820px){#wiz .wiz-foot .esc252{padding:7px 14px}#wiz .esc252-ic{width:30px;height:30px}#wiz .esc252-ic svg{width:15px;height:15px}#wiz .esc252-t small{display:none}#wiz .wiz-foot.has-esc252{gap:8px!important}}
 
+/* v253: hjälprutan utan kryssruta */
+.pubmodal .sn-c253{margin:0;font-size:.92rem;line-height:1.45;color:#5d665e}
+.pubmodal .sn-c253 a{color:#23412a;font-weight:700}
+
 
 </style>
 
@@ -6927,7 +6931,7 @@ function helpModal218(why){try{const c=D.customer||{},dr=D.drawing,sp=D.spec||{}
    <div class="sn-f"><label for="sn218-n">Ditt namn</label><input class="input" id="sn218-n" autocomplete="name" value="${esc(c.name||"")}"></div>
    <div class="sn-f"><label for="sn218-k">Telefon eller e-post</label><input class="input" id="sn218-k" inputmode="email" autocomplete="off" value="${esc(c.phone||c.email||"")}"></div>
    ${rest.length?`<div class="sn-rest">Det här går vi igenom när vi hörs:<br>${rest.map(x=>`<i>${esc(x)}</i>`).join("")}</div>`:""}
-   <label class="sn-c"><input type="checkbox" id="sn218-c" ${D.ui.consent?"checked":""}><span>Jag godkänner att mina personuppgifter hanteras enligt <a href="${pol}" target="_blank" rel="noopener">Myrbys dataskyddspolicy</a>.</span></label>
+   <p class="sn-c253">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${pol}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>
    <p class="sn-err" role="alert" hidden></p>
    <div class="pm-btns"><button type="button" class="btn gold lg" data-sn218go>Skicka till Myrby ${svg("chev",18)}</button><button type="button" class="btn ghost lg" ${quit?"data-sn218quit":"data-pmclose"}>${quit?"Nej tack, stäng":"Fortsätt rita"}</button></div>
    <p class="sn-fine">Ritningen sparas, så du kan fortsätta senare om du vill.</p>`);
@@ -6939,7 +6943,7 @@ function helpModal218(why){try{const c=D.customer||{},dr=D.drawing,sp=D.spec||{}
     if(!name)return err("Skriv ditt namn så vet vi vem vi pratar med.",nI);
     if(!k)return err("Fyll i telefon eller e-post så hör vi av oss.",kI);
     if(mail){if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(k))return err("E-postadressen ser inte rätt ut.",kI)}else if(phoneDigits174(k).length<6)return err("Telefonnumret ser för kort ut.",kI);
-    if(!cI.checked)return err("Kryssa i rutan om personuppgifter för att skicka.",cI);
+    
     D.customer=D.customer||{};D.customer.name=name;if(mail){D.customer.email=k;if(D.customer.phone&&phoneDigits174(D.customer.phone).length<6)D.customer.phone=""}else{D.customer.phone=k;if(D.customer.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(D.customer.email))D.customer.email=""}
     D.ui.consent=true;D.ui.early218={key:cfgPgKey()||"",sec:(wizPages()[S.wizStep||0]||{}).sec||"",why:why||"row"};try{ls.set("myrby.draft2",D)}catch(_){}
     go.disabled=true;go.textContent="Skickar…";
