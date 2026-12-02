@@ -2892,6 +2892,157 @@ body.q255-open{overflow:hidden}
 @media (min-width:901px){#wiz .m256,#wiz .m256i{display:none!important}}
 @media (max-width:900px){#wiz .tabs256,#wiz .now256,#wiz .d256{display:none!important}}
 
+/* v257 (Carl 2/12): "Passar dina svar" i Myrby-grönt med vit text */
+#wiz .tpl255-m,#wiz .tab256-m{background:var(--green,#23412a);color:#fff;box-shadow:0 0 0 2px #fbf9f4}
+/* v257: namnen på exemplen får plats i flikarna */
+#wiz .tab256{gap:6px;padding:0 6px}
+#wiz .tab256.on{padding:0 5px}
+#wiz .tab256-th{width:40px;height:32px}
+#wiz .tab256-t b{font-size:13px;text-overflow:clip}
+#wiz .tab256-t small{font-size:11px}
+@media (min-width:1261px) and (max-width:1400px){#wiz .tab256-t small{display:none}#wiz .tab256-t b{white-space:normal;overflow-wrap:normal;line-height:1.1}}
+@media (min-width:1181px) and (max-width:1260px){#wiz .tabs256{grid-template-columns:repeat(3,minmax(0,1fr))}#wiz .tabs256~#cfgcanvas{height:calc(100vh - 430px)!important}}
+/* v257: foten. Nästa/Skicka får alltid plats, överblicken krymper eller döljs */
+#wiz .wiz-foot .in>*{min-width:0}
+#wiz .wiz-foot .pfoot.ov256{flex:0 1 auto;overflow:hidden}
+#wiz .wiz-foot .pfoot.ov256 b,#wiz .wiz-foot .pfoot.ov256 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wiz .wiz-foot .btn.lg.grow{flex:1 1 auto;min-width:0}
+#wiz .wiz-foot.tight257 .pfoot.ov256{display:none!important}
+#wiz .wiz-foot.kort257 .pfoot.ov256 .ovf257{display:none}
+
+/* v258: boka en stallplanerare */
+.bok258-av{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c9a86a;color:#1f3324}
+#wiz .wiz-top .bok258-top{display:inline-flex;align-items:center;gap:9px;flex:none;height:46px;margin-right:4px;padding:0 16px 0 9px;border-radius:999px;border:1.5px solid rgba(201,168,106,.85);background:rgba(201,168,106,.12);color:#fbf4e4;font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+#wiz .wiz-top .bok258-top:hover{background:rgba(201,168,106,.24)}
+#wiz .wiz-top .bok258-top:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
+#wiz .wiz-top .bok258-tt{display:flex;flex-direction:column;line-height:1.1}
+#wiz .wiz-top .bok258-tt b{font-size:.95rem;font-weight:700}
+#wiz .wiz-top .bok258-tt small{font-size:.74rem;color:#e5cf9f}
+#wiz .wiz-top .bok258-top.bokad{background:#c9a86a;border-color:#c9a86a;color:#1f3324}
+#wiz .wiz-top .bok258-top.bokad .bok258-av{background:#23412a;color:#fff}
+#wiz .wiz-top .bok258-top.bokad small{color:#3d4a40}
+@media (max-width:1320px){#wiz .wiz-top .bok258-tt small{display:none}#wiz .wiz-top .bok258-top{height:42px}}
+@media (max-width:1180px){#wiz .wiz-top .bok258-top.bokad .bok258-tt b{display:none}#wiz .wiz-top .bok258-top.bokad .bok258-tt small{display:block}}
+@media (max-width:900px){#wiz .wiz-top .bok258-top{height:38px;padding:0 10px 0 5px;gap:6px}#wiz .wiz-top .bok258-tt b{font-size:0}#wiz .wiz-top .bok258-tt b::after{content:"Boka";font-size:.85rem}#wiz .wiz-top .bok258-top.bokad .bok258-tt b::after{content:"Bokat"}#wiz .wiz-top .bok258-top.bokad .bok258-tt b{display:block}#wiz .wiz-top .bok258-top.bokad .bok258-tt small{display:none}.bok258-av{width:26px;height:26px}}
+
+/* Guldkortet på Stallet */
+#wiz .guld258{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,#f7eedb,#efe1bf);border:1.5px solid #dcc38e;color:#23412a}
+#wiz .guld258-k{margin:0;font-size:.74rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a6d2f}
+#wiz .guld258>b{font-family:var(--f-display);font-size:1.5rem;font-weight:500;line-height:1.15}
+#wiz .guld258>span{font-size:.98rem;color:#33463a}
+#wiz .guld258-b{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+#wiz .guld258-btn{background:#23412a;color:#fff;border:0;border-radius:999px;padding:0 22px;min-height:46px;font-weight:700;font-size:1rem;cursor:pointer}
+#wiz .guld258-btn:hover{background:#2f5638}
+#wiz .guld258-b a{color:#23412a;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* Hjälpraden per steg */
+#wiz .rad258{display:flex;align-items:center;gap:12px;margin:22px 0 6px;padding:12px 14px;border-radius:16px;background:#f7f2e6;border:1px solid #ebe1c9;color:#23412a}
+#wiz .rad258-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}
+#wiz .rad258-t b{font-size:.98rem}
+#wiz .rad258-t small{font-size:.86rem;color:#4d5f56}
+#wiz .rad258-l{flex:none;border:0;background:none;padding:8px 0;font:inherit;font-weight:700;font-size:.92rem;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+#wiz .rad258.bokad{background:#eef3ec;border-color:#cfdccb}
+#wiz .rad258.bokad .bok258-av{background:#23412a;color:#fff}
+@media (max-width:520px){#wiz .rad258{flex-wrap:wrap}#wiz .rad258-l{margin-left:40px}}
+
+/* Bokningspanelen */
+#bok258{position:fixed;inset:0;z-index:2147483000;font-family:var(--f-body);color:#23412a}
+#bok258 .bok258-bg{position:absolute;inset:0;background:rgba(20,32,24,.42);opacity:0;transition:opacity .2s}
+#bok258 .bok258-p{position:absolute;top:0;right:0;bottom:0;width:min(520px,100vw);display:flex;flex-direction:column;background:#fdfcfa;box-shadow:-18px 0 50px rgba(20,30,22,.22);transform:translateX(104%);transition:transform .22s ease}
+#bok258.on .bok258-bg{opacity:1}
+#bok258.on .bok258-p{transform:none}
+@media (prefers-reduced-motion:reduce){#bok258 .bok258-p,#bok258 .bok258-bg{transition:none}}
+.bok258-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid #eee8db}
+.bok258-x{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid #e2dccd;background:#fff;color:#23412a;cursor:pointer}
+.bok258-x:hover:not(:disabled){background:#f4efe3}
+.bok258-x:disabled{opacity:.35;cursor:default}
+.bok258-x.bok258-fr svg{transform:scaleX(-1)}
+.bok258-dots{display:flex;align-items:center;gap:6px}
+.bok258-dots span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #d9d1bd;font-size:.8rem;font-weight:700;color:#7a8378}
+.bok258-dots span.nu{background:#23412a;border-color:#23412a;color:#fff}
+.bok258-dots span.klar{background:#c9a86a;border-color:#c9a86a;color:#1f3324}
+.bok258-dots i{width:18px;height:1.5px;background:#ddd5c2}
+.bok258-b{flex:1;overflow:auto;padding:22px 24px 18px;-webkit-overflow-scrolling:touch}
+.bok258-k{margin:0 0 4px;font-size:.76rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a6d2f}
+#bok258 h2{margin:0 0 6px;font-family:var(--f-display);font-size:2rem;font-weight:500;line-height:1.1;color:#23412a;outline:none}
+.bok258-lead{margin:0 0 16px;font-size:1rem;color:#3d4a40;line-height:1.45}
+.bok258-moten{display:flex;flex-direction:column;gap:10px}
+.bok258-mote{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:16px;border:1.5px solid #e2dccd;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.bok258-mote:hover{border-color:#b7ab8f}
+.bok258-mote.on{border:2px solid #23412a;padding:13.5px;background:#f8faf6}
+.bok258-mic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#f1ecdf;color:#23412a}
+.bok258-mote.on .bok258-mic{background:#23412a;color:#fff}
+.bok258-mt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.bok258-mt b{font-size:1.05rem}
+.bok258-mt b em{font-style:normal;margin-left:6px;padding:2px 8px;border-radius:999px;background:#23412a;color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
+.bok258-mt small{font-size:.85rem;font-weight:700;color:#8a6d2f}
+.bok258-mt span{font-size:.92rem;color:#4d5f56;line-height:1.35}
+.bok258-rk{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #d9d1bd;color:#fff}
+.bok258-mote.on .bok258-rk{background:#23412a;border-color:#23412a}
+.bok258-not{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:.92rem;color:#3d4a40}
+.bok258-not svg,.bok258-prep svg{color:#3b7248;flex:none}
+.bok258-vn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.bok258-vn b{font-size:.95rem}
+.bok258-kal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.bok258-dag{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center}
+.bok258-dag>b{font-size:.85rem;text-transform:capitalize}
+.bok258-dag>small{margin-top:-6px;font-size:.78rem;color:#6b7268}
+.bok258-tid{min-height:40px;border-radius:10px;border:1.5px solid #e2dccd;background:#fff;font:inherit;font-size:.9rem;font-weight:700;color:#23412a;cursor:pointer;padding:0}
+.bok258-tid:hover{border-color:#23412a}
+.bok258-tid.on{background:#23412a;border-color:#23412a;color:#fff}
+.bok258-dag.av>b,.bok258-dag.av>small{opacity:.45}
+.bok258-stg{display:grid;place-items:center;min-height:40px;border-radius:10px;background:#f4f1ea;font-size:.78rem;color:#8b9088}
+.bok258-veckor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bok258-vk{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;border:1.5px solid #e2dccd;background:#fff;font:inherit;color:#23412a;text-align:left;cursor:pointer}
+.bok258-vk.on{border:2px solid #23412a;padding:11.5px 13.5px;background:#f8faf6}
+.bok258-vk small{color:#6b7268}
+.bok258-egen{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.bok258-lnk{align-self:flex-start;border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bok258-f{display:flex;flex-direction:column;gap:12px}
+.bok258-f .field{display:flex;flex-direction:column;gap:5px}
+.bok258-f .field>span{font-size:.88rem;font-weight:700;color:#33463a}
+.bok258-f .field em{font-style:normal;font-weight:400;color:#6b7268}
+.bok258-f .input,#bok258egen{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid #ddd5c3;background:#fff;font:inherit;font-size:1rem;color:#1f3324}
+.bok258-f textarea.input{min-height:84px;resize:vertical}
+.bok258-f .input:focus,#bok258egen:focus{outline:none;border-color:#23412a;box-shadow:0 0 0 3px rgba(35,65,42,.15)}
+.bok258-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.bok258-2{grid-template-columns:1fr}}
+.bok258-hj{margin:-4px 0 0;font-size:.84rem;color:#6b7268}
+.bok258-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;border:0}
+.bok258-chips legend{width:100%;margin-bottom:6px;padding:0;font-size:.88rem;font-weight:700;color:#33463a}
+.chip258{min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid #ddd5c3;background:#fff;font:inherit;font-size:.9rem;color:#23412a;cursor:pointer}
+.chip258.on{background:#23412a;border-color:#23412a;color:#fff}
+.bok258-ck{display:flex;align-items:center;gap:10px;font-size:.98rem;font-weight:700;cursor:pointer}
+.bok258-ck input{width:20px;height:20px;accent-color:#23412a}
+.bok258-fel{margin:0;padding:10px 12px;border-radius:12px;background:#fbe9e5;color:#8a2a1c;font-size:.92rem;font-weight:700}
+.bok258-pol{margin:0;font-size:.82rem;color:#6b7268}
+.bok258-pol a{color:#23412a}
+.bok258-fo{display:flex;flex-direction:column;gap:8px;padding:14px 24px 18px;border-top:1px solid #eee8db;background:#fdfcfa}
+.bok258-fo .btn.lg.grow{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border:0;border-radius:999px;background:#23412a;color:#fff;font:inherit;font-size:1.08rem;font-weight:700;cursor:pointer}
+.bok258-fo .btn.lg.grow:hover:not(:disabled){background:#2f5638}
+.bok258-fo .btn.lg.grow:disabled{opacity:.45;cursor:default}
+.bok258-ring{margin:0;text-align:center;font-size:.9rem;color:#4d5f56}
+.bok258-ring a{color:#23412a;font-weight:700}
+.bok258-ok{display:grid;place-items:center;width:64px;height:64px;margin-bottom:14px;border-radius:50%;background:#23412a;color:#fff}
+.bok258-ok.fel{background:#a8442f;font-size:2rem;font-weight:800}
+.bok258-sum{display:flex;flex-direction:column;gap:10px;margin:4px 0 16px;padding:16px;border-radius:16px;background:#f7f2e6}
+.bok258-sum div{display:flex;flex-direction:column}
+.bok258-sum small{font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8a6d2f}
+.bok258-sum b{font-size:1.05rem}
+.bok258-sum p{margin:0;font-size:.92rem;color:#3d4a40}
+.bok258-prep{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.bok258-prep b{font-size:1rem}
+.bok258-prep span{display:flex;align-items:center;gap:8px;font-size:.94rem;color:#3d4a40}
+#bok258 .spin239{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin258 .8s linear infinite}
+@keyframes spin258{to{transform:rotate(360deg)}}
+.bok258-fo .btn.lg.grow{width:100%;margin:0;align-self:stretch}
+/* v258: X i frågorna */
+#q255 .q258-hr{display:flex;align-items:center;gap:12px}
+#q255 .q258-x{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(239,230,211,.55);background:rgba(239,230,211,.08);color:#fff;cursor:pointer}
+#q255 .q258-x:hover{background:rgba(239,230,211,.2)}
+#q255 .q258-x:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
+@media (max-width:700px){#q255 .q258-hr .q255-skip{display:none}}
+
 
 </style>
 
@@ -8551,6 +8702,204 @@ addEventListener("resize",tip256Close);
 if(typeof cfgPanelRefresh==="function"){const _cr256=cfgPanelRefresh;cfgPanelRefresh=function(){const had=!!document.getElementById("tip256"),r=_cr256.apply(this,arguments);try{if(v256On()){if(had)tip256(true);}}catch(_){}return r}}
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#cfgcanvas"))tip256Close()},true);
 try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
+
+
+/* ===== v257 (Carl 2/12): foten får aldrig skjuta ut Nästa eller Skicka =====
+   Överblicken bredvid Nästa döljs när knappens text inte får plats. Kontrolleras varje gång foten ändras. */
+function foot257(){try{const f=document.querySelector("#wiz .wiz-foot");if(!f)return;f.classList.remove("tight257","kort257");const ov=f.querySelector(".ov256");if(!ov||!ov.offsetParent)return;
+  const bb=ov.querySelector("b");if(bb&&!bb.querySelector(".ovf257")&&/ · /.test(bb.textContent)){const [a,...r]=bb.textContent.split(" · ");bb.innerHTML=`<span class="ovn257">${esc(a)}</span><span class="ovf257"> · ${esc(r.join(" · "))}</span>`}
+  const row=ov.parentElement,nat=e=>{const fl=e.style.flex,w=e.style.width,mw=e.style.maxWidth;e.style.flex="none";e.style.width="max-content";e.style.maxWidth="none";const x=e.getBoundingClientRect().width;e.style.flex=fl;e.style.width=w;e.style.maxWidth=mw;return x};
+  const fits=()=>{const kids=[...row.children].filter(e=>e.offsetParent),gap=parseFloat(getComputedStyle(row).columnGap)||0,cap=parseFloat(getComputedStyle(ov).maxWidth)||1e9;
+    if(nat(ov)>cap+0.5)return false;return kids.reduce((a,e)=>a+nat(e),0)+gap*(kids.length-1)<=row.clientWidth+0.5};
+  if(fits())return;f.classList.add("kort257");if(fits())return;f.classList.remove("kort257");f.classList.add("tight257")}catch(_){}}
+let raf257=0;function footLater257(){if(raf257)return;raf257=requestAnimationFrame(()=>{raf257=0;foot257()})}
+const mo257=new MutationObserver(footLater257);let obs257=null;
+function footWatch257(){const f=document.querySelector("#wiz .wiz-foot");if(f&&f!==obs257){mo257.disconnect();obs257=f;mo257.observe(f,{childList:true,subtree:true,characterData:true})}footLater257()}
+{const _rw257=renderWiz;renderWiz=function(){const r=_rw257.apply(this,arguments);try{footWatch257();setTimeout(footLater257,120)}catch(_){}return r}}
+if(typeof cfgPanelRefresh==="function"){const _cr257=cfgPanelRefresh;cfgPanelRefresh=function(){const r=_cr257.apply(this,arguments);try{footWatch257()}catch(_){}return r}}
+addEventListener("resize",footLater257);
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(footLater257)}catch(_){}
+try{footWatch257()}catch(_){}
+
+
+
+/* ===== v258 (Carl 2/12): boka en stallplanerare, bara hemsidan =====
+   1) Knappen "Boka en stallplanerare" i toppraden på varje steg. Efter bokningen visar den tiden.
+   2) Guldkortet på Stallet och en hjälprad per steg ("Osäker på boxstorleken?" osv).
+   3) Bokningspanelen från höger: 1 Mötet, 2 Tid, 3 Uppgifter, 4 Klart.
+   Bokningen går som förfrågan via formuläret till info@ ("Bokat möte"), med ritningen som PDF och länk till Säljportalen.
+   Myrby bekräftar tiden inom en arbetsdag. Ingen realtidskalender. */
+const TEL258="0171-857 90",TELH258="+4617185790";
+function on258(){try{return isPublic()&&D&&D.ui&&D.ui.kind==="stall"}catch(_){return false}}
+function bok258(){return (D&&D.ui&&D.ui.bok258)||null}
+const MOTE258={video:{t:"Videomöte",l:"30 min",d:"Vi delar skärm och ritar ditt stall tillsammans.",tag:"Rekommenderas"},
+  tel:{t:"Telefonsamtal",l:"20 min",d:"Vi ringer upp och går igenom ritningen med dig."},
+  besok:{t:"Besök i ditt stall",l:"cirka 1 timme",d:"Vi mäter och ritar på plats. Vi kontaktar dig om dag och kostnad."}};
+const HJALP258=["Boxar och mått","Front och utförande","Tillval","Montering","Hela stallet"];
+const TIDER258=["08.00","09.00","10.00","11.00","13.00","14.00","15.00"];
+const DAG258=["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"],MAN258=["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+/* Röda dagar (Sverige), så att inga tider visas då */
+function paask258(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function iso258(t){return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
+function rod258(t){const y=t.getFullYear(),md=String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+  if(["01-01","01-06","05-01","06-06","12-24","12-25","12-26","12-31"].includes(md))return true;
+  const p=paask258(y),add=n=>{const x=new Date(p);x.setDate(x.getDate()+n);return iso258(x)},s=iso258(t);if([add(-2),add(1),add(39)].includes(s))return true;
+  if(t.getMonth()===5&&t.getDay()===5&&t.getDate()>=19&&t.getDate()<=25)return true;return false}
+function arb258(t){const g=t.getDay();return g>0&&g<6&&!rod258(t)}
+function forsta258(){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+1);let n=0;while(!arb258(t)&&n++<20)t.setDate(t.getDate()+1);return t}
+function mandag258(t){const x=new Date(t);x.setHours(0,0,0,0);const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x}
+function vecka258(t){const x=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())),g=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-g);const y0=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y0)/864e5+1)/7)}
+function datum258(s){const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)}
+function lang258(b){if(!b)return "";if(b.egen)return b.egen;if(b.typ==="besok"&&b.vecka)return `vecka ${b.vecka}`;if(!b.dag)return "";const t=datum258(b.dag);return `${DAG258[t.getDay()]} ${t.getDate()} ${MAN258[t.getMonth()]} kl ${b.tid}`}
+function kort258(b){if(!b)return "";if(b.egen)return "önskad tid skickad";if(b.typ==="besok"&&b.vecka)return `besök vecka ${b.vecka}`;if(!b.dag)return "";const t=datum258(b.dag);return `${DAG258[t.getDay()].slice(0,3)} ${t.getDate()} ${MAN258[t.getMonth()].slice(0,3)} ${b.tid}`}
+function moteTxt258(b){const m=MOTE258[b&&b.typ];return m?`${m.t}${b.typ==="besok"?"":" "+m.l}`:""}
+function ph258(n,p){try{ph252(n,p||{})}catch(_){}}
+
+/* 1) Knappen i toppraden */
+function topBtn258(){const b=bok258();
+  if(b&&b.skickad)return `<button type="button" class="bok258-top bokad" data-bok258="visa" aria-label="Ditt möte: ${esc(moteTxt258(b)+" "+lang258(b))}"><span class="bok258-av" aria-hidden="true">${svg("check",14)}</span><span class="bok258-tt"><b>Möte bokat</b><small>${esc(kort258(b))}</small></span></button>`;
+  return `<button type="button" class="bok258-top" data-bok258="oppna" aria-haspopup="dialog"><span class="bok258-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="bok258-tt"><b>Boka en stallplanerare</b><small>Kostnadsfritt</small></span></button>`}
+function topSet258(){try{const top=document.querySelector("#wiz .wiz-top");if(!top)return;const old=top.querySelector(".bok258-top");if(!on258()){if(old)old.remove();return}
+  const h=topBtn258();if(old){if(old.outerHTML!==h)old.outerHTML=h;return}const at=top.querySelector(".cfg-count")||top.querySelector(".pubsave");if(at)at.insertAdjacentHTML("beforebegin",h);else top.insertAdjacentHTML("beforeend",h)}catch(_){}}
+
+/* 2) Guldkortet och hjälpraden */
+const RAD258={Boxar:["Osäker på boxstorleken?","Vi räknar på det med dig."],Front:["Svårt att välja front?","Vi visar fronterna och ritar klart med dig."],
+  "Utförande":["Många val?","Vi går igenom dem på 30 minuter."],Tillval:["Vill du ha hjälp med tillval och montering?","Vi går igenom det med dig."],Kund:["Hellre prata än skicka?","Vi går igenom ritningen med dig."],Stallet:["Du kan rita själv. Men du behöver inte.","Vi ritar ditt stall tillsammans med dig."]};
+function guld258(){return `<div class="guld258"><p class="guld258-k">Proffshjälp · Kostnadsfritt</p><b>Du kan rita själv. Men du behöver inte.</b><span>Boka en stallplanerare, så ritar vi ditt stall tillsammans.</span><span class="guld258-b"><button type="button" class="btn guld258-btn" data-bok258="oppna">Boka en tid</button><a href="tel:${TELH258}">eller ring ${TEL258}</a></span></div>`}
+function rad258(sec){const b=bok258();
+  if(b&&b.skickad)return `<div class="rad258 bokad"><span class="bok258-av" aria-hidden="true">${svg("check",14)}</span><span class="rad258-t"><b>${esc(moteTxt258(b))}, ${esc(lang258(b))}</b><small>Rita gärna vidare. Allt följer med till mötet.</small></span><button type="button" class="rad258-l" data-bok258="visa">Visa</button></div>`;
+  const r=RAD258[sec];if(!r)return "";return `<div class="rad258"><span class="bok258-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="rad258-t"><b>${r[0]}</b><small>${r[1]}</small></span><button type="button" class="rad258-l" data-bok258="oppna">Boka en stallplanerare</button></div>`}
+function radSet258(){try{const w=document.getElementById("wizscroll");if(!w)return;w.querySelectorAll(".rad258,.guld258").forEach(e=>e.remove());if(!on258())return;
+  const pg=wizPages()[S.wizStep||0]||{},k=pg.key,sec=pg.sec;if(k==="val")return;
+  const host=w.querySelector(".wiz-step")||w;
+  if(k==="matt"){const bo=host.querySelector(".bigopts.sp178");if(bo&&!bok258()){bo.insertAdjacentHTML("afterend",guld258());return}}
+  const h=rad258(sec);if(h)host.insertAdjacentHTML("beforeend",h)}catch(_){}}
+
+/* 3) Bokningspanelen */
+const B258={steg:1,typ:"video",dag:"",tid:"",vecka:"",egen:"",egenOn:false,v:0,hjalp:[],not:"",rit:true,fel:"",skickar:false};
+function bokOpen258(visa){try{const b=bok258();if(visa&&b&&b.skickad){B258.steg=4}else{
+    B258.steg=1;B258.fel="";B258.skickar=false;const c=(D&&D.customer)||{};if(!B258.not&&D&&D.notes)B258.not=String(D.notes);B258.rit=!!(D&&D.drawing);
+    B258.namn=B258.namn||c.name||"";B258.tel=B258.tel||c.phone||"";B258.mail=B258.mail||c.email||"";B258.ort=B258.ort||[c.zip,c.city].filter(Boolean).join(" ")}
+  let el=document.getElementById("bok258");if(!el){el=document.createElement("div");el.id="bok258";el.innerHTML=`<div class="bok258-bg" data-bok258="stang"></div><section class="bok258-p" role="dialog" aria-modal="true" aria-labelledby="bok258h"></section>`;document.body.appendChild(el)}
+  B258.fore=document.activeElement;bokRender258();requestAnimationFrame(()=>{el.classList.add("on");const h=el.querySelector("#bok258h");if(h)h.focus()});
+  ph258("Rita: boka öppnad",{steg:(wizPages()[S.wizStep||0]||{}).key||"",bokad:!!(b&&b.skickad)})}catch(e){console.warn("bok258",e)}}
+function bokClose258(){const el=document.getElementById("bok258");if(!el)return;if(B258.skickar)return;el.classList.remove("on");setTimeout(()=>{el.remove()},220);try{if(B258.fore&&B258.fore.focus)B258.fore.focus()}catch(_){}}
+function dagar258(){const f=forsta258(),m0=mandag258(f),m=new Date(m0);m.setDate(m.getDate()+7*B258.v);const out=[];for(let i=0;i<5;i++){const t=new Date(m);t.setDate(m.getDate()+i);out.push({t,ok:arb258(t)&&t>=f})}return out}
+function veckor258(){const f=forsta258(),out=[];let m=mandag258(f);for(let i=0;i<6;i++){const fre=new Date(m);fre.setDate(m.getDate()+4);out.push({v:vecka258(m),txt:`${m.getDate()}${m.getMonth()!==fre.getMonth()?" "+MAN258[m.getMonth()].slice(0,3):""}–${fre.getDate()} ${MAN258[fre.getMonth()].slice(0,3)}`});m=new Date(m);m.setDate(m.getDate()+7)}return out}
+function harTid258(){return B258.egenOn?!!B258.egen.trim():(B258.typ==="besok"?!!B258.vecka:!!(B258.dag&&B258.tid))}
+function bokRender258(){const el=document.getElementById("bok258");if(!el)return;const p=el.querySelector(".bok258-p"),s=B258.steg,b=bok258();
+  const dots=[1,2,3,4].map(i=>`<span class="${i<s?"klar":i===s?"nu":""}">${i<s?svg("check",11):i}</span>`).join("<i></i>");
+  const head=`<header class="bok258-h">${s>1&&s<4?`<button type="button" class="bok258-x" data-bok258="bak" aria-label="Tillbaka">${svg("back",18)}</button>`:"<span></span>"}<div class="bok258-dots" aria-label="Steg ${s} av 4">${dots}</div><button type="button" class="bok258-x" data-bok258="stang" aria-label="Stäng">${svg("close",18)}</button></header>`;
+  let body="",foot="";
+  if(s===1){body=`<p class="bok258-k">Boka en stallplanerare · Kostnadsfritt</p><h2 id="bok258h" tabindex="-1">Hur vill du träffas?</h2><p class="bok258-lead">Vi går igenom ditt stall och ritar klart det tillsammans med dig.</p>
+      <div class="bok258-moten" role="radiogroup" aria-label="Typ av möte">${Object.entries(MOTE258).map(([k,m])=>`<button type="button" role="radio" aria-checked="${B258.typ===k}" class="bok258-mote${B258.typ===k?" on":""}" data-bok258typ="${k}"><span class="bok258-mic" aria-hidden="true">${k==="video"?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>':k==="tel"?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>'}</span><span class="bok258-mt"><b>${m.t}${m.tag?` <em>${m.tag}</em>`:""}</b><small>${m.l}${k==="besok"?"":" · Kostnadsfritt"}</small><span>${m.d}</span></span><span class="bok258-rk" aria-hidden="true">${B258.typ===k?svg("check",14):""}</span></button>`).join("")}</div>
+      ${D&&D.drawing?`<p class="bok258-not">${svg("check",14)} Din ritning följer med till mötet.</p>`:""}`;
+    foot=`<button type="button" class="btn lg grow bok258-n" data-bok258="nasta">Välj tid ${svg("chev",18)}</button><p class="bok258-ring">Hellre ringa nu? <a href="tel:${TELH258}">${TEL258}</a> · Mån–fre 08–16</p>`}
+  else if(s===2){const m=MOTE258[B258.typ];
+    if(B258.typ==="besok"){body=`<p class="bok258-k">${m.t}</p><h2 id="bok258h" tabindex="-1">Vilken vecka passar?</h2><p class="bok258-lead">Vi kontaktar dig om dag och kostnad.</p>
+        <div class="bok258-veckor">${veckor258().map(w=>`<button type="button" class="bok258-vk${!B258.egenOn&&String(B258.vecka)===String(w.v)?" on":""}" data-bok258v="${w.v}" aria-pressed="${!B258.egenOn&&String(B258.vecka)===String(w.v)}"><b>Vecka ${w.v}</b><small>${w.txt}</small></button>`).join("")}</div>`}
+    else{const dd=dagar258(),m0=dd[0].t,fre=dd[4].t;
+      body=`<p class="bok258-k">${m.t} · ${m.l}</p><h2 id="bok258h" tabindex="-1">Vilken tid passar dig?</h2><p class="bok258-lead">Välj en tid. Vi bekräftar den inom en arbetsdag.</p>
+        <div class="bok258-vn"><button type="button" class="bok258-x" data-bok258="vbak" aria-label="Föregående vecka"${B258.v<=0?" disabled":""}>${svg("back",16)}</button><b>Vecka ${vecka258(m0)} · ${m0.getDate()} ${MAN258[m0.getMonth()].slice(0,3)}–${fre.getDate()} ${MAN258[fre.getMonth()].slice(0,3)}</b><button type="button" class="bok258-x bok258-fr" data-bok258="vfram" aria-label="Nästa vecka"${B258.v>=3?" disabled":""}>${svg("back",16)}</button></div>
+        <div class="bok258-kal">${dd.map(({t,ok})=>`<div class="bok258-dag${ok?"":" av"}"><b>${DAG258[t.getDay()].slice(0,3)}</b><small>${t.getDate()}/${t.getMonth()+1}</small>${ok?TIDER258.map(x=>{const on=!B258.egenOn&&B258.dag===iso258(t)&&B258.tid===x;return `<button type="button" class="bok258-tid${on?" on":""}" data-bok258d="${iso258(t)}" data-bok258t="${x}" aria-pressed="${on}" aria-label="${DAG258[t.getDay()]} ${t.getDate()} ${MAN258[t.getMonth()]} kl ${x}">${x}</button>`}).join(""):`<span class="bok258-stg">${rod258(t)?"Helgdag":"–"}</span>`}</div>`).join("")}</div>`}
+    body+=`<div class="bok258-egen${B258.egenOn?" on":""}"><button type="button" class="bok258-lnk" data-bok258="egen" aria-expanded="${B258.egenOn}">Ingen tid passar? Föreslå en egen</button>${B258.egenOn?`<input class="input" id="bok258egen" maxlength="120" placeholder="T.ex. en kväll nästa vecka" value="${esc(B258.egen)}">`:""}</div>`;
+    foot=`<button type="button" class="btn lg grow bok258-n" data-bok258="nasta"${harTid258()?"":" disabled"}>Fortsätt ${svg("chev",18)}</button><p class="bok258-ring">${harTid258()?esc(B258.egenOn?"Din tid: "+B258.egen:(B258.typ==="besok"?"Besök vecka "+B258.vecka:moteTxt258({typ:B258.typ})+", "+lang258({typ:B258.typ,dag:B258.dag,tid:B258.tid}))):"Välj en tid för att gå vidare"}</p>`}
+  else if(s===3){const pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
+    body=`<p class="bok258-k">${esc(moteTxt258({typ:B258.typ}))} · ${esc(B258.egenOn?B258.egen:(B258.typ==="besok"?"vecka "+B258.vecka:lang258({typ:B258.typ,dag:B258.dag,tid:B258.tid})))}</p><h2 id="bok258h" tabindex="-1">Dina uppgifter</h2>
+      <div class="bok258-f"><label class="field"><span>Namn</span><input class="input" id="bok258namn" autocomplete="name" value="${esc(B258.namn||"")}"></label>
+      <div class="bok258-2"><label class="field"><span>Telefon</span><input class="input" id="bok258tel" type="tel" autocomplete="tel" inputmode="tel" value="${esc(B258.tel||"")}"></label><label class="field"><span>E-post</span><input class="input" id="bok258mail" type="email" autocomplete="email" value="${esc(B258.mail||"")}"></label></div>
+      <p class="bok258-hj">Telefon eller e-post räcker.${B258.typ==="tel"?" Vi ringer på telefonnumret.":""}</p>
+      <label class="field"><span>Ort <em>valfritt</em></span><input class="input" id="bok258ort" autocomplete="address-level2" value="${esc(B258.ort||"")}"></label>
+      <fieldset class="bok258-chips"><legend>Vad vill du ha hjälp med?</legend>${HJALP258.map(x=>`<button type="button" class="chip258${B258.hjalp.includes(x)?" on":""}" data-bok258h="${esc(x)}" aria-pressed="${B258.hjalp.includes(x)}">${esc(x)}</button>`).join("")}</fieldset>
+      <label class="field"><span>Något vi bör veta inför mötet? <em>valfritt</em></span><textarea class="input" id="bok258not" rows="3" maxlength="1000" placeholder="T.ex. hur många hästar, när stallet ska vara klart">${esc(B258.not||"")}</textarea></label>
+      ${D&&D.drawing?`<label class="bok258-ck"><input type="checkbox" id="bok258rit"${B258.rit?" checked":""}><span>Skicka med min ritning</span></label>`:""}
+      ${B258.fel?`<p class="bok258-fel" role="alert">${esc(B258.fel)}</p>`:""}
+      <p class="bok258-pol">Genom att boka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p></div>`;
+    foot=`<button type="button" class="btn lg grow bok258-n" data-bok258="boka"${B258.skickar?" disabled aria-busy=\"true\"":""}>${B258.skickar?`<span class="spin239" aria-hidden="true"></span><span>Skickar…</span>`:`Boka tiden ${svg("chev",18)}`}</button><p class="bok258-ring">Kostnadsfritt. Inget är bindande.</p>`}
+  else{const bb=b&&b.skickad?b:null;
+    body=bb?`<div class="bok258-ok" aria-hidden="true">${svg("check",30)}</div><p class="bok258-k">Tack${bb.namn?", "+esc(String(bb.namn).trim().split(/\s+/)[0]):""}!</p><h2 id="bok258h" tabindex="-1">Vi bekräftar tiden</h2>
+      <p class="bok258-lead">Vi hör av oss inom en arbetsdag och bekräftar ${bb.typ==="besok"?"besöket":"tiden"}.</p>
+      <div class="bok258-sum"><div><small>Möte</small><b>${esc(moteTxt258(bb))}</b></div><div><small>${bb.typ==="besok"&&!bb.egen?"Vecka":"Önskad tid"}</small><b>${esc(lang258(bb))}</b></div>${bb.typ==="video"?`<p>Länk till mötet kommer i bekräftelsen.</p>`:bb.typ==="tel"?`<p>Vi ringer dig på ${esc(bb.tel||"ditt nummer")}.</p>`:`<p>Vi kontaktar dig om dag och kostnad.</p>`}</div>
+      <div class="bok258-prep"><b>Så förbereder du dig</b><span>${svg("check",14)} Mät stallets insida, längd och bredd.</span><span>${svg("check",14)} Ta gärna några bilder på stallet.</span><span>${svg("check",14)} Rita gärna vidare. Allt följer med till mötet.</span></div>
+      <p class="bok258-ring">Vill du ändra eller avboka? Ring <a href="tel:${TELH258}">${TEL258}</a> eller svara på bekräftelsen.</p>`
+      :`<div class="bok258-ok fel" aria-hidden="true">!</div><h2 id="bok258h" tabindex="-1">Bokningen gick inte fram</h2><p class="bok258-lead">Något gick fel när vi skulle ta emot din bokning. Försök igen, eller ring oss så bokar vi direkt.</p><p class="bok258-ring"><a href="tel:${TELH258}">${TEL258}</a> · Mån–fre 08–16</p>`;
+    foot=bb?`<button type="button" class="btn lg grow bok258-n" data-bok258="stang">Fortsätt rita ${svg("chev",18)}</button>`:`<button type="button" class="btn lg grow bok258-n" data-bok258="igen">Försök igen</button>`}
+  p.innerHTML=head+`<div class="bok258-b">${body}</div><footer class="bok258-fo">${foot}</footer>`}
+function bokLas258(){const g=id=>{const e=document.getElementById(id);return e?e.value:undefined};const n=g("bok258namn");if(n!==undefined)B258.namn=n;const t=g("bok258tel");if(t!==undefined)B258.tel=t;const m=g("bok258mail");if(m!==undefined)B258.mail=m;
+  const o=g("bok258ort");if(o!==undefined)B258.ort=o;const x=g("bok258not");if(x!==undefined)B258.not=x;const e=g("bok258egen");if(e!==undefined)B258.egen=e;const r=document.getElementById("bok258rit");if(r)B258.rit=r.checked}
+function bokKoll258(){const n=String(B258.namn||"").trim(),t=String(B258.tel||"").replace(/[^\d+]/g,""),m=String(B258.mail||"").trim();
+  if(!n)return ["bok258namn","Skriv ditt namn."];if(!t&&!m)return ["bok258tel","Skriv telefon eller e-post, så vi kan bekräfta tiden."];
+  if(B258.typ==="tel"&&t.replace(/\D/g,"").length<7)return ["bok258tel","Skriv ditt telefonnummer, så ringer vi upp."];
+  if(t&&t.replace(/\D/g,"").length<7)return ["bok258tel","Telefonnumret ser för kort ut."];if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return ["bok258mail","E-postadressen ser inte rätt ut."];return null}
+async function bokPost258(msg,pdf,file,c){const cfg=window.MYRBY_PUBLIC||{},FF=cfg.fields||{};if(!cfg.formPage)return false;
+  const plans=pdf?[pdf,null]:[null];for(const pf of plans){for(let n=0;n<2;n++){let answered=false,tm=0,ok=false;
+    try{const pg=await fetch(cfg.formPage,{credentials:"same-origin",cache:"no-store"}).then(r=>r.text()),doc=new DOMParser().parseFromString(pg,"text/html"),form=doc.querySelector("form"),fd=new FormData();
+      form.querySelectorAll('input[type="hidden"]').forEach(i=>{if(i.name)fd.append(i.name,i.value)});const put=(k,v)=>{if(FF[k])fd.append(FF[k],v)};
+      put("name",c.namn);put("phone",phoneDigits174(c.tel||""));put("email",c.mail||cfg.to||"info@myrby.com");put("product",cfg.product||"Stallinredning");
+      put("message",(pf||!pdf?"":"Ritningen som PDF gick inte att bifoga. Öppna den via länken.\n\n")+msg);put("place",c.ort||"");put("consent","1");if(pf)put("file",new File([pf],file,{type:"application/pdf"}));
+      for(const [k,v] of Object.entries(cfg.extra||{}))fd.append(k,v);
+      const act=new URL(form.getAttribute("action")||cfg.formPage,new URL(cfg.formPage,location.href)).href,ac=new AbortController();tm=setTimeout(()=>ac.abort(),90000);
+      const r=await fetch(act,{method:"POST",body:fd,credentials:"same-origin",signal:ac.signal});answered=true;let tx="";try{tx=await r.text()}catch(_){}
+      ok=r.ok&&/Tack f(ö|&#246;|&ouml;)r ditt meddelande/i.test(tx)}catch(e){console.warn("bok258 send",e)}finally{clearTimeout(tm)}
+    if(ok)return true;if(answered)break;await new Promise(z=>setTimeout(z,1500))}}return false}
+async function bokSkicka258(){bokLas258();const f=bokKoll258();if(f){B258.fel=f[1];bokRender258();const e=document.getElementById(f[0]);if(e)e.focus();return}
+  B258.fel="";B258.skickar=true;bokRender258();
+  const c={namn:String(B258.namn).trim(),tel:String(B258.tel||"").trim(),mail:String(B258.mail||"").trim(),ort:String(B258.ort||"").trim()};
+  const bok={typ:B258.typ,dag:B258.egenOn||B258.typ==="besok"?"":B258.dag,tid:B258.egenOn||B258.typ==="besok"?"":B258.tid,vecka:B258.typ==="besok"&&!B258.egenOn?B258.vecka:"",egen:B258.egenOn?String(B258.egen).trim():"",hjalp:B258.hjalp.slice(),not:String(B258.not||"").trim(),rit:!!(B258.rit&&D&&D.drawing),namn:c.namn,tel:c.tel,at:Date.now()};
+  /* Kunduppgifterna följer med till sista steget, så kunden slipper skriva dem igen */
+  try{D.customer=D.customer||{};if(c.namn&&!D.customer.name)D.customer.name=c.namn;if(c.tel&&!D.customer.phone)D.customer.phone=c.tel;if(c.mail&&!D.customer.email)D.customer.email=c.mail;if(c.ort&&!D.customer.city&&!D.customer.zip)D.customer.city=c.ort}catch(_){}
+  let link="",pdf=null,file="";
+  try{if(bok.rit){const d=pubSlim({...structuredClone(D),items:quoteItems()});d.ui=d.ui||{};delete d.ui.consent;d.ui.bok258={...bok,skickad:true};
+      const id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),tok=await fqEncode({v:1,id,at:Date.now(),d});const sh=window.__fqShort;link=sh&&sh.tok===tok?FQ_RELAY215+"#f="+sh.id:FQ_RELAY215+"#forfragan="+tok;
+      const dp={...structuredClone(D),items:quoteItems(),drawing:D.drawing||null,source:"myrby.com",createdAt:Date.now()};dp.ui={...(dp.ui||{}),bok258:{...bok,skickad:true}};
+      window.__bok258pdf=true;try{pdf=await publicPDF(dp)}catch(e){console.warn("bok258 pdf",e)}finally{window.__bok258pdf=false}file=`Ritning ${c.namn}.pdf`.replace(/[^\wåäöÅÄÖ .-]/g,"")}}catch(e){console.warn("bok258 länk",e)}
+  const L=["Bokat möte med stallplanerare"];
+  L.push(moteTxt258(bok)+", "+(bok.egen?"kundens förslag ”"+bok.egen+"”":bok.typ==="besok"?"vecka "+bok.vecka+". Kontakta kunden om dag och kostnad":lang258(bok)));
+  L.push("Bekräfta tiden till kunden inom en arbetsdag"+(bok.typ==="video"?" och skicka länk till mötet":""));
+  if(bok.hjalp.length)L.push("Vill ha hjälp med "+bok.hjalp.join(", ").toLowerCase());
+  if(bok.not)L.push("Kunden skriver ”"+bok.not.replace(/\s+/g," ").slice(0,600)+"”");
+  if(bok.rit){try{const s=fqSummary(D);if(s)L.push("Ritningen "+s.replace(/^Bokat möte[^·]*·\s*/,""))}catch(_){}if(link)L.push("Öppna ritningen här "+link)}else L.push("Kunden skickade ingen ritning");
+  const msg=(c.mail?"":"OBS: Kunden lämnade ingen e-post. Ring "+(c.tel||"kunden")+".\n\n")+L[0]+"\n"+L.slice(1).map(x=>"• "+x).join("\n");
+  let ok=false;try{ok=await bokPost258(msg,pdf,file,c)}catch(_){ok=false}
+  B258.skickar=false;if(ok){D.ui.bok258={...bok,skickad:true};try{saveD()}catch(_){}try{ls.set("myrby.draft2",D)}catch(_){}ph258("Rita: bokad",{typ:bok.typ,ritning:bok.rit,egen:!!bok.egen})}
+  else{window.__bok258fel=true;ph258("Rita: bokning misslyckades",{typ:bok.typ})}
+  B258.steg=4;bokRender258();topSet258();radSet258();const h=document.getElementById("bok258h");if(h)h.focus()}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-bok258],[data-bok258typ],[data-bok258d],[data-bok258v],[data-bok258h]");if(!t)return;
+  if(t.dataset.bok258typ){B258.typ=t.dataset.bok258typ;B258.dag="";B258.tid="";B258.vecka="";bokRender258();return}
+  if(t.dataset.bok258d){bokLas258();B258.egenOn=false;B258.dag=t.dataset.bok258d;B258.tid=t.dataset.bok258t;bokRender258();return}
+  if(t.dataset.bok258v){bokLas258();B258.egenOn=false;B258.vecka=t.dataset.bok258v;bokRender258();return}
+  if(t.dataset.bok258h){bokLas258();const x=t.dataset.bok258h,i=B258.hjalp.indexOf(x);if(i>=0)B258.hjalp.splice(i,1);else B258.hjalp.push(x);bokRender258();return}
+  const a=t.dataset.bok258;e.preventDefault();
+  if(a==="oppna"){bokOpen258(false);return}if(a==="visa"){bokOpen258(true);return}if(a==="stang"){bokClose258();return}
+  if(a==="bak"){bokLas258();B258.steg=Math.max(1,B258.steg-1);B258.fel="";bokRender258();return}
+  if(a==="nasta"){bokLas258();if(B258.steg===2&&!harTid258())return;B258.steg=Math.min(3,B258.steg+1);bokRender258();const h=document.getElementById("bok258h");if(h)h.focus();ph258("Rita: boka steg",{steg:B258.steg,typ:B258.typ});return}
+  if(a==="vbak"){B258.v=Math.max(0,B258.v-1);bokRender258();return}if(a==="vfram"){B258.v=Math.min(3,B258.v+1);bokRender258();return}
+  if(a==="egen"){bokLas258();B258.egenOn=!B258.egenOn;bokRender258();if(B258.egenOn){const i=document.getElementById("bok258egen");if(i)i.focus()}return}
+  if(a==="boka"){if(!B258.skickar)bokSkicka258();return}if(a==="igen"){B258.steg=3;bokRender258();return}},true);
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="bok258egen"){B258.egen=e.target.value;const n=document.querySelector("#bok258 [data-bok258=\"nasta\"]");if(n)n.disabled=!harTid258();const r=document.querySelector("#bok258 .bok258-fo .bok258-ring");if(r)r.textContent=harTid258()?"Din tid: "+B258.egen:"Välj en tid för att gå vidare"}});
+document.addEventListener("keydown",e=>{const el=document.getElementById("bok258");if(!el)return;if(e.key==="Escape"){e.stopPropagation();bokClose258();return}
+  if(e.key==="Tab"){const f=[...el.querySelectorAll("button:not([disabled]),input,textarea,a[href]")].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+
+/* Bokningen syns i mejlet, PDF:en och Säljportalen */
+{const _pl258=publicLines;publicLines=function(d){const L=_pl258.apply(this,arguments);try{const b=d&&d.ui&&d.ui.bok258;if(!b||!b.skickad)return L;
+  const add=[["#","Bokat möte"],["Möte",moteTxt258(b)],[b.typ==="besok"&&!b.egen?"Vecka":"Önskad tid",lang258(b)+" (bekräftas av Myrby)"]];if(b.hjalp&&b.hjalp.length)add.push(["Hjälp med",b.hjalp.join(", ")]);if(b.not)add.push(["Inför mötet",b.not]);
+  const i=L.findIndex(x=>x[0]==="#"&&/Kundens svar|Stallinredning/.test(x[1]));if(i>=0)L.splice(i,0,...add);else L.push(...add)}catch(_){}return L}}
+{const _fs258=fqSummary;fqSummary=function(d){const s=_fs258.apply(this,arguments);try{const b=d&&d.ui&&d.ui.bok258;if(b&&b.skickad)return ["Bokat möte "+kort258(b),s].filter(Boolean).join(" · ")}catch(_){}return s}}
+
+/* Koppla in i verktyget */
+{const _rw258=renderWiz;renderWiz=function(){const r=_rw258.apply(this,arguments);try{topSet258();radSet258()}catch(_){}return r}}
+if(typeof wizRefresh==="function"){const _wr258=wizRefresh;wizRefresh=function(){const r=_wr258.apply(this,arguments);try{topSet258();if(!document.querySelector("#wizscroll .rad258,#wizscroll .guld258"))radSet258()}catch(_){}return r}}
+try{if(document.getElementById("wiz")){topSet258();radSet258()}}catch(_){}
+/* PDF:en till bokningen ska inte röra Skicka-knappen på sista steget */
+if(typeof sendStep239==="function"){const _ss258=sendStep239;sendStep239=function(){if(window.__bok258pdf)return;return _ss258.apply(this,arguments)}}
+
+/* v258 (Carl 2/12): ett tydligt X uppe till höger i frågorna. Det hoppar över frågorna, precis som "Hoppa över och rita direkt". */
+function qX258(){try{const sk=document.querySelector("#q255 .q255-top .q255-skip");if(!sk||sk.parentElement.classList.contains("q258-hr"))return;
+  const w=document.createElement("span");w.className="q258-hr";sk.replaceWith(w);w.appendChild(sk);
+  w.insertAdjacentHTML("beforeend",`<button type="button" class="q258-x" data-q255="hoppa" aria-label="Stäng frågorna och rita direkt" title="Hoppa över frågorna">${svg("close",22)}</button>`)}catch(_){}}
+if(typeof q255Render==="function"){const _qr258=q255Render;q255Render=function(){const r=_qr258.apply(this,arguments);qX258();return r}}
+try{new MutationObserver(()=>{if(document.querySelector("#q255 .q255-skip")&&!document.querySelector("#q255 .q258-x"))qX258()}).observe(document.body,{childList:true,subtree:true})}catch(_){}
+qX258();
 
 </script>
 
