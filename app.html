@@ -2834,6 +2834,64 @@ body.q255-open{overflow:hidden}
 #wiz .lik255-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 #wiz .lik255+.mir233{margin-top:12px}
 
+/* v256: exempelflikar ovanför ritningen */
+#wiz .tabs256{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:2px 0 0;padding-top:10px;order:1}
+#wiz .tab256{position:relative;display:flex;align-items:center;gap:8px;min-width:0;height:60px;padding:0 8px;border-radius:14px;border:1.5px solid #ddd5c3;background:rgba(255,255,255,.65);color:#23412a;text-align:left;cursor:pointer;font:inherit}
+#wiz .tab256:hover{border-color:#9d927a;background:#fff}
+#wiz .tab256.on{border:2px solid #23412a;background:#fff;padding:0 7px}
+#wiz .tab256:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
+#wiz .tab256-th{flex:none;width:52px;height:38px;border-radius:6px;background:#fbf9f4;overflow:hidden;display:grid;place-items:center}
+#wiz .tab256-th svg{width:100%;height:100%}
+#wiz .tab256-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#wiz .tab256-t b{font-size:13.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wiz .tab256-t small{font-size:11.5px;color:#56604f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wiz .tab256-m{position:absolute;left:8px;top:-9px;padding:2px 7px;border-radius:999px;background:#c9a86a;color:#1f3324;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+@media (min-width:901px){#wiz .tabs256~#cfgcanvas{height:calc(100vh - 360px)!important;min-height:300px}}
+@media (min-width:901px) and (max-width:1180px){#wiz .tabs256{grid-template-columns:repeat(3,minmax(0,1fr))}#wiz .tabs256~#cfgcanvas{height:calc(100vh - 430px)!important}}
+#wiz .now256{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:18px;background:#f7f3ea;margin-top:4px}
+#wiz .now256 small{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a6d2f}
+#wiz .now256 b{font-family:var(--f-display);font-size:1.5rem;font-weight:500;line-height:1.1;color:#23412a}
+#wiz .now256 span{font-size:.95rem;color:#23412a}
+
+/* v256: överblick bredvid Nästa och materiallistan */
+#wiz .pfoot.ov256{display:block;flex:none;max-width:190px;padding:4px 10px 4px 4px;border-radius:12px}
+#wiz .pfoot.ov256:hover{background:#f4efe3}
+#wiz .pfoot.ov256 b{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wiz .pfoot.ov256 .ov256-l{color:#23412a;font-weight:700;text-decoration:underline}
+@media (max-width:1180px){#wiz .pfoot.ov256 small:first-child{display:none}#wiz .pfoot.ov256{max-width:150px}}
+#wiz .cfg-q{position:relative}
+#mat256{position:absolute;left:16px;right:16px;bottom:96px;z-index:40;max-height:min(520px,calc(100% - 120px));overflow:auto;background:#fff;border-radius:20px;box-shadow:0 18px 50px rgba(20,30,22,.24);padding:18px 20px 16px;color:#23412a}
+#mat256 .mat256-h{display:flex;align-items:center;justify-content:space-between}
+#mat256 .mat256-h b{font-family:var(--f-display);font-size:1.5rem;font-weight:500}
+#mat256 .mat256-x{width:36px;height:36px;border-radius:50%;border:1.5px solid #e2dccd;background:#fff;color:#23412a;font-size:20px;line-height:1;cursor:pointer}
+#mat256 .mat256-s{margin:4px 0 8px;font-size:.88rem;color:#56604f}
+#mat256 .mat256-r{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid #f0eadc;font-size:.92rem}
+#mat256 .mat256-r span{flex:1;min-width:0}
+#mat256 .mat256-r i{font-style:normal;font-weight:700;display:inline-block;min-width:30px;color:#8a6d2f}
+#mat256 .mat256-r b{white-space:nowrap}
+#mat256 .mat256-f{margin:10px 0 0;font-size:.85rem;color:#56604f}
+
+/* v256: fönsterfrågan */
+.pubmodal .w256-ic{color:#23412a}
+.pubmodal .w256-ic svg{width:46px;height:46px}
+.pubmodal .w256-ov{margin:0;font-size:.78rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#8a6d2f}
+.pubmodal .w256-f{margin:6px 0 0;font-size:.88rem;color:#6b7268}
+
+/* v256: tips på rätt ställe */
+#tip256{position:absolute;z-index:30;width:300px;box-sizing:border-box;background:#23412a;color:#efe6d3;border-radius:16px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(20,30,22,.28);display:flex;flex-direction:column;gap:6px;font-size:.92rem;line-height:1.4}
+#tip256 .tip256-ov{font-size:.7rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#c9a86a}
+#tip256 b{font-family:var(--f-display);font-size:1.25rem;font-weight:500;color:#fff;line-height:1.15}
+#tip256 .tip256-p{color:#e6dcc4}
+#tip256 .tip256-b{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+#tip256 .tip256-b button{border:0;background:none;color:#efe6d3;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 0}
+#tip256 .tip256-b .tip256-ok{text-decoration:none;background:#c9a86a;color:#1f3324;border-radius:999px;padding:8px 16px}
+#tip256 .tip256-pil{position:absolute;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#23412a;transform:rotate(45deg)}
+#tip256.under .tip256-pil{bottom:auto;top:-7px}
+
+/* mobil: exemplen ligger kvar i panelen under ritningen */
+@media (min-width:901px){#wiz .m256,#wiz .m256i{display:none!important}}
+@media (max-width:900px){#wiz .tabs256,#wiz .now256,#wiz .d256{display:none!important}}
+
 
 </style>
 
@@ -8429,6 +8487,70 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function q255Boot(){try{const nb=document.querySelector(".pubmodal [data-pmnew]");if(nb&&!nb.__q255){nb.__q255=1;nb.addEventListener("click",()=>setTimeout(()=>{try{if(q255On()&&!(S.wizStep>0)&&!D.ui.q255)q255Open(1)}catch(_){}},60))}
   if(!q255On()||D.ui.q255||(S.wizStep||0)>0||(D.ui.reach||0)>0||document.querySelector(".pubmodal")||document.getElementById("q255"))return;q255Open(1)}catch(_){}}
 try{if(isPublic())setTimeout(q255Boot,450)}catch(_){}
+
+
+
+/* ================= v256 (Carl 2/12): IKEA-lärdomar del 2, bara hemsidan =================
+   1) Exemplen som flikar ovanför ritningen på Stallet. Panelen visar "Ritningen visar nu".
+   2) Överblick bredvid Nästa: "Ditt stall · 4 boxar · Dala" med materiallistan (samma rader som PDF:en).
+   3) Fönsterfrågan när kunden ritar från början: "Har stallet fönster idag?" med förklaring.
+   4) Tips på rätt ställe, en gång per steg: stallgångens bredd (Boxar) och 3D (Front). */
+function v256On(){try{return isPublic()&&D&&D.ui&&D.ui.kind==="stall"}catch(_){return false}}
+function pgKey256(){try{return (wizPages()[S.wizStep||0]||{}).key||""}catch(_){return ""}}
+function tplMeta256(t){return `${t.boxes} boxar · ${(t.L/1000).toLocaleString("sv-SE")} × ${(t.W/1000).toLocaleString("sv-SE")} m`}
+
+/* 1) Exemplen som flikar ovanför ritningen */
+function tabs256(){if(!v256On()||pgKey256()!=="matt"||!startEx178())return "";const L=tplList178().filter(t=>t.ok);if(!L.length)return "";
+  const q=D.ui.q255&&!D.ui.q255.skip?D.ui.q255.tpl:"";
+  return `<div class="tabs256" role="tablist" aria-label="Exempel att utgå från">${L.map(t=>{const on=!!(D.ui.tplAuto&&D.ui.tpl===t.title);let th="";try{th=tplThumb178(t)}catch(_){}
+    return `<button type="button" role="tab" class="tab256${on?" on":""}" data-tpl="${t.id}" aria-selected="${on}">${q===t.id?`<span class="tab256-m">Passar dina svar</span>`:""}<span class="tab256-th">${th}</span><span class="tab256-t"><b>${esc(t.title)}</b><small>${esc(tplMeta256(t))}</small></span></button>`}).join("")}</div>`}
+{const _cp256=cfgPanel;cfgPanel=function(lvl){let h=_cp256.apply(this,arguments);try{const t=tabs256();if(t){const j=h.indexOf('id="cfgcanvas"'),i=j>=0?h.lastIndexOf("<div",j):-1;if(i>=0)h=h.slice(0,i)+t+h.slice(i)}}catch(_){}return h}}
+{const _sp256=startPick178;startPick178=function(){let h=_sp256.apply(this,arguments);try{if(!v256On()||h.indexOf("tplgrid")<0)return h;
+  const t=D.ui.tplAuto?tplList178().find(x=>x.title===D.ui.tpl):null;
+  const now=t?`<div class="now256"><small>Ritningen visar nu</small><b>${esc(t.title)}</b><span>✓ ${esc(tplMeta256(t))}</span><span>✓ ${esc(t.rooms.join(", ")||"Inga rum")}</span><span>✓ Mått, boxar och rum ändrar du i nästa steg</span></div>`
+    :`<div class="now256"><small>Välj ett exempel</small><span>Exemplen ligger ovanför ritningen. Välj det som liknar ditt stall mest.</span></div>`;
+  h=h.replace(/<div class="tplgrid">[\s\S]*?(?=<div class="lik255">)/,m=>now+`<div class="m256">${m}</div>`);
+  h=h.replace("Byt om ett annat liknar ditt stall mer.","Byt <span class=\"d256\">ovanför ritningen</span><span class=\"m256i\">nedan</span> om ett annat liknar ditt stall mer.");
+  h=h.replace(/(<p class="lead tpl-lead">)(?!Vi har valt)[\s\S]*?(<\/p>)/,"$1Välj det exempel <span class=\"d256\">ovanför ritningen</span><span class=\"m256i\">nedan</span> som liknar ditt stall mest. Det behöver inte vara exakt, du ändrar mått, boxar och rum sedan.$2")}catch(_){}return h}}
+
+/* 2) Överblick bredvid Nästa och materiallistan */
+{const _pf256=priceFoot;priceFoot=function(lvl){try{if(v256On()&&!SHOW_PRICES&&D.drawing){const n=layout(D.drawing).filter(o=>o.m.t==="box").length;if(n){let f="";try{if(frontChosen174())f=(prod((D.spec||{}).front)||{}).name||""}catch(_){}
+    return `<button type="button" class="pfoot ov256" data-ov256 aria-expanded="false"><small>Ditt stall</small><b class="num">${n} boxar${f?" · "+esc(f):""}</b><small class="ov256-l">Materiallista ›</small></button>`}}}catch(_){}return _pf256.apply(this,arguments)}}
+function mat256Open(btn){mat256Close();if(!D.drawing)return;let rows=[];try{rows=drwMaterials2(D.drawing).rows||[]}catch(_){}
+  const host=btn.closest(".cfg-q")||document.body,el=document.createElement("div");el.id="mat256";el.setAttribute("role","dialog");el.setAttribute("aria-label","Materiallista");
+  const vis=rows.slice(0,14),rest=rows.length-vis.length;
+  el.innerHTML=`<div class="mat256-h"><b>Materiallista</b><button type="button" class="mat256-x" data-mat256x aria-label="Stäng">×</button></div><p class="mat256-s">Uppdateras när du ritar. Samma lista följer med i din ritning.</p><div class="mat256-l">${vis.map(([c,x,n])=>`<div class="mat256-r"><span>${c?`<i>${esc(c)}</i>`:""}${esc(x)}</span><b>${esc(String(n))}</b></div>`).join("")||`<p class="mat256-s">Listan fylls på när du ritar.</p>`}${rest>0?`<p class="mat256-s">+ ${rest} rader till i din ritning</p>`:""}</div><p class="mat256-f">Priser kommer i ditt förslag. Inget är bindande.</p>`;
+  host.appendChild(el);btn.setAttribute("aria-expanded","true");try{ph252("Rita: materiallista",{steg:pgKey256(),rader:rows.length})}catch(_){}}
+function mat256Close(){const el=document.getElementById("mat256");if(el)el.remove();document.querySelectorAll("[data-ov256]").forEach(b=>b.setAttribute("aria-expanded","false"))}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ov256]");if(b){e.preventDefault();e.stopPropagation();if(document.getElementById("mat256"))mat256Close();else mat256Open(b);return}
+  if(e.target.closest&&e.target.closest("[data-mat256x]")){mat256Close();return}if(document.getElementById("mat256")&&!(e.target.closest&&e.target.closest("#mat256")))mat256Close()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")mat256Close()});
+
+/* 3) Fönsterfrågan (bara när kunden ritar från början: exemplen har redan fönster) */
+function win256(){try{if(!v256On()||pgKey256()!=="win"||D.ui.w256||document.getElementById("pubmodal"))return;D.ui.w256=1;try{saveD()}catch(_){}
+  const m=pubModal(`<div class="pm-ic w256-ic"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="7" width="30" height="34" rx="2"/><path d="M24 7v34M9 24h30"/><path d="M14 13l6 6M30 13l5 5" stroke-linecap="round"/></svg></div><p class="w256-ov">Innan vi går vidare</p><h2>Har stallet fönster idag?</h2><p>Då ritar vi in dem. Ljuset syns i 3D, och vi kan föreslå nya fönster där det behövs.</p>
+    <div class="pm-btns"><button type="button" class="btn gold lg" data-w256="ja">Ja, rita in fönster</button><button type="button" class="btn ghost lg" data-w256="nej">Nej, hoppa över</button></div><p class="w256-f">Du kan alltid lägga till fönster senare.</p>`);
+  m.querySelector('[data-w256="ja"]').onclick=()=>{pubModalClose();try{ph252("Rita: fönsterfrågan",{svar:"ja"})}catch(_){}};
+  m.querySelector('[data-w256="nej"]').onclick=()=>{pubModalClose();try{ph252("Rita: fönsterfrågan",{svar:"nej"})}catch(_){}setTimeout(()=>{const n=document.querySelector("#wiz .wiz-foot [data-wnext]");if(n&&pgKey256()==="win")n.click()},80)}}catch(_){}}
+
+/* 4) Tips på rätt ställe */
+const TIPS256={boxA:{t:"Dra direkt i ritningen",p:"Ta tag i ett handtag och dra. Mellan boxarna ändrar du bredden, vid fronten ändrar du djupet och stallgången.",find:()=>{const c=document.getElementById("cfgcanvas");if(!c)return null;return c.querySelector("g[data-rsedge]")||c.querySelector("g[data-rsfront]")||null}},};
+function tip256Close(){const el=document.getElementById("tip256");if(el)el.remove()}
+function tip256(igen){try{if(!v256On())return;const ex=document.getElementById("tip256");if(ex&&igen!==true&&ex.dataset.k===pgKey256())return;const k=pgKey256(),T=TIPS256[k];D.ui.tips256=D.ui.tips256||{};if(!T||(D.ui.tips256[k]&&igen!==true)||D.ui.tips256.av||document.getElementById("pubmodal")||document.getElementById("q255"))return;
+  const tg=T.find(),plan=document.getElementById("cfgplan");tip256Close();if(!tg||!plan)return;const r=tg.getBoundingClientRect(),pr=plan.getBoundingClientRect();if(!r.width||r.top<pr.top||r.bottom>pr.bottom)return;
+  const el=document.createElement("div");el.id="tip256";el.dataset.k=k;el.setAttribute("role","note");
+  el.innerHTML=`<span class="tip256-ov">Tips</span><b>${T.t}</b><span class="tip256-p">${T.p}</span><span class="tip256-b"><button type="button" data-tip256="av">Dölj alla tips</button><button type="button" class="tip256-ok" data-tip256="ok">Okej</button></span><i class="tip256-pil" aria-hidden="true"></i>`;
+  plan.appendChild(el);const w=el.offsetWidth,hgt=el.offsetHeight,cx=r.left+r.width/2-pr.left+plan.scrollLeft,top=r.top-pr.top+plan.scrollTop;
+  let left=Math.max(12,Math.min(plan.clientWidth-w-12,cx-w/2)),y=top-hgt-14,under=false;if(y<plan.scrollTop+8){y=top+r.height+14;under=true}
+  el.style.left=left+"px";el.style.top=y+"px";el.classList.toggle("under",under);const pil=el.querySelector(".tip256-pil");pil.style.left=Math.max(18,Math.min(w-18,cx-left))+"px";
+  D.ui.tips256[k]=1;try{saveD()}catch(_){}}catch(_){}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tip256]");if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.tip256==="av"){D.ui.tips256=Object.assign(D.ui.tips256||{},{av:1});try{saveD()}catch(_){}}tip256Close()},true);
+addEventListener("resize",tip256Close);
+
+{const _rw256=renderWiz;renderWiz=function(){const t0=document.getElementById("tip256"),k0=t0&&t0.dataset.k,r=_rw256.apply(this,arguments);try{if(v256On()){mat256Close();tip256Close();const k=pgKey256();if(k==="win")setTimeout(win256,250);if(TIPS256[k])setTimeout(()=>tip256(k0===k),k0===k?60:900)}}catch(_){}return r}}
+if(typeof cfgPanelRefresh==="function"){const _cr256=cfgPanelRefresh;cfgPanelRefresh=function(){const had=!!document.getElementById("tip256"),r=_cr256.apply(this,arguments);try{if(v256On()){if(had)tip256(true);}}catch(_){}return r}}
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#cfgcanvas"))tip256Close()},true);
+try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
 
 </script>
 
