@@ -8254,6 +8254,14 @@ function note252(d){const f=d&&d.ui&&d.ui.sendFrom252;if(!f)return "";return f==
 try{if(isPublic()&&D&&D.ui&&!D.ui.v252)D.ui.v252=1}catch(_){}
 try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()}catch(_){}
 
+
+/* ================= v254 (Carl 2/12): PostHog-händelsen "Rita: skickad" =================
+   Skickas till föräldersidans PostHog när skicket har gått fram (tacksidan visas med o.sent).
+   fran = direkt (från valsidan) | från tillval | hjälprutan | hela vägen. Bara på hemsidan. */
+{const _pt254=publicThanks;publicThanks=function(o){const r=_pt254.apply(this,arguments);try{
+  if(isPublic()&&o&&o.sent&&Date.now()-(window.__ph254||0)>15000){window.__ph254=Date.now();const u=(D&&D.ui)||{},f=u.sendFrom252;
+    ph252("Rita: skickad",{fran:f==="val"?"direkt":f?"från tillval":u.early218?"hjälprutan":"hela vägen",steg:f||(u.early218&&u.early218.key)||"kund",tillval:tvNames252().length})}}catch(_){}return r}}
+
 </script>
 
 </html>
