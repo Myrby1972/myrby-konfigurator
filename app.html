@@ -3043,6 +3043,62 @@ body.q255-open{overflow:hidden}
 #q255 .q258-x:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
 @media (max-width:700px){#q255 .q258-hr .q255-skip{display:none}}
 
+/* v259: Din stallinredning är klar */
+#wiz .klar259{display:flex;flex-direction:column;gap:14px;margin:18px 0 18px;padding:18px;border-radius:18px;background:#fff;border:1.5px solid #e8e1d0}
+#wiz .klar259.sum{margin:18px 0}
+#wiz .klar259-n{display:flex;flex-direction:column;gap:6px}
+#wiz .klar259-n>span{font-size:.9rem;font-weight:700;color:#33463a}
+#wiz .klar259-n em{font-style:normal;font-weight:400;color:#6b7268}
+#wiz .klar259-n .input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid #ddd5c3;background:#fff;font:inherit;font-size:1.02rem;color:#1f3324}
+#wiz .klar259-n .input:focus{outline:none;border-color:#23412a;box-shadow:0 0 0 3px rgba(35,65,42,.15)}
+#wiz .klar259-v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#wiz .klar259-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 6px;border-radius:14px;border:1.5px solid #e2dccd;background:#fbf9f4;font:inherit;font-size:.9rem;font-weight:700;color:#23412a;cursor:pointer;text-align:center}
+#wiz .klar259-b:hover:not(:disabled){border-color:#23412a;background:#fff}
+#wiz .klar259-b:disabled{opacity:.6;cursor:progress}
+#wiz .klar259-b svg{width:20px;height:20px}
+#wiz .klar259-s{display:flex;flex-direction:column;gap:8px}
+#wiz .klar259-s>b{font-size:.95rem;color:#8a2a1c}
+#wiz .klar259-r{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;background:#fbefe9}
+#wiz .klar259-r.ok{background:#eef3ec}
+#wiz .klar259-i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#a8442f;color:#fff;font-weight:900;font-size:.85rem}
+#wiz .klar259-r.ok .klar259-i{background:#3b7248}
+#wiz .klar259-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}
+#wiz .klar259-t b{font-size:.95rem;color:#23412a}
+#wiz .klar259-t small{font-size:.86rem;color:#4d5f56}
+#wiz .klar259-l{flex:none;align-self:center;border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:420px){#wiz .klar259-b{font-size:.82rem;min-height:66px}}
+.pubmodal .g259-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#a8442f;color:#fff;font-size:1.6rem;font-weight:900}
+.pubmodal .g259-l{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;text-align:left}
+.pubmodal .g259-l div{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:#fbefe9}
+.pubmodal .g259-l b{font-size:.98rem;color:#23412a}
+.pubmodal .g259-l span{font-size:.9rem;color:#4d5f56}
+.thero .th259-bok{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:16px;background:rgba(253,252,250,.94);color:#23412a;max-width:560px}
+.thero .th259-bok>span:nth-child(2){display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.3}
+.thero .th259-bok small{color:#4d5f56}
+.thero .th259-bok .th-btn{flex:none}
+.thero .th259-bok.bokad .bok258-av{background:#23412a;color:#fff}
+.thero .th259-namn{margin:6px 0 0;font-family:var(--f-display);font-size:1.3rem;font-style:italic;color:#e5cf9f}
+@media (max-width:560px){.thero .th259-bok{flex-wrap:wrap}}
+
+/* v260: kundens lappar */
+#wiz .lapp260-btn{display:inline-flex;align-items:center;gap:8px;margin-left:8px}
+#wiz .lapp260-btn .lapp260-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c9a86a;color:#1f3324;font-style:normal;font-weight:900}
+#wiz .lapp260-btn em{font-style:normal;display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#c9a86a;color:#1f3324;font-size:.75rem;font-weight:900}
+#wiz .lapp260-btn.on{background:#c9a86a;color:#1f3324}
+#wiz .lapp260-btn.on .lapp260-ic{background:#23412a;color:#fff}
+#wiz #cfgcanvas.lapp260-lage,#wiz #cfgcanvas.lapp260-lage *{cursor:crosshair!important}
+#lapp260{position:fixed;z-index:2147482000;width:300px;box-sizing:border-box;padding:14px;border-radius:16px;background:#fff;box-shadow:0 16px 44px rgba(20,30,22,.26);color:#23412a;display:flex;flex-direction:column;gap:10px}
+#lapp260 .lapp260-h{display:flex;align-items:center;gap:8px}
+#lapp260 .lapp260-h b{flex:1;font-size:1rem}
+#lapp260 .lapp260-nr{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#c9a86a;border:2px solid #23412a;font-weight:900;font-size:.85rem}
+#lapp260 .lapp260-x{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid #e2dccd;background:#fff;color:#23412a;cursor:pointer}
+#lapp260 textarea{width:100%;box-sizing:border-box;min-height:76px;padding:10px 12px;border-radius:12px;border:1.5px solid #ddd5c3;font:inherit;font-size:.98rem;resize:vertical}
+#lapp260 textarea:focus{outline:none;border-color:#23412a;box-shadow:0 0 0 3px rgba(35,65,42,.15)}
+#lapp260 .lapp260-b{display:flex;align-items:center;gap:8px}
+#lapp260 .lapp260-b span{flex:1}
+#lapp260 .lapp260-del{border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:#a8442f;text-decoration:underline;cursor:pointer}
+#lapp260 .lapp260-f{margin:0;font-size:.82rem;color:#6b7268}
+
 
 </style>
 
@@ -8900,6 +8956,166 @@ function qX258(){try{const sk=document.querySelector("#q255 .q255-top .q255-skip
 if(typeof q255Render==="function"){const _qr258=q255Render;q255Render=function(){const r=_qr258.apply(this,arguments);qX258();return r}}
 try{new MutationObserver(()=>{if(document.querySelector("#q255 .q255-skip")&&!document.querySelector("#q255 .q258-x"))qX258()}).observe(document.body,{childList:true,subtree:true})}catch(_){}
 qX258();
+
+
+
+/* ===== v259 (Carl 2/12): "Din stallinredning är klar", bara hemsidan =====
+   På sidan Ritningen är klar (och Summeringen): ge stallet ett namn, Skriv ut, Spara PDF, Dela med familjen (mejla mig länken på mobil)
+   och "Saker att titta på" med verktygets regler. Innan kunden skickar frågar vi om det finns saker att titta på.
+   Tacksidan får Visa familjen och Boka en stallplanerare. */
+function on259(){try{return isPublic()&&D&&D.ui&&D.ui.kind==="stall"&&!!D.drawing}catch(_){return false}}
+function namn259(d){return String(((d||D).ui||{}).namn259||"").trim()}
+function pgIdx259(k){try{return wizPages().findIndex(p=>p.key===k)}catch(_){return -1}}
+/* Verktygets regler: det som tydligt är fel eller saknas i ritningen */
+function saker259(){const out=[];try{const dr=D.drawing;if(!dr)return out;
+  try{ovfInfo(dr).forEach(o=>out.push({t:`Det saknas ${mm(o.over)} mm på ${WALL_ON[o.k]||"en vägg"}`,p:"Något får inte plats. Ändra boxarna eller rummen, eller dra dem i ritningen.",k:"boxA"}))}catch(_){}
+  try{const bx=layout(dr).filter(o=>o.m.t==="box").length;if(!bx)out.push({t:"Ritningen har inga boxar",p:"Lägg till boxar längs väggarna.",k:"boxA"})}catch(_){}
+  try{const a=aisle(dr);if(a>0&&a<2500&&layout(dr).some(o=>o.m.t==="box"))out.push({t:`Stallgången blir ${(a/1000).toLocaleString("sv-SE",{maximumFractionDigits:2})} m bred`,p:"Vi rekommenderar minst 2,5 m. Minska boxdjupet eller välj boxar på en sida.",k:"boxA"})}catch(_){}
+  try{if(!frontChosen174())out.push({t:"Du har inte valt front",p:"Välj den front du gillar, eller Vet inte än.",k:"front"})}catch(_){}
+  try{if(typeof doors==="function"&&!doors(dr).length&&pgIdx259("ing")>=0)out.push({t:"Det finns ingen ingång i ritningen",p:"Rita in var man går in i stallet.",k:"ing"})}catch(_){}
+  }catch(_){}return out.filter(x=>pgIdx259(x.k)>=0)}
+function sakerSig259(L){return L.map(x=>x.t).join("|")}
+function klarKort259(sum){const L=saker259(),n=namn259(),mob=matchMedia("(max-width:900px)").matches;
+  return `<div class="klar259${sum?" sum":""}">
+   ${sum?"":`<label class="klar259-n"><span>Ge ditt stall ett namn <em>valfritt</em></span><input class="input" id="namn259" maxlength="60" placeholder="T.ex. Stallet på gården" value="${esc(n)}" autocomplete="off"></label>`}
+   <div class="klar259-v" role="group" aria-label="Spara och dela">
+    <button type="button" class="klar259-b" data-k259="skriv">${svg("doc",18)}<span>Skriv ut</span></button>
+    <button type="button" class="klar259-b" data-k259="pdf">${svg("doc",18)}<span>Spara PDF</span></button>
+    <button type="button" class="klar259-b" data-k259="dela">${svg("people",18)}<span>${mob?"Dela eller mejla":"Dela med familjen"}</span></button>
+   </div>
+   <div class="klar259-s${L.length?" har":""}">${L.length?`<b>Saker att titta på (${L.length})</b>${L.map((x,i)=>`<div class="klar259-r"><span class="klar259-i" aria-hidden="true">!</span><span class="klar259-t"><b>${esc(x.t)}</b><small>${esc(x.p)}</small></span><button type="button" class="klar259-l" data-k259="visa" data-k259i="${i}">Visa</button></div>`).join("")}`
+     :`<div class="klar259-r ok"><span class="klar259-i" aria-hidden="true">${svg("check",14)}</span><span class="klar259-t"><b>Inget att titta på</b><small>Vi hittade inget i ritningen som behöver ändras.</small></span></div>`}</div>
+  </div>`}
+function klarSet259(){try{const w=document.getElementById("wizscroll");if(!w)return;w.querySelectorAll(".klar259").forEach(e=>e.remove());if(!on259())return;
+  const k=(wizPages()[S.wizStep||0]||{}).key;
+  if(k==="val"){const card=w.querySelector(".val252-card");if(card)card.insertAdjacentHTML("beforebegin",klarKort259(false));else{const st=w.querySelector(".val252")||w;st.insertAdjacentHTML("beforeend",klarKort259(false))}}
+  if(k==="sum"){const d=w.querySelector(".sm-done");if(d)d.insertAdjacentHTML("beforebegin",klarKort259(true))}}catch(e){console.warn("klar259",e)}}
+async function pdf259(){const d={...structuredClone(D),items:quoteItems(),drawing:D.drawing||null,source:"myrby.com",createdAt:Date.now()};window.__bok258pdf=true;try{return await publicPDF(d)}finally{window.__bok258pdf=false}}
+function filnamn259(){const n=namn259()||publicName(D)||"Min stallinredning";return (n.replace(/[åä]/g,"a").replace(/[ÅÄ]/g,"A").replace(/ö/g,"o").replace(/Ö/g,"O").replace(/é/g,"e")+".pdf").replace(/[^\w .-]/g,"").replace(/\s+/g," ").trim()}
+async function delaLank259(){try{return pubBaseUrl()+"#rita="+await pubEncode()}catch(_){return ""}}
+async function k259(a,btn){const busy=t=>{if(btn){btn.disabled=true;btn.dataset.t=btn.querySelector("span").textContent;btn.querySelector("span").textContent=t}},klar=()=>{if(btn){btn.disabled=false;if(btn.dataset.t)btn.querySelector("span").textContent=btn.dataset.t}};
+  try{if(a==="pdf"||a==="skriv"){busy(a==="pdf"?"Skapar PDF…":"Förbereder…");const pdf=await pdf259();klar();if(!pdf){toast("PDF:en kunde inte skapas just nu");return}
+      const blob=pdf instanceof Blob?pdf:new Blob([pdf],{type:"application/pdf"}),url=URL.createObjectURL(blob);
+      if(a==="pdf"){const x=document.createElement("a");x.href=url;x.setAttribute("download",filnamn259());x.style.display="none";document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1500);toast("PDF:en är sparad")}
+      else{const w=window.open(url,"_blank");if(!w){const x=document.createElement("a");x.href=url;x.target="_blank";x.rel="noopener";document.body.appendChild(x);x.click();x.remove()}toast("Skriv ut från fliken som öppnades")}
+      setTimeout(()=>URL.revokeObjectURL(url),120000);try{ph252("Rita: klar verktyg",{val:a})}catch(_){}return}
+    if(a==="dela"){busy("Skapar länk…");const link=await delaLank259();klar();dela259(link);try{ph252("Rita: klar verktyg",{val:"dela"})}catch(_){}return}}catch(e){klar();console.warn("k259",e);toast("Det gick inte just nu, försök igen")}}
+function dela259(link){const n=namn259(),amne=n?`Vår stallinredning: ${n}`:"Vår stallinredning från Myrby",text=`Titta på ritningen av vår stallinredning${n?" ("+n+")":""}:`;
+  const share=!!navigator.share;
+  const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${svg("people",26)}</div><h2>Dela med familjen</h2>
+   <p>Den som får länken ser din ritning och kan rita vidare på sin egen dator eller mobil. Din ritning ändras inte.</p>
+   ${link?`<div class="pm-link"><input class="input" readonly value="${esc(link)}" aria-label="Länk till ritningen"><button type="button" class="btn" data-d259="kopiera">${svg("copy",16)} Kopiera</button></div>
+   <a class="btn gold lg block" data-d259="mejl" href="mailto:?subject=${encodeURIComponent(amne)}&body=${encodeURIComponent(text+"\n\n"+link)}">Mejla länken</a>
+   ${share?`<button type="button" class="btn ghost lg block" data-d259="dela">Dela via sms eller app</button>`:""}`:`<p class="faint">Länken kunde inte skapas i den här webbläsaren. Spara PDF:en och skicka den i stället.</p>`}
+   <button type="button" class="btn ghost lg block" data-pmclose>Klar</button>`);
+  if(!link)return;
+  const kp=m.querySelector('[data-d259="kopiera"]');kp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(_){try{const i=m.querySelector(".pm-link input");i.select();ok=document.execCommand("copy")}catch(__){}}kp.innerHTML=ok?`${svg("check",16)} Kopierad`:"Markera och kopiera";};
+  const sh=m.querySelector('[data-d259="dela"]');if(sh)sh.onclick=async()=>{try{await navigator.share({title:amne,text,url:link})}catch(_){}}}
+/* Frågan innan kunden skickar */
+const G259={ok:""};
+function gate259(fortsatt){try{if(!on259())return false;const L=saker259();if(!L.length)return false;const sig=sakerSig259(L);if(G259.ok===sig)return false;
+  const m=pubModal(`<div class="pm-ic g259-ic" aria-hidden="true">!</div><h2>Vill du titta på ${L.length===1?"en sak":L.length+" saker"} först?</h2>
+   <div class="g259-l">${L.map(x=>`<div><b>${esc(x.t)}</b><span>${esc(x.p)}</span></div>`).join("")}</div>
+   <p>Det går bra att skicka ändå. Vi tittar på det tillsammans med dig.</p>
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-g259="visa">Ja, visa ${L.length===1?"den":"dem"}</button><button type="button" class="btn ghost lg" data-g259="skicka">Nej, skicka ändå</button></div>`);
+  try{ph252("Rita: frågan innan skicka",{antal:L.length})}catch(_){}
+  m.querySelector('[data-g259="visa"]').onclick=()=>{pubModalClose();gaTill259(L[0].k);try{ph252("Rita: frågan innan skicka svar",{svar:"visa"})}catch(_){}};
+  m.querySelector('[data-g259="skicka"]').onclick=()=>{G259.ok=sig;pubModalClose();try{ph252("Rita: frågan innan skicka svar",{svar:"skicka"})}catch(_){}setTimeout(fortsatt,260)};return true}catch(e){console.warn("gate259",e);return false}}
+if(typeof go252==="function"){const _g259=go252;go252=function(){const a=arguments,t=this;if(gate259(()=>_g259.apply(t,a)))return;return _g259.apply(t,a)}}
+if(typeof publicSend==="function"){const _pg259=publicSend;publicSend=async function(){const a=arguments,t=this;if(gate259(()=>publicSend.apply(t,a)))return;return _pg259.apply(t,a)}}
+function gaTill259(k){const i=pgIdx259(k);if(i<0)return;S.wizStep=i;try{renderWiz.dir=-1}catch(_){}renderWiz();const ws=document.getElementById("wizscroll");if(ws)ws.scrollTop=0}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-k259]");if(!b)return;e.preventDefault();const a=b.dataset.k259;
+  if(a==="visa"){const L=saker259(),x=L[+b.dataset.k259i||0];if(x)gaTill259(x.k);return}k259(a,b)});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="namn259"){D.ui.namn259=e.target.value.slice(0,60);clearTimeout(window.__n259);window.__n259=setTimeout(()=>{try{saveD()}catch(_){}},400)}});
+/* Namnet följer med i mejlet, PDF:en och Säljportalen */
+{const _pl259=publicLines;publicLines=function(d){const L=_pl259.apply(this,arguments);try{const n=namn259(d);if(n){const i=L.findIndex(x=>x[0]==="#"&&/Stallinredning/.test(x[1]));if(i>=0)L.splice(i+1,0,["Stallets namn",n]);else L.push(["Stallets namn",n])}}catch(_){}return L}}
+{const _fs259=fqSummary;fqSummary=function(d){const s=_fs259.apply(this,arguments);try{if(isPublic())return s;const n=namn259(d);if(n&&!s.includes("”"+n+"”"))return "”"+n+"” · "+s}catch(_){}return s}}
+/* Tacksidan: Visa familjen och Boka en stallplanerare */
+const T259={};
+if(typeof publicSend==="function"){const _ps259=publicSend;publicSend=async function(){try{if(isPublic()&&D&&D.drawing&&D.ui&&D.ui.consent){T259.link=await delaLank259();T259.namn=namn259();T259.c={...(D.customer||{})};T259.bokad=!!(D.ui.bok258&&D.ui.bok258.skickad);T259.bok=D.ui.bok258||null}}catch(_){}return _ps259.apply(this,arguments)}}
+{const _pt259=publicThanks;publicThanks=function(o){const r=_pt259.apply(this,arguments);try{if(o&&o.sent&&isPublic()){const acts=document.querySelector("#wiz .th-acts");
+    if(acts){if(T259.link)acts.insertAdjacentHTML("beforeend",`<button type="button" class="th-btn line" data-t259="dela">${svg("people",18)} Visa familjen</button>`);
+      if(!T259.bokad)acts.insertAdjacentHTML("afterend",`<div class="th259-bok"><span class="bok258-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span><b>Vill du gå igenom ritningen med oss?</b><small>Boka en stallplanerare. Kostnadsfritt, video eller telefon.</small></span><button type="button" class="th-btn gold" data-t259="boka">Boka en tid</button></div>`);
+      else if(T259.bok)acts.insertAdjacentHTML("afterend",`<div class="th259-bok bokad"><span class="bok258-av" aria-hidden="true">${svg("check",14)}</span><span><b>${esc(moteTxt258(T259.bok))}, ${esc(lang258(T259.bok))}</b><small>Vi bekräftar tiden inom en arbetsdag.</small></span></div>`)}
+    const h=document.querySelector("#wiz .thero h2");if(h&&T259.namn)h.insertAdjacentHTML("afterend",`<p class="th259-namn">${esc(T259.namn)}</p>`)}}catch(e){console.warn("thx259",e)}return r}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-t259]");if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.t259==="dela"){const n0=D.ui&&D.ui.namn259;try{D.ui=D.ui||{};D.ui.namn259=T259.namn}catch(_){}dela259(T259.link);try{D.ui.namn259=n0}catch(_){}return}
+  if(b.dataset.t259==="boka"){const c=T259.c||{};B258.namn=c.name||c.company||"";B258.tel=c.phone||"";B258.mail=c.email||"";B258.ort=[c.zip,c.city].filter(Boolean).join(" ");B258.efterSkick=true;bokOpen258(false)}},true);
+/* Bokning från tacksidan: ritningen har just skickats */
+{const _bp258=bokPost258;bokPost258=function(msg,pdf,file,c){if(B258.efterSkick){msg=msg.replace("• Kunden skickade ingen ritning\n","").replace("• Kunden skickade ingen ritning","");msg=msg.replace("Bokat möte med stallplanerare\n","Bokat möte med stallplanerare\n• Kunden skickade nyss sin ritning som förfrågan. Den ligger i ett eget mejl\n")}return _bp258.call(this,msg,pdf,file,c)}}
+/* Namnet syns på ritningsbladet */
+function farm259(){try{const n=namn259();document.querySelectorAll("#wiz .ftb .farm").forEach(f=>{const sm=f.querySelector("small"),b=f.querySelector("b");if(!sm||!b)return;if(!f.dataset.o259){f.dataset.o259=b.textContent;f.dataset.l259=sm.textContent}
+  if(n){sm.textContent="Stall";b.textContent=n}else{sm.textContent=f.dataset.l259;b.textContent=f.dataset.o259}})}catch(_){}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="namn259")farm259()});
+if(typeof cfgPanelRefresh==="function"){const _cr259=cfgPanelRefresh;cfgPanelRefresh=function(){const r=_cr259.apply(this,arguments);farm259();return r}}
+/* Koppla in */
+{const _rw259=renderWiz;renderWiz=function(){const r=_rw259.apply(this,arguments);try{klarSet259();farm259()}catch(_){}return r}}
+try{if(document.getElementById("wiz"))klarSet259()}catch(_){}
+
+
+
+/* ===== v260 (Carl 2/12): kundens lappar i ritningen, och allt kunden berättat följer med =====
+   Knappen "Lapp" bredvid "Lägg till": kunden trycker i ritningen och skriver en kort lapp ("Här vill vi ha vattenkopp").
+   Lapparna syns som numrerade guldprickar i ritningen, i PDF:en och i Säljportalen, och texterna står i mejlet och förfrågan.
+   Mejlet får också kundens svar på frågorna, stallets namn och "Saker att titta på". Bara hemsidan skapar lappar. */
+function on260(){try{return isPublic()&&D&&D.ui&&D.ui.kind==="stall"&&!!D.drawing}catch(_){return false}}
+const L260={lage:false};
+function lappar260(dr){return ((dr||{}).lappar260||[]).filter(l=>l&&String(l.t||"").trim())}
+/* Prickarna ritas i planen (samma funktion används för skärm, PDF och Säljportalen) */
+{const _pp260=planPretty;planPretty=function(dr,o){let h=_pp260.apply(this,arguments);try{const L=lappar260(dr);if(!L.length||!dr)return h;const F=Math.max(1,Math.max(dr.L,dr.W)/11000),r=300*F,act=!!(o&&o.interactive);
+  const g=L.map((l,i)=>{const x=Math.max(r,Math.min(dr.L-r,+l.x||0)),y=Math.max(r,Math.min(dr.W-r,+l.y||0));
+    return `<g class="lapp260"${act?` data-l260="${esc(l.id)}" style="cursor:pointer"`:""}><circle cx="${x}" cy="${y}" r="${r*1.25}" fill="#23412a" fill-opacity=".14"/><circle cx="${x}" cy="${y}" r="${r}" fill="#c9a86a" stroke="#23412a" stroke-width="${32*F}"/><text x="${x}" y="${y+r*0.36}" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-weight="900" font-size="${r*1.05}" fill="#1f3324">${i+1}</text><title>Lapp ${i+1}: ${esc(l.t)}</title></g>`}).join("");
+  const j=h.lastIndexOf("</svg>");if(j>0)h=h.slice(0,j)+g+h.slice(j)}catch(_){}return h}}
+/* Speglas stallet följer lapparna med */
+if(typeof mirror233==="function"){const _m260=mirror233;mirror233=function(dr){const L=dr&&dr.lappar260;const r=_m260.apply(this,arguments);try{const t=r||dr;if(L&&t){t.lappar260=L.map(l=>({...l,x:(+t.L||0)-(+l.x||0)}))}}catch(_){}return r}}
+/* Knappen bredvid Lägg till */
+function lappBtn260(){const n=lappar260(D.drawing).length;return `<button type="button" class="vm-btn lapp260-btn${L260.lage?" on":""}" data-l260="ny" aria-pressed="${L260.lage}" title="Sätt en lapp i ritningen"><i class="lapp260-ic" aria-hidden="true">${L260.lage?"×":svg("chat",15)}</i><b>${L260.lage?"Tryck i ritningen":"Lapp"}</b>${n&&!L260.lage?`<em>${n}</em>`:""}</button>`}
+if(typeof addLib==="function"){const _al260=addLib;addLib=function(){const h=_al260.apply(this,arguments);try{if(!on260())return h;const pg=(wizPages()[S.wizStep||0]||{}).key;if(pg==="matt"||pg==="ing")return h;
+  const b=lappBtn260();if(!h)return `<span class="vm vm-add lapp260-solo">${b}</span>`;const i=h.indexOf("</button>");return i>0?h.slice(0,i+9)+b+h.slice(i+9):h+b}catch(_){return h}}}
+function lappKnapp260(){document.querySelectorAll(".lapp260-btn").forEach(b=>{b.outerHTML=lappBtn260()});const c=document.getElementById("cfgcanvas");if(c)c.classList.toggle("lapp260-lage",L260.lage)}
+function lappPunkt260(e){const svgEl=document.querySelector("#cfgcanvas svg");if(!svgEl||!svgEl.getScreenCTM)return null;const p=svgEl.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svgEl.getScreenCTM().inverse());return {x:Math.round(q.x),y:Math.round(q.y)}}
+function lappPop260(e,lapp,ny){lappStang260();const L=lappar260(D.drawing),nr=ny?L.length+1:L.findIndex(l=>l.id===lapp.id)+1;
+  const el=document.createElement("div");el.id="lapp260";el.setAttribute("role","dialog");el.setAttribute("aria-label","Lapp "+nr);
+  el.innerHTML=`<div class="lapp260-h"><span class="lapp260-nr">${nr}</span><b>${ny?"Ny lapp":"Lapp "+nr}</b><button type="button" class="lapp260-x" data-l260="stang" aria-label="Stäng">${svg("close",16)}</button></div>
+   <textarea class="input" id="lapp260t" rows="3" maxlength="280" placeholder="T.ex. Här vill vi ha en vattenkopp">${esc(lapp.t||"")}</textarea>
+   <div class="lapp260-b">${ny?"":`<button type="button" class="lapp260-del" data-l260="tabort">Ta bort</button>`}<span></span><button type="button" class="btn sm" data-l260="spara">Spara lappen</button></div>
+   <p class="lapp260-f">Vi ser lappen när du skickar ritningen.</p>`;
+  document.body.appendChild(el);const w=el.offsetWidth,h=el.offsetHeight;let x=e.clientX+16,y=e.clientY-h/2;if(x+w>innerWidth-10)x=e.clientX-w-16;
+  x=Math.max(10,Math.min(innerWidth-w-10,x));y=Math.max(10,Math.min(innerHeight-h-10,y));el.style.left=x+"px";el.style.top=y+"px";
+  L260.ed={lapp,ny};L260.tid=Date.now();setTimeout(()=>{const t=document.getElementById("lapp260t");if(t){t.focus();t.selectionStart=t.value.length}},30)}
+function lappStang260(){const el=document.getElementById("lapp260");if(el)el.remove();L260.ed=null}
+function lappSpara260(){const t=document.getElementById("lapp260t"),ed=L260.ed;if(!t||!ed)return;const v=t.value.replace(/\s+/g," ").trim().slice(0,280);const dr=D.drawing;if(!dr)return;dr.lappar260=dr.lappar260||[];
+  if(ed.ny){if(!v){lappStang260();return}dr.lappar260.push({id:"l"+Date.now().toString(36),x:ed.lapp.x,y:ed.lapp.y,t:v,at:Date.now()});try{ph252("Rita: lapp",{antal:dr.lappar260.length})}catch(_){}}
+  else{const l=dr.lappar260.find(x=>x.id===ed.lapp.id);if(l){if(v)l.t=v;else dr.lappar260=dr.lappar260.filter(x=>x.id!==ed.lapp.id)}}
+  lappStang260();try{saveD()}catch(_){}try{cfgPanelRefresh()}catch(_){}toast(ed.ny?"Lappen är satt. Du kan sätta fler.":"Lappen är sparad")}
+function lappTaBort260(){const ed=L260.ed,dr=D.drawing;if(!ed||!dr)return;dr.lappar260=(dr.lappar260||[]).filter(x=>x.id!==ed.lapp.id);lappStang260();try{saveD()}catch(_){}try{cfgPanelRefresh()}catch(_){}toast("Lappen är borttagen")}
+document.addEventListener("pointerdown",e=>{if(!on260())return;const c=e.target.closest&&e.target.closest("#cfgcanvas");if(!c)return;
+  const pin=e.target.closest("[data-l260]");if(pin&&pin.closest("svg")){e.preventDefault();e.stopPropagation();const l=lappar260(D.drawing).find(x=>x.id===pin.dataset.l260);if(l)lappPop260(e,l,false);return}
+  if(!L260.lage)return;e.preventDefault();e.stopPropagation();const pt=lappPunkt260(e);if(!pt)return;const dr=D.drawing;if(pt.x<0||pt.y<0||pt.x>dr.L||pt.y>dr.W){toast("Tryck inne i stallet");return}
+  L260.lage=false;lappKnapp260();lappPop260(e,{x:pt.x,y:pt.y,t:""},true)},true);
+document.addEventListener("click",e=>{if(L260.tid&&Date.now()-L260.tid<500&&e.target.closest&&e.target.closest("#cfgcanvas")){e.preventDefault();e.stopPropagation();return}const b=e.target.closest&&e.target.closest("[data-l260]");if(!b||b.closest("svg"))return;const a=b.dataset.l260;e.preventDefault();e.stopPropagation();
+  if(a==="ny"){if(typeof viewMode==="function"&&viewMode()!=="plan"){toast("Byt till Ritning för att sätta en lapp");return}L260.lage=!L260.lage;lappStang260();lappKnapp260();if(L260.lage){try{tip256Close()}catch(_){}toast("Tryck där lappen ska sitta")}return}
+  if(a==="stang"){lappStang260();return}if(a==="spara"){lappSpara260();return}if(a==="tabort"){lappTaBort260();return}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.getElementById("lapp260")){lappStang260();e.stopPropagation()}else if(L260.lage){L260.lage=false;lappKnapp260()}}
+  if(e.key==="Enter"&&!e.shiftKey&&e.target&&e.target.id==="lapp260t"){e.preventDefault();lappSpara260()}},true);
+document.addEventListener("pointerdown",e=>{const p=document.getElementById("lapp260");if(p&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest("[data-l260]")))lappStang260()});
+{const _rw260=renderWiz;renderWiz=function(){if(L260.lage){L260.lage=false}lappStang260();const r=_rw260.apply(this,arguments);try{lappKnapp260()}catch(_){}return r}}
+if(typeof cfgPanelRefresh==="function"){const _cr260=cfgPanelRefresh;cfgPanelRefresh=function(){const r=_cr260.apply(this,arguments);try{const c=document.getElementById("cfgcanvas");if(c)c.classList.toggle("lapp260-lage",L260.lage)}catch(_){}return r}}
+
+/* Lapparna och "Saker att titta på" i förfrågan, PDF:en och Säljportalen */
+{const _pl260=publicLines;publicLines=function(d){const L=_pl260.apply(this,arguments);try{const lp=lappar260(d&&d.drawing);if(lp.length){L.push(["#","Kundens lappar i ritningen"]);lp.forEach((l,i)=>L.push(["Lapp "+(i+1),l.t]))}
+  const sk=isPublic()&&d===D&&typeof saker259==="function"?saker259():(d&&d.ui&&d.ui.saker260)||[];if(sk.length){L.push(["#","Saker att titta på"]);sk.forEach(x=>L.push(["•",x.t]))}}catch(_){}return L}}
+/* Varningarna sparas i det som skickas, så att Säljportalen visar samma sak */
+if(typeof publicSend==="function"){const _ps260=publicSend;publicSend=async function(){try{if(isPublic()&&D&&D.ui&&typeof saker259==="function"){D.ui.saker260=saker259().map(x=>({t:x.t,k:x.k}))}}catch(_){}return _ps260.apply(this,arguments)}}
+/* Mejlet: svaren, namnet, lapparna och sakerna att titta på */
+{const _pt260=publicText;publicText=function(d){const t=_pt260.apply(this,arguments);try{if(!isPublic()||!window.__fq)return t;const rows=publicLines(d),val=k=>(rows.find(x=>x[0]===k)||[])[1]||"";
+  const add=[],n=val("Stallets namn");if(n)add.push("Stallets namn ”"+n+"”");
+  const sv=[val("Antal hästar"),val("Önskade rum"),val("Byggnaden")].filter(Boolean);if(sv.length)add.push("Kundens svar "+sv.join(", ").replace(/\s+/g," "));
+  const lp=lappar260(d&&d.drawing);lp.forEach((l,i)=>add.push(`Lapp ${i+1} i ritningen ”${l.t}”`));
+  const sk=(d&&d.ui&&d.ui.saker260)||[];sk.forEach(x=>add.push("Att titta på: "+x.t));
+  if(!add.length)return t;const lines=t.split("\n"),i=lines.findIndex(x=>/Öppna förfrågan/.test(x));const ins=add.map(x=>"• "+x);if(i>=0)lines.splice(i,0,...ins);else lines.push(...ins);return lines.join("\n")}catch(_){return t}}}
+/* Bokningen tar med lapparna */
+if(typeof bokPost258==="function"){const _bp260=bokPost258;bokPost258=function(msg,pdf,file,c){try{const lp=lappar260(D&&D.drawing);if(lp.length&&B258&&B258.rit&&/Öppna ritningen här/.test(msg)){msg=msg.replace("• Öppna ritningen här",lp.map((l,i)=>`• Lapp ${i+1} i ritningen ”${l.t}”`).join("\n")+"\n• Öppna ritningen här")}}catch(_){}return _bp260.call(this,msg,pdf,file,c)}}
 
 </script>
 
