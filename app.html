@@ -3054,6 +3054,15 @@ body.q255-open{overflow:hidden}
 #wiz .klar259-n em{font-style:normal;font-weight:400;color:#6b7268}
 #wiz .klar259-n .input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid #ddd5c3;background:#fff;font:inherit;font-size:1.02rem;color:#1f3324}
 #wiz .klar259-n .input:focus{outline:none;border-color:#23412a;box-shadow:0 0 0 3px rgba(35,65,42,.15)}
+/* v262: Döp hästarna i klarkortet */
+#wiz .klar261-h{display:flex;flex-direction:column;gap:4px;padding:14px 14px 15px;border-radius:14px;background:linear-gradient(180deg,#fbf6ea,#f6efdd);box-shadow:inset 0 0 0 1.5px #e6d7ad}
+#wiz .klar261-h>span{font-size:.9rem;font-weight:700;color:#33463a}
+#wiz .klar261-h em{font-style:normal;font-weight:400;color:#6b7268}
+#wiz .klar261-h>small{font-size:.84rem;color:#6b7268}
+#wiz .klar261-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px}
+#wiz .klar261-g label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a8f86}
+#wiz .klar261-g input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:5px 9px;border-radius:10px;border:1.5px solid #e0cf9d;background:#fff;font:italic 1rem "EB Garamond",Georgia,serif;color:#3d2c0c}
+#wiz .klar261-g input:focus{outline:none;border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.25)}
 #wiz .klar259-v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #wiz .klar259-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 6px;border-radius:14px;border:1.5px solid #e2dccd;background:#fbf9f4;font:inherit;font-size:.9rem;font-weight:700;color:#23412a;cursor:pointer;text-align:center}
 #wiz .klar259-b:hover:not(:disabled){border-color:#23412a;background:#fff}
@@ -8978,9 +8987,14 @@ function saker259(){const out=[];try{const dr=D.drawing;if(!dr)return out;
   try{if(typeof doors==="function"&&!doors(dr).length&&pgIdx259("ing")>=0)out.push({t:"Det finns ingen ingång i ritningen",p:"Rita in var man går in i stallet.",k:"ing"})}catch(_){}
   }catch(_){}return out.filter(x=>pgIdx259(x.k)>=0)}
 function sakerSig259(L){return L.map(x=>x.t).join("|")}
+/* v262 (Carl 3/12): Döp hästarna på Ritningen är klar. Samma data som namesUI (drawing.names), egna id:n. */
+function hast261(){try{const dr=D.drawing;if(!dr)return "";const bx=layout(dr).filter(o=>o.m.t==="box").sort((a,b)=>a.nr-b.nr);if(!bx.length)return "";
+  return `<div class="klar261-h"><span>Döp hästarna <em>valfritt</em></span><small>Namnen hamnar på mässingsskyltar i ritningen.</small><div class="klar261-g">${bx.map(o=>`<label for="hn261-${o.nr}"><span>Box ${o.nr}</span><input id="hn261-${o.nr}" data-hname="${o.nr}" value="${esc(hName(o.nr))}" placeholder="Namn" maxlength="18" autocomplete="off"></label>`).join("")}</div></div>`}catch(_){return ""}}
+/* Ritningsbladet på valsidan visar skyltarna: rita om det när ett namn skrivs (fokus stannar i fältet) */
+let _t261=0;document.addEventListener("input",e=>{const t=e.target;if(!t||!t.id||t.id.indexOf("hn261-")!==0)return;clearTimeout(_t261);_t261=setTimeout(()=>{try{const f=document.querySelector(".fsheet");if(f&&D.drawing)f.outerHTML=finalSheet(drawLvl(wizPages()))}catch(_){}},250)},true);
 function klarKort259(sum){const L=saker259(),n=namn259(),mob=matchMedia("(max-width:900px)").matches;
   return `<div class="klar259${sum?" sum":""}">
-   ${sum?"":`<label class="klar259-n"><span>Ge ditt stall ett namn <em>valfritt</em></span><input class="input" id="namn259" maxlength="60" placeholder="T.ex. Stallet på gården" value="${esc(n)}" autocomplete="off"></label>`}
+   ${sum?"":`<label class="klar259-n"><span>Ge ditt stall ett namn <em>valfritt</em></span><input class="input" id="namn259" maxlength="60" placeholder="T.ex. Stallet på gården" value="${esc(n)}" autocomplete="off"></label>${hast261()}`}
    <div class="klar259-v" role="group" aria-label="Spara och dela">
     <button type="button" class="klar259-b" data-k259="skriv">${svg("doc",18)}<span>Skriv ut</span></button>
     <button type="button" class="klar259-b" data-k259="pdf">${svg("doc",18)}<span>Spara PDF</span></button>
