@@ -9168,6 +9168,82 @@ window.addEventListener("click",e=>{try{
   if(!t||!isPublic()||S.pubDone||stangFraga263.forbi||cfgPgKey()!=="kund"||document.getElementById("pubmodal"))return;
   e.preventDefault();e.stopPropagation();stangFraga263()}catch(_){}},true);
 
+/* ==== v264 (3/12 2026): dra en box till en annan plats i stallet (Christian och Carl) ====
+   Förut gled en box bara längs sin egen vägg. Nu går den att släppa på en annan box eller ett rum,
+   på samma vägg eller en annan, och då byter de två plats. Bredder räknas om efter väggarna, så
+   ritningen går alltid att offerera (samma 85 mm-steg och fronternas storlekar som förut).
+   Målet markeras med guld medan man drar. Släpper man på tom yta gäller den gamla glidningen. */
+function swapTarget264(host, e, dr, dragId) {
+  try {
+    for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+      if (!host.contains(el)) continue;
+      const bm = el.closest && el.closest("[data-bmove]");
+      if (bm) { const [k, id] = bm.dataset.bmove.split("|"); if (id !== dragId) return { el: bm, id, k }; continue; }
+      const md = el.closest && el.closest("[data-mod]");
+      if (md) { const [k, i] = md.dataset.mod.split(":"), m = (dr.walls[k] || [])[+i]; if (m && m.id !== dragId && m.t !== "gap") return { el: md, id: m.id, k }; }
+    }
+  } catch (_) {}
+  return null;
+}
+function modName264(dr, id) {
+  try { const o = layout(dr).find(o => !o.door && o.m && o.m.id === id); if (!o) return "platsen"; return o.m.t === "box" ? "box " + (o.nr || "") : (o.m.name || "rummet"); } catch (_) { return "platsen"; }
+}
+function swapMods264(dr, aId, bId) {
+  const at = id => { for (const k of ["N", "S", "W", "E"]) { const i = (dr.walls[k] || []).findIndex(m => m.id === id); if (i >= 0) return [k, i]; } return null; };
+  const A = at(aId), B = at(bId);
+  if (!A || !B) return false;
+  const a = dr.walls[A[0]][A[1]], b = dr.walls[B[0]][B[1]];
+  dr.walls[A[0]][A[1]] = b; dr.walls[B[0]][B[1]] = a;
+  if (A[0] !== B[0]) {
+    for (const k of [A[0], B[0]]) {
+      const c = dr.cfg && dr.cfg[k], ms = dr.walls[k];
+      if (!c) continue;
+      ms.forEach(m => { if (m.t === "box") m.d = c.d || m.d; });
+      const ws = ms.filter(m => m.t === "box").map(m => +m.w);
+      c.n = ws.length; if (c.mode === "per") c.ws = ws;
+      c.auto = true;
+    }
+    try { fitBoxes(dr); } catch (_) { try { autoAll(dr); } catch (_) {} }
+  }
+  try { settleGables(dr); } catch (_) {}
+  return true;
+}
+{const _ed264 = enableDrag; enableDrag = function (host, getDr, onLive, onEnd) {
+  _ed264(host, getDr, onLive, onEnd); if (!host) return;
+  const pd = host.onpointerdown, pm = host.onpointermove, pu = host.onpointerup;
+  let sw = null, mark = null, raf = 0;
+  const unmark = () => { if (mark) { mark.classList.remove("swap264"); mark = null; } };
+  host.onpointerdown = e => {
+    sw = null;
+    const el = e.target.closest && e.target.closest("[data-bmove]");
+    if (el && e.button <= 0 && !e.target.closest("[data-corner]")) {
+      const dr = getDr(); sw = { id: el.dataset.bmove.split("|")[1], x0: e.clientX, y0: e.clientY, snap: JSON.stringify({ walls: dr.walls, cfg: dr.cfg }) };
+    }
+    return pd && pd.call(host, e);
+  };
+  host.onpointermove = e => {
+    const r = pm && pm.call(host, e);
+    if (sw && !raf) { const ev = { clientX: e.clientX, clientY: e.clientY }; raf = requestAnimationFrame(() => { raf = 0; if (!sw) return; const t = swapTarget264(host, ev, getDr(), sw.id); const el = t && t.el; if (el !== mark) { unmark(); if (el) { el.classList.add("swap264"); mark = el; } } }); }
+    return r;
+  };
+  const end = e => {
+    const s = sw; sw = null; unmark();
+    const moved = s && Math.hypot(e.clientX - s.x0, e.clientY - s.y0) >= 6;
+    const t = moved ? swapTarget264(host, e, getDr(), s.id) : null;
+    const r = pu && pu.call(host, e);
+    if (t) {
+      const dr = getDr(), keep = JSON.parse(s.snap);
+      dr.walls = keep.walls; dr.cfg = keep.cfg;
+      const na = modName264(dr, s.id), nb = modName264(dr, t.id);
+      if (swapMods264(dr, s.id, t.id)) { onEnd(); try { toast(`Bytte plats: ${na} och ${nb}`); } catch (_) {} }
+      else { onEnd(); }
+    }
+    return r;
+  };
+  host.onpointerup = end; host.onpointercancel = end;
+};}
+{const st264 = document.createElement("style"); st264.textContent = `.swap264{stroke:#d8b257!important;stroke-width:46!important;fill:#f6ecd4!important}`; document.head.appendChild(st264);}
+
 </script>
 
 </html>
