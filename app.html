@@ -9134,6 +9134,40 @@ if(typeof publicSend==="function"){const _ps260=publicSend;publicSend=async func
 /* Bokningen tar med lapparna */
 if(typeof bokPost258==="function"){const _bp260=bokPost258;bokPost258=function(msg,pdf,file,c){try{const lp=lappar260(D&&D.drawing);if(lp.length&&B258&&B258.rit&&/Öppna ritningen här/.test(msg)){msg=msg.replace("• Öppna ritningen här",lp.map((l,i)=>`• Lapp ${i+1} i ritningen ”${l.t}”`).join("\n")+"\n• Öppna ritningen här")}}catch(_){}return _bp260.call(this,msg,pdf,file,c)}}
 
+/* ================= v263 (Carl 3/12, beteendeanalysen): Stäng på kontaktsidan frågar först om kunden vill skicka =================
+   En kund från Staffanstorp ritade i 14 minuter, webbläsaren fyllde i namn, telefon, e-post och ort på kontaktsidan,
+   och sedan trycktes Stäng. Ritningen kom aldrig fram. Nu stannar Stäng på kontaktsidan och erbjuder att skicka.
+   Bara på hemsidan (isPublic). Hjälprutan från v218 gäller fortfarande på alla andra sidor.
+   Dessutom: boxarna i ritningen tar emot fingret direkt på surfplatta (touch-action), så att Safari inte panorerar i stället. */
+{const css263=document.createElement("style");css263.textContent=`.drw-svg [data-bmove]{touch-action:none}
+.pm-card.s263{max-width:520px}
+.pm-card.s263 .pm-btns{display:flex;flex-wrap:wrap;gap:10px}
+.pm-card.s263 .pm-btns .btn{flex:1 1 200px;justify-content:center}`;document.head.appendChild(css263)}
+
+function kundKlar263(){const c=(D&&D.customer)||{},t=v=>String(v||"").trim();return !!(t(c.name)&&(t(c.phone)||t(c.email)))}
+function stangFraga263(){
+  const klar=kundKlar263();
+  const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng rutan">${svg("close",18)}</button>
+   <div class="pm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></div>
+   <h2>${klar?"Din ritning är klar att skicka":"Vill du skicka ritningen först?"}</h2>
+   <p>${klar?"Du har fyllt i allt som behövs.":"Det räcker med ditt namn och telefon eller e-post."} Skicka den nu, så återkommer vi ${esc(sv233())} med ett kostnadsfritt förslag. Inget är bindande.</p>${sv233note()}
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-s263go>${klar?"Skicka min ritning":"Fyll i och skicka"} ${svg("chev",18)}</button><button type="button" class="btn ghost lg" data-s263quit>Stäng utan att skicka</button></div>
+   <p class="sn-fine">Ritningen sparas i den här webbläsaren, så du kan fortsätta senare.</p>`);
+  m.querySelector(".pm-card").classList.add("s263");
+  try{ph252("Rita: stäng på kontaktsidan",{ifylld:klar})}catch(_){}
+  m.querySelector("[data-s263go]").addEventListener("click",()=>{pubModalClose();try{ph252("Rita: stäng-rutan",{val:"skicka",ifylld:klar})}catch(_){}
+    if(klar){const b=document.querySelector("#wiz [data-wsend]");if(b){b.click();return}}
+    const tom=[...document.querySelectorAll('#wiz [data-dpath^="customer."]')].find(i=>!String(i.value||"").trim());if(tom)try{tom.focus()}catch(_){}});
+  m.querySelector("[data-s263quit]").addEventListener("click",()=>{try{ph252("Rita: stäng-rutan",{val:"stäng",ifylld:klar})}catch(_){}
+    stangFraga263.forbi=true;pubModalClose();publicClose()});
+  setTimeout(()=>{try{m.querySelector("[data-s263go]").focus()}catch(_){}},60)}
+
+/* Fångas på window innan ritverktygets egna klicklyssnare, som annars stänger direkt. */
+window.addEventListener("click",e=>{try{
+  const t=e.target&&e.target.closest&&e.target.closest("[data-pubclose]");
+  if(!t||!isPublic()||S.pubDone||stangFraga263.forbi||cfgPgKey()!=="kund"||document.getElementById("pubmodal"))return;
+  e.preventDefault();e.stopPropagation();stangFraga263()}catch(_){}},true);
+
 </script>
 
 </html>
