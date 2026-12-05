@@ -9693,6 +9693,521 @@ window.addEventListener("click", e => {
 .pubmodal .sp269-err{color:#9a3a2e!important;font-weight:700}
 `; document.head.appendChild(st269); }
 
+/* ==== v270 (Carl 5/12 2026): flytta en box till en annan vägg, ta bort en box med ×, ledig yta ====
+   Mockup 3b på tavlan och claude/konfigurator/boxar-flytta-beslut-2026-12-05.md. Gäller hemsidan och Säljportalen
+   (det är en del av ritningen, inte kundens flöde). Nikkis regler gäller oförändrat:
+   - nr 34/36: bara det som måste flyttas flyttas. Boxen läggs där den släpps, det som står till vänster står still,
+     det till höger knuffas bara så långt som behövs. Väggen boxen lämnar står still (platsen blir ledig yta).
+     Med Lås boxplacering får boxen bara hamna i ledig yta.
+   - nr 20: boxen behåller sin invändiga bredd. nr 9/22: ingen mellanvägg mot ytterväggen (räknas som förut).
+   - nr 23/27: väggen är full räknas med samma plats som måttvarningen (ingångar och rum med).
+   - nr 43: boxen tar med sin egen front (blandade fronter behålls). Djupet blir radens djup.
+   - nr 15: numren räknas om som i ritningen. nr 32: ledig yta ser aldrig ut som en tom box.
+   Släpper man mitt på en box på en annan vägg byter de plats som i v264.
+   Är väggen full får kunden välja: boxarna smalare (stallet behåller måtten) eller stallet längre. Aldrig av sig själv. */
+
+const MV270 = { on: null };
+const ROWNAME270 = k => WALL_NAMES[k] || "väggen";
+const hasBoxes270 = (dr, k) => (dr.walls[k] || []).some(m => m.t === "box");
+function wallOf270(dr, id) { for (const k of ROWS244) if ((dr.walls[k] || []).some(m => m.id === id)) return k; return null; }
+function modOf270(dr, id) { const k = wallOf270(dr, id); return k ? dr.walls[k].find(m => m.id === id) : null; }
+function nrOf270(dr, id) { try { const o = layout(dr).find(o => !o.door && o.m && o.m.id === id); return o && o.nr || ""; } catch (_) { return ""; } }
+const innerOf270 = (dr, m) => free246(dr) ? inW246(dr, m) : +m.w;
+function minW270(dr) { try { const r = sizeRule(dr.front); return r.type === "fixed" ? r.list[0] : r.min; } catch (_) { return 2500; } }
+function rowDepth270(dr, k) { const d = depthMax(dr, k); return d || ((+(dr.cfg && dr.cfg[k] && dr.cfg[k].d) || 3500) + 50); }
+/* en punkt i ritningen (mm) för raden k: längs väggen s (från väggens början), ut från väggen y */
+function pt270(dr, k, s, y) { const b = wallBase(dr, k); return k === "N" ? [b + s, y] : k === "S" ? [b + s, dr.W - y] : k === "W" ? [y, b + s] : [dr.L - y, b + s]; }
+function along270(dr, k, p) { return ((k === "N" || k === "S") ? p.x : p.y) - wallBase(dr, k); }
+/* raden under pekaren: bara väggar där det redan står boxar (samma regel på alla väggar) */
+function rowAt270(dr, p, from) {
+  let best = null;
+  for (const k of ROWS244) {
+    if (k === from || !hasBoxes270(dr, k)) continue;
+    const d = rowDepth270(dr, k) + 300, len = rowLen244(dr, k), u = along270(dr, k, p);
+    const y = k === "N" ? p.y : k === "S" ? dr.W - p.y : k === "W" ? p.x : dr.L - p.x;
+    if (u < -200 || u > len + 200 || y < -400 || y > d) continue;
+    if (!best || y < best.y) best = { k, u, y };
+  }
+  return best;
+}
+
+/* Lägg boxen id i raden to vid u (mm från väggens början, boxens mitt). Ändrar dr. Returnerar
+   {ok:true, s, pushed:[{m,by}]} eller {full:true, need, free, locked}. Inget ändras när den inte ryms. */
+function moveBox270(dr, id, to, u) {
+  const from = wallOf270(dr, id), mod = from && modOf270(dr, id);
+  if (!mod || !dr.walls[to]) return { ok: false };
+  const iw = innerOf270(dr, mod), len = rowLen244(dr, to), locked = boxLocked244(dr), want = inners270(dr);
+  const before = JSON.stringify({ walls: dr.walls, cfg: dr.cfg });
+  lockRows244(dr, [from, to]);
+  const snap = rowsSnap244(dr);
+  const depth = ((snap[to] || []).find(o => o.m.t === "box" && o.m.id !== id) || {}).m;
+  const plan0 = () => { const p = {}; ROWS244.forEach(k => p[k] = (snap[k] || []).filter(o => o.m.id !== id).map(o => ({ ...o }))); return p; };
+  const place = (w, plan) => {
+    const others = plan[to];
+    let s = Math.round((u - w / 2) / 50) * 50; s = Math.max(0, Math.min(Math.max(0, len - w), s));
+    const hit = others.find(o => u >= o.s && u <= o.s + o.w);
+    if (hit) s = u < hit.s + hit.w / 2 ? hit.s : hit.s + hit.w; else s = snapEdge244(others, s, w, len);
+    if (locked) { const x = fitAt244(others, w, s, len); if (x == null) return { full: true, locked: true, free: maxFree244(others, len) }; others.push({ m: mod, s: x, w }); return { s: x, pushed: [] }; }
+    const left = others.filter(o => o.s < s - 0.5), right = others.filter(o => o.s >= s - 0.5).sort((a, b) => a.s - b.s);
+    s = Math.max(s, left.reduce((a, o) => Math.max(a, o.s + o.w), 0));
+    let pe = s + w; const pushed = [];
+    right.forEach(o => { if (o.s < pe) { pushed.push({ m: o.m, by: pe - o.s }); o.s = pe; } pe = o.s + o.w; });
+    const end = Math.max(pe, ...left.map(o => o.s + o.w));
+    if (end > len + 0.5) return { full: true, need: Math.ceil(end - len), free: maxFree244(snap[to] || [], len) };
+    plan[to] = [...left, { m: mod, s, w }, ...right];
+    return { s, pushed };
+  };
+  let w = free246(dr) ? iw + 50 : +mod.w, r = null;
+  for (let pass = 0; pass < 3; pass++) {
+    const plan = plan0(); r = place(w, plan);
+    if (r.full) { const b = JSON.parse(before); dr.walls = b.walls; dr.cfg = b.cfg; return r; }
+    rowsBuild244(dr, plan);
+    const ww = free246(dr) ? cc246(dr, mod, iw) : +mod.w;
+    if (Math.abs(ww - w) < 1) break;
+    w = ww;
+  }
+  keepInner270(dr, want, [from, to]);
+  const end = rowEnd244(dr, to);
+  if (end > len + 0.5) { const b = JSON.parse(before); dr.walls = b.walls; dr.cfg = b.cfg; return { full: true, need: Math.ceil(end - len), free: maxFree244(snap[to] || [], len) }; }
+  if (mod.t === "box") mod.d = depth ? +depth.d : (+(dr.cfg && dr.cfg[to] && dr.cfg[to].d) || +mod.d);
+  [from, to].forEach(k => sync270(dr, k));
+  try { settleGables(dr); } catch (_) {}
+  restSync244(dr);
+  return { ok: true, s: r.s, pushed: r.pushed || [] };
+}
+/* panelen följer raden: antal, och bredderna låsta som invändiga mått (som när man drar en box) */
+function sync270(dr, k) {
+  const c = dr.cfg && dr.cfg[k]; if (!c) return;
+  const bx = (dr.walls[k] || []).filter(m => m.t === "box");
+  c.n = bx.length; c.align = "start";
+  if (!bx.length) { c.rest = rowLen244(dr, k); return; }
+  if (free246(dr)) { c.mode = "per"; lockIn246(dr, k); }
+  else { const ws = bx.map(m => +m.w); if (ws.every(v => v === ws[0])) { c.mode = "fast"; c.std = ws[0]; delete c.ws; } else { c.mode = "per"; c.ws = ws; } }
+  /* varningen i panelen räknas om (en flytt kan lösa eller skapa ett "Nästan!") */
+  try { errText244(dr, k); } catch (_) {}
+}
+
+/* Väggen är full: två vägar, räknade på en kopia så att kunden ser exakt vad som händer */
+function narrower270(dr, id, to, u) {
+  const from = wallOf270(dr, id), mod = modOf270(dr, id); if (!mod || boxLocked244(dr)) return null;
+  lockRows244(dr, [from]); const snap = rowsSnap244(dr);
+  rowsBuild244(dr, { [from]: snap[from].filter(o => o.m.id !== id) });
+  sync270(dr, from);
+  const items = (dr.walls[to] || []).filter(m => m.t !== "gap");
+  const lay = rowPos244(dr, to).filter(o => o.m.t !== "gap");
+  const idx = lay.filter(o => o.s + o.w / 2 < u).length;
+  const dep = items.find(m => m.t === "box");
+  if (mod.t === "box") mod.d = dep ? +dep.d : mod.d;
+  items.splice(idx, 0, mod);
+  dr.walls[to] = items;
+  const c = dr.cfg[to]; c.n = items.filter(m => m.t === "box").length; c.mode = "lika"; c.auto = true; delete c.align; delete c.ws;
+  const t0 = toast; toast = () => {}; try { autoFill(dr, to); try { settleGables(dr); } catch (_) {} } finally { toast = t0; }
+  restSync244(dr);
+  const bx = (dr.walls[to] || []).filter(m => m.t === "box"), ws = bx.map(m => innerOf270(dr, m));
+  if (!bx.includes(mod) || (c.err || "")) return { ok: false, min: Math.min(...ws), max: Math.max(...ws), n: bx.length };
+  const min = Math.min(...ws), max = Math.max(...ws);
+  return { ok: min >= minW270(dr) - 0.5, min, max, n: bx.length };
+}
+function longer270(dr, id, to, u, need) {
+  const key = (to === "N" || to === "S") ? "L" : "W";
+  lockRows244(dr, ROWS244);
+  const want = inners270(dr);
+  let add = Math.ceil(need);
+  for (let i = 0; i < 4; i++) {
+    const keep = JSON.stringify(dr), rows = rowsSnap244(dr);
+    dr[key] = (+dr[key] || 0) + add;
+    const t0 = toast; toast = () => {}; try { autoAll(dr); } finally { toast = t0; }
+    /* raderna exakt som innan (autoAll ger en box som inte längre står mot väggen en mellanvägg), sedan flytten:
+       då hamnar sista boxen mot den nya väggen igen och stallet blir precis så mycket längre som boxen behöver */
+    rowsBuild244(dr, rows); restSync244(dr);
+    const r = moveBox270(dr, id, to, u);
+    if (r.ok) { keepInner270(dr, want, ROWS244); ROWS244.forEach(k => sync270(dr, k)); restSync244(dr); return { ok: true, key, v: dr[key] }; }
+    const back = JSON.parse(keep); Object.keys(dr).forEach(k => delete dr[k]); Object.assign(dr, back);
+    add += Math.ceil(r.need || 50);
+  }
+  return null;
+}
+/* Nikki 20: varje box behåller sin invändiga bredd. Står en box inte längre mot ytterväggen (eller får en granne där
+   den förut stod mot väggen) behöver den en mellanvägg till, och då tar den 25 mm mer plats i raden. */
+function inners270(dr) { const w = new Map(); ROWS244.forEach(k => (dr.walls[k] || []).forEach(m => { if (m.t === "box") w.set(m, innerOf270(dr, m)); })); return w; }
+function keepInner270(dr, want, ks) {
+  if (!free246(dr)) return;
+  ks.forEach(k => {
+    for (let pass = 0; pass < 3; pass++) {
+      const pos = rowsSnap244(dr)[k] || []; let ch = false;
+      pos.forEach(o => { if (o.m.t !== "box" || !want.has(o.m)) return; const w = cc246(dr, o.m, want.get(o.m)); if (Math.abs(w - o.w) >= 1) { o.w = w; ch = true; } });
+      if (!ch) break;
+      pos.sort((a, b) => a.s - b.s); let pe = 0; pos.forEach(o => { if (o.s < pe) o.s = pe; pe = o.s + o.w; });
+      rowsBuild244(dr, { [k]: pos });
+    }
+  });
+}
+/* siffror och mm hålls ihop på en rad */
+const nb270 = t => String(t).replace(/(\d)[ \u202f\u2009](?=\d)/g, "$1\u00a0").replace(/(\d) mm/g, "$1\u00a0mm");
+/* ledig yta räknas som invändigt mått, som måttkedjan: 25 mm mellanvägg mot en box bredvid, ingen mot ytterväggen */
+function freeIn270(dr, k, a, w) { const it = rowPos244(dr, k).filter(o => o.m.t === "box"); let x = w; if (it.some(o => Math.abs(o.s + o.w - a) < 1)) x -= 25; if (it.some(o => Math.abs(o.s - (a + w)) < 1)) x -= 25; return x; }
+const clone270 = dr => JSON.parse(JSON.stringify(dr));
+
+/* ---------- Ångra ---------- */
+function done270(before, msg, ev, props) {
+  try { saveD(); } catch (_) {}
+  try { wizRefresh(); } catch (_) {}
+  try { histFlush177(); } catch (_) {}
+  toastAct174(msg, "Ångra", () => { D.drawing = JSON.parse(before); S.sel177 = null; saveD(); wizRefresh(); try { if (isPublic()) ph252("Rita: ångra", { vad: ev }); } catch (_) {} });
+  try { if (isPublic()) ph252(ev, props || {}); } catch (_) {}
+}
+function moved270(dr, id, nr0, to) {
+  const nr = nrOf270(dr, id);
+  return `Box ${nr0} ligger nu på ${ROWNAME270(to)}${nr && String(nr) !== String(nr0) ? ` och heter box ${nr}` : ""}.`;
+}
+
+/* Flytta, med frågan när väggen är full. before = ritningen innan draget (för Ångra). */
+function moveAsk270(id, to, u, before) {
+  const dr = D.drawing; if (!dr) return;
+  const nr0 = nrOf270(dr, id), from = wallOf270(dr, id);
+  const test = clone270(dr), r = moveBox270(test, id, to, u);
+  if (r.ok) {
+    moveBox270(dr, id, to, u); S.sel177 = { t: "box", id };
+    done270(before, moved270(dr, id, nr0, to), "Rita: box flyttad", { från: from, till: to });
+    return;
+  }
+  if (r.full) full270(id, to, u, before, r);
+}
+function full270(id, to, u, before, r) {
+  const dr = D.drawing, nr0 = nrOf270(dr, id), mod = modOf270(dr, id), iw = innerOf270(dr, mod);
+  const n = narrower270(clone270(dr), id, to, u), lg = longer270(clone270(dr), id, to, u, r.need || iw);
+  const key = (to === "N" || to === "S") ? "L" : "W";
+  const opt = (k, h, s, ok) => `<button type="button" class="o270${ok ? "" : " no"}" data-full270="${k}"${ok ? "" : " disabled"}><span><b>${h}</b><small>${s}</small></span>${ok ? svg("chev", 20) : ""}</button>`;
+  let a;
+  if (boxLocked244(dr)) a = opt("n", "Gör boxarna smalare", "Går inte när boxarna är låsta (Lås boxplacering).", false);
+  else if (!n) a = opt("n", "Gör boxarna smalare", "Går inte på den här väggen.", false);
+  else if (!n.ok) a = opt("n", "Gör boxarna smalare", `Går inte: boxarna skulle bli ${mm(n.min)} mm, minst ${mm(minW270(dr))} mm.`, false);
+  else a = opt("n", "Gör boxarna smalare", `${n.n} boxar à ${n.min === n.max ? mm(n.min) : mm(n.min) + " till " + mm(n.max)} mm på ${ROWNAME270(to)}. Stallet behåller ${mm(dr[key])} mm.`, true);
+  const b = lg ? opt("l", key === "L" ? "Gör stallet längre" : "Gör stallet bredare", `Stallet blir ${mm(lg.v)} mm ${key === "L" ? "långt" : "brett"} (${mm(lg.v - dr[key])} mm mer). Välj det om du bygger nytt eller bygger ut.`, true) : opt("l", "Gör stallet längre", "Går inte att räkna ut här.", false);
+  const free = r.free > 0 ? `${ROWNAME270(to)} har ${mm(Math.floor(r.free))} mm ledigt.` : `${ROWNAME270(to)} har ingen ledig plats.`;
+  close270();
+  const host = document.getElementById("cfgcanvas"), box = host && host.getBoundingClientRect();
+  const el = document.createElement("div"); el.id = "full270"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "full270-h");
+  const nbsp = h => h.replace(/>([^<]+)</g, (q, t) => ">" + nb270(t) + "<");
+  el.innerHTML = nbsp(`<div class="f270-bg" data-full270="x"></div><div class="f270-c"><p class="f270-k">${esc(ROWNAME270(to))} är full</p><h2 id="full270-h">Var ska box ${esc(String(nr0))} få plats?</h2><p class="f270-p">Box ${esc(String(nr0))} behöver ${mm(iw)} mm. ${esc(free)}</p>${a}${b}<button type="button" class="f270-x" data-full270="x">Avbryt, lägg tillbaka boxen</button></div>`);
+  document.body.appendChild(el);
+  if (box) { const c = el.querySelector(".f270-c"); c.style.left = Math.max(12, box.left + box.width / 2 - 250) + "px"; c.style.top = Math.max(12, box.top + Math.max(16, box.height / 2 - 210)) + "px"; }
+  const first = el.querySelector(".o270:not([disabled])") || el.querySelector(".f270-x"); setTimeout(() => { try { first.focus(); } catch (_) {} }, 30);
+  el.addEventListener("click", e => {
+    const t = e.target.closest("[data-full270]"); if (!t || t.disabled) return; e.preventDefault(); e.stopPropagation();
+    const k = t.dataset.full270; close270();
+    if (k === "x") { try { if (isPublic()) ph252("Rita: väggen full", { val: "avbryt" }); } catch (_) {} return; }
+    const d = D.drawing;
+    if (k === "n") { narrower270(d, id, to, u); S.sel177 = { t: "box", id }; done270(before, `${moved270(d, id, nr0, to)} Boxarna där är smalare nu.`, "Rita: box flyttad", { från: wallOf270(JSON.parse(before), id), till: to, val: "smalare" }); }
+    if (k === "l") { const g = longer270(d, id, to, u, r.need || iw); if (!g) return; S.sel177 = { t: "box", id }; done270(before, `${moved270(d, id, nr0, to)} Stallet är ${mm(g.v)} mm ${g.key === "L" ? "långt" : "brett"} nu.`, "Rita: box flyttad", { till: to, val: "längre" }); }
+  });
+  el.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close270(); } });
+  try { if (isPublic()) ph252("Rita: väggen full", { till: to }); } catch (_) {}
+}
+function close270() { const el = document.getElementById("full270"); if (el) el.remove(); }
+
+/* ---------- Ta bort en box (×) och lägg en box i ledig yta ---------- */
+function delBox270(id) {
+  const dr = D.drawing; if (!dr) return false;
+  const k = wallOf270(dr, id); if (!k) return false;
+  const before = JSON.stringify(dr), nr = nrOf270(dr, id), want = inners270(dr);
+  lockRows244(dr, [k]); const snap = rowsSnap244(dr);
+  rowsBuild244(dr, { [k]: snap[k].filter(o => o.m.id !== id) });
+  keepInner270(dr, want, [k]);
+  sync270(dr, k);
+  try { settleGables(dr); } catch (_) {}
+  restSync244(dr); S.sel177 = null;
+  done270(before, `Box ${nr} är borttagen. Platsen är ledig.`, "Rita: box borttagen", { vägg: k });
+  return true;
+}
+{ const _di270 = delItem177; delItem177 = function (t, id, quiet) { if (t === "box") return delBox270(id); return _di270.apply(this, arguments); }; }
+{ const _in270 = itemName177; itemName177 = function (dr, t, id) { if (t === "box") return "Box " + nrOf270(dr, id); return _in270.apply(this, arguments); }; }
+function addBox270(k, s0, gw) {
+  const dr = D.drawing; if (!dr) return;
+  const before = JSON.stringify(dr);
+  lockRows244(dr, [k]); const snap = rowsSnap244(dr), others = snap[k] || [];
+  const ref = others.find(o => o.m.t === "box"), d = ref ? +ref.m.d : (+(dr.cfg && dr.cfg[k] && dr.cfg[k].d) || 3500);
+  const r = sizeRule(dr.front), std = r.type === "fixed" ? (r.list.includes(3500) ? 3500 : r.list[0]) : (+(dr.cfg && dr.cfg[k] && dr.cfg[k].std) || 3500);
+  const maxIn = r.type === "fixed" ? Math.max(...r.list) : r.max;
+  const m = box(3500, d, "V"); if (dr.winBox === false) m.win = false;
+  /* hela luckan om den ryms i en box, annars standardbredden mot vänstra kanten av luckan */
+  let w = gw, s = s0;
+  const fi = freeIn270(dr, k, s0, gw), fill = fi <= maxIn + 0.5 && fi >= minW270(dr) - 0.5 && r.type !== "fixed";
+  if (!fill) w = Math.min(gw, (free246(dr) ? std + 50 : std));
+  if (fi < minW270(dr) - 0.5) { toast(`Platsen är ${mm(fi)} mm. En box behöver minst ${mm(minW270(dr))} mm.`); return; }
+  const plan = { [k]: [...others.map(o => ({ ...o })), { m, s, w }] };
+  rowsBuild244(dr, plan);
+  if (free246(dr) && !fill) { const want = cc246(dr, m, std); if (want !== m.w && want <= gw) { const p2 = { [k]: [...rowsSnap244(dr)[k].filter(o => o.m !== m), { m, s, w: want }] }; rowsBuild244(dr, p2); } }
+  if (free246(dr) && fill) { /* luckan blir hel box: platsen i raden står kvar, mellanväggarna räknas av */ }
+  sync270(dr, k); try { settleGables(dr); } catch (_) {} restSync244(dr);
+  S.sel177 = { t: "box", id: m.id };
+  done270(before, `Box ${nrOf270(dr, m.id)} är tillagd, ${mm(innerOf270(dr, m))} mm.`, "Rita: box tillagd i ledig yta", { vägg: k });
+}
+
+/* ---------- Ritningen: vald box (ram och ×) och ledig yta ---------- */
+function freeSpots270(dr, k) {
+  const len = rowLen244(dr, k), out = []; let pos = 0;
+  (dr.walls[k] || []).forEach(m => { const w = +m.w || 0; if (m.t === "gap" && !m.doorGap) out.push([pos, w]); pos += w; });
+  if (len - pos >= 1) out.push([pos, len - pos]);
+  /* inget som ligger framför en ingång (passagen), och slå ihop luckor som ligger kant i kant */
+  const sp = doorSpans(dr, k, wallBase(dr, k), len), res = [];
+  out.forEach(([s, w]) => { let segs = [[s, s + w]]; sp.forEach(q => { segs = segs.flatMap(([a, b]) => q.e <= a || q.s >= b ? [[a, b]] : [[a, Math.max(a, q.s)], [Math.min(b, q.e), b]].filter(([x, y]) => y - x >= 1)); }); segs.forEach(g => res.push(g)); });
+  res.sort((a, b) => a[0] - b[0]); const mg = [];
+  res.forEach(g => { const l = mg[mg.length - 1]; if (l && Math.abs(l[1] - g[0]) < 1) l[1] = g[1]; else mg.push([...g]); });
+  return mg.map(([a, b]) => [a, b - a]);
+}
+{ const _pp270 = planPretty; planPretty = function (dr, o) {
+  let s = _pp270.apply(this, arguments);
+  try {
+    o = o || {}; if (!o.interactive || o.paint || !dr || !dr.walls || dr !== D.drawing) return s;
+    const F = Math.max(1, Math.max(dr.L, dr.W) / 11000), out = [], sel = S.sel177;
+    /* ledig yta i rader med boxar (Nikki 32: tydligt vad den är, och den gör något) */
+    ROWS244.forEach(k => {
+      if (!hasBoxes270(dr, k)) return;
+      const d = rowDepth270(dr, k) - 50;
+      freeSpots270(dr, k).forEach(([a, w]) => {
+        if (w < 900) return;
+        /* bara där en box får plats: en ruta som inte kan användas till något ska inte synas (Nikki 32) */
+        if (freeIn270(dr, k, a, w) < minW270(dr) - 0.5) return;
+        const P = [[a + 40, 40], [a + w - 40, 40], [a + w - 40, d - 40], [a + 40, d - 40]].map(q => pt270(dr, k, ...q));
+        const fi = freeIn270(dr, k, a, w), c = pt270(dr, k, a + w / 2, d / 2), fs = Math.min(230 * F, w / 8), ok = fi >= minW270(dr) - 0.5;
+        out.push(`<g class="gap270" pointer-events="none"><polygon points="${P.map(p => p.join(",")).join(" ")}" fill="#f7efdc" fill-opacity=".85" stroke="#c9a24e" stroke-width="${18 * F}" stroke-dasharray="${110 * F} ${70 * F}" stroke-linejoin="round"/>
+          <text x="${c[0]}" y="${c[1] - fs * (ok ? 1.25 : .3)}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${fs * .62}" letter-spacing="${fs * .18}" fill="#8a6a1f">LEDIGT</text>
+          <text x="${c[0]}" y="${c[1] + fs * (ok ? -.05 : 1)}" text-anchor="middle" font-family="'EB Garamond',Georgia,serif" font-size="${fs * 1.1}" fill="#23412a">${mm(fi)} mm</text></g>`);
+        if (ok) { const bw = Math.min(w - 300, 1900 * F), bh = 420 * F, bx = c[0] - bw / 2, by = c[1] + fs * .45;
+          out.push(`<g class="gapadd270" data-gap270="${k}|${Math.round(a)}|${Math.round(w)}" role="button" aria-label="Lägg en box här" style="cursor:pointer"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh / 2}" fill="#23412a"/><text x="${c[0]}" y="${by + bh * .66}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${bh * .48}" fill="#fff">+ Box här</text><title>Lägg en box här</title></g>`); }
+      });
+    });
+    if (sel && sel.t === "box") {
+      const lay = layout(dr), b = lay.find(x => !x.door && x.m && x.m.id === sel.id);
+      if (b) {
+        const w = +b.m.w, d = +b.m.d || 3500, r = 150 * F, P = [[0, 0], [w, 0], [w, d], [0, d]].map(q => b.tf(...q).join(",")).join(" ");
+        out.push(`<polygon points="${P}" fill="none" stroke="#c9a24e" stroke-width="${40 * F}" stroke-linejoin="round" pointer-events="none"/>`);
+        const p = b.tf(w - r - 120 * F, d - r - 120 * F), lbl = "box " + (b.nr || "");
+        out.push(`<g class="delx" data-delx="box:${b.m.id}" role="button" aria-label="Ta bort ${lbl}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#fff" stroke="#8f2f2c" stroke-width="${16 * F}"/><path d="M${p[0] - r * .42} ${p[1] - r * .42}L${p[0] + r * .42} ${p[1] + r * .42}M${p[0] + r * .42} ${p[1] - r * .42}L${p[0] - r * .42} ${p[1] + r * .42}" stroke="#8f2f2c" stroke-width="${22 * F}" stroke-linecap="round"/><title>Ta bort ${lbl}</title></g>`);
+      } else S.sel177 = null;
+    }
+    if (out.length) { const j = s.lastIndexOf("</svg>"); if (j > 0) s = s.slice(0, j) + out.join("") + s.slice(j); }
+  } catch (_) {}
+  return s;
+}; }
+/* tryck på en box: den blir vald (ram, × och kortet i panelen). Shift/Cmd/Ctrl är markera flera (v244). */
+document.addEventListener("pointerdown", e => {
+  try {
+    const g = e.target.closest && e.target.closest("#cfgcanvas [data-gap270]");
+    if (g) { e.preventDefault(); e.stopPropagation(); const [k, a, w] = g.dataset.gap270.split("|"); addBox270(k, +a, +w); return; }
+    const el = e.target.closest && e.target.closest("#cfgcanvas [data-bmove]");
+    if (!el || e.button > 0 || e.shiftKey || e.metaKey || e.ctrlKey || !D.drawing) return;
+    const id = el.dataset.bmove.split("|")[1];
+    S.sel177 = { t: "box", id };
+  } catch (_) {}
+}, true);
+
+/* ---------- Kortet i panelen för vald box ---------- */
+function card270() {
+  try {
+    const dr = D.drawing, sel = S.sel177, q = document.getElementById("q-s-boxA");
+    const old = document.getElementById("card270"); if (old) old.remove();
+    if (!dr || !q || !sel || sel.t !== "box") return;
+    const k = wallOf270(dr, sel.id), m = k && modOf270(dr, sel.id); if (!m) return;
+    const nr = nrOf270(dr, sel.id), tos = ROWS244.filter(x => x !== k && hasBoxes270(dr, x)).sort((a, b) => (a === ({ N: "S", S: "N" }[k]) ? -1 : 0) - (b === ({ N: "S", S: "N" }[k]) ? -1 : 0)).slice(0, 2);
+    const el = document.createElement("div"); el.id = "card270"; el.className = "card270"; el.setAttribute("role", "group"); el.setAttribute("aria-label", `Box ${nr}`);
+    el.innerHTML = `<p class="c270-k">Vald i ritningen</p><div class="c270-t"><b>Box ${esc(String(nr))}</b><span>${esc(ROWNAME270(k))} · ${mm(innerOf270(dr, m))} mm · djup ${mm(+m.d || 0)}</span></div>
+      <div class="c270-b">${tos.map(t => `<button type="button" class="c270-mv" data-mv270="${t}">${svg("chev", 14)} Flytta till ${esc(ROWNAME270(t))}</button>`).join("")}<button type="button" class="c270-del" data-del270>× Ta bort box</button></div>
+      <p class="c270-s">${tos.length ? "Du kan också dra boxen dit du vill ha den i ritningen." : "Du kan också dra boxen längs väggen i ritningen."}</p>`;
+    const at = q.querySelector(".ungefar267") || q.querySelector(".lead");
+    if (at) at.insertAdjacentElement("afterend", el); else q.prepend(el);
+  } catch (_) {}
+}
+document.addEventListener("click", e => {
+  const mv = e.target.closest && e.target.closest("#card270 [data-mv270]"), dl = e.target.closest && e.target.closest("#card270 [data-del270]");
+  if (!mv && !dl) return; e.preventDefault(); e.stopPropagation();
+  const dr = D.drawing, sel = S.sel177; if (!dr || !sel) return;
+  if (dl) { delBox270(sel.id); return; }
+  const to = mv.dataset.mv270, from = wallOf270(dr, sel.id), lay = layout(dr), o = lay.find(x => !x.door && x.m.id === sel.id); if (!o) return;
+  /* mittemot (samma läge längs stallet) på långsidorna, sist på raden på gavlarna */
+  let u = (to === "N" || to === "S") && (from === "N" || from === "S") ? o.start + (+o.m.w) / 2 - wallBase(dr, to) : rowLen244(dr, to) - 1;
+  moveAsk270(sel.id, to, u, JSON.stringify(dr));
+}, true);
+
+/* "Visa hur" får raderna om att flytta till en annan vägg och ta bort */
+function guide270() {
+  try {
+    document.querySelectorAll("#wiz .rsg").forEach(g => {
+      if (g.querySelector(".rsg270")) return;
+      g.querySelectorAll(".rsg-r span").forEach(sp => { const b = sp.querySelector("b"); if (b && b.textContent === "Flytta en box") { b.nextSibling && (b.nextSibling.textContent = "Ta tag mitt i boxen och dra den längs väggen, eller till en annan vägg där det står boxar. Håll Shift och tryck på flera boxar för att flytta dem tillsammans."); } });
+      g.insertAdjacentHTML("beforeend", `<div class="rsg-r rsg270"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="10" y="6" width="30" height="26" rx="2" fill="#fffdf8" stroke="#c9a24e" stroke-width="2"/><circle cx="40" cy="8" r="7" fill="#fff" stroke="#8f2f2c" stroke-width="1.6"/><path d="M37 5l6 6M43 5l-6 6" stroke="#8f2f2c" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Ta bort en box</b>Tryck på boxen och sedan på krysset. Platsen blir ledig, och Ångra finns alltid.</span></div>`);
+    });
+  } catch (_) {}
+}
+function after270() { card270(); guide270(); }
+{ const _rw270 = renderWiz; renderWiz = function () { const r = _rw270.apply(this, arguments); after270(); return r; }; }
+{ const _cr270 = cfgPanelRefresh; cfgPanelRefresh = function () { const r = _cr270.apply(this, arguments); after270(); return r; }; }
+
+/* ---------- Dra en box till en annan vägg ---------- */
+function ov270() { let el = document.getElementById("ov270"); if (!el) { el = document.createElement("div"); el.id = "ov270"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); } return el; }
+function ovClear270() { const el = document.getElementById("ov270"); if (el) el.remove(); }
+function scr270(svgEl, x, y) { const m = svgEl.getScreenCTM(); if (!m) return null; const p = svgEl.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return [q.x, q.y]; }
+function rectOf270(svgEl, pts) { const s = pts.map(p => scr270(svgEl, p[0], p[1])).filter(Boolean); if (!s.length) return null; const xs = s.map(p => p[0]), ys = s.map(p => p[1]); return { l: Math.min(...xs), t: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }; }
+const css270 = r => `left:${r.l}px;top:${r.t}px;width:${r.w}px;height:${r.h}px`;
+/* vad som händer om man släpper här (räknat på en kopia) */
+function preview270(dr, id, hit) {
+  const items = rowPos244(dr, hit.k).filter(o => o.m.t !== "gap");
+  const on = items.find(o => hit.u >= o.s && hit.u <= o.s + o.w);
+  if (on && (on.m.t === "box" || on.m.t === "room") && Math.abs(hit.u - (on.s + on.w / 2)) < on.w * .25) return { swap: on };
+  const c = clone270(dr), r = moveBox270(c, id, hit.k, hit.u);
+  if (!r.ok) return { full: true, locked: !!r.locked };
+  const m = modOf270(c, id), o = rowPos244(c, hit.k).find(x => x.m.id === id);
+  const names = r.pushed.map(p => "box " + (nrOf270(dr, p.m.id) || "")).filter(x => x !== "box ");
+  return { s: o.s, w: o.w, d: +m.d, pushed: r.pushed, names };
+}
+function drawOv270(host, dr, id, hit, pv, e) {
+  const svgEl = host.querySelector("svg"); if (!svgEl) return;
+  const el = ov270(), nr = nrOf270(dr, id), m = modOf270(dr, id), parts = [];
+  const from = wallOf270(dr, id), src = layout(dr).find(o => !o.door && o.m.id === id);
+  if (src) { const w = +src.m.w, d = +src.m.d || 3500, r = rectOf270(svgEl, [[0, 0], [w, 0], [w, d], [0, d]].map(q => src.tf(...q))); if (r) parts.push(`<div class="ov270-src" style="${css270(r)}"><span>Box ${esc(String(nr))} lyfts</span></div>`); }
+  let say = "", cls = "";
+  if (pv.swap) {
+    const o = pv.swap, d = +o.m.d || 3500, r = rectOf270(svgEl, [[0, 0], [o.w, d]].map(q => pt270(dr, hit.k, o.s + q[0], q[1])));
+    if (r) parts.push(`<div class="ov270-swap" style="${css270(r)}"></div>`);
+    say = `Släpp: box ${nr} och ${o.m.t === "box" ? "box " + nrOf270(dr, o.m.id) : esc(o.m.name || "rummet")} byter plats`;
+  } else if (pv.full) {
+    say = pv.locked ? "Boxarna är låsta. Släpp i en ledig yta." : `${ROWNAME270(hit.k)} är full. Släpp så får du välja.`; cls = " warn";
+    const len = rowLen244(dr, hit.k), d = rowDepth270(dr, hit.k), r = rectOf270(svgEl, [[0, 0], [len, d]].map(q => pt270(dr, hit.k, q[0], q[1])));
+    if (r) parts.push(`<div class="ov270-row" style="${css270(r)}"></div>`);
+  } else {
+    const r = rectOf270(svgEl, [[pv.s, 0], [pv.s + pv.w, pv.d]].map(q => pt270(dr, hit.k, q[0], q[1])));
+    if (r) parts.push(`<div class="ov270-at" style="${css270(r)}"><span>Box ${esc(String(nr))}</span></div>`);
+    const dir = hit.k === "N" || hit.k === "S" ? "åt höger" : "nedåt", who = pv.names.length === 1 ? pv.names[0] : pv.names[0] + " och " + (pv.names.length - 1) + " till";
+    say = pv.names.length ? `Släpp här. ${who[0].toUpperCase() + who.slice(1)} flyttas ${mm(Math.max(...pv.pushed.map(p => p.by)))} mm ${dir}.` : `Släpp här. Box ${nr} får plats utan att något annat flyttas.`;
+  }
+  const cy = e.clientY - 74 < 8 ? e.clientY + 22 : e.clientY - 74, cx = Math.max(8, Math.min(innerWidth - 320, e.clientX - 40));
+  parts.push(`<div class="ov270-chip${cls}" style="left:${cx}px;top:${cy}px">${nb270(say)}</div>`);
+  el.innerHTML = parts.join("");
+}
+{ const _ed270 = enableDrag; enableDrag = function (host, getDr, onLive, onEnd) {
+  _ed270(host, getDr, onLive, onEnd); if (!host) return;
+  const pd = host.onpointerdown, pm = host.onpointermove, pu = host.onpointerup, pc = host.onpointercancel;
+  const toPlan = e => { const s = host.querySelector("svg"); if (!s) return null; const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = s.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : null; };
+  let mv = null, raf = 0;
+  const restore = dr => { rowsBuild244(dr, mv.rows); dr.cfg = JSON.parse(mv.cfg); restSync244(dr); };
+  host.onpointerdown = e => {
+    mv = null; MV270.on = null; ovClear270();
+    const el = e.target.closest && e.target.closest("[data-bmove]");
+    if (el && e.button <= 0 && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.target.closest("[data-corner]") && !(S.msel244 && S.msel244.ids && S.msel244.ids.length > 1)) {
+      const dr = getDr(); if (dr) mv = { id: el.dataset.bmove.split("|")[1], before: JSON.stringify(dr), rows: rowsSnap244(dr), cfg: JSON.stringify(dr.cfg || {}), hit: null, pv: null, key: "" };
+    }
+    return pd && pd.call(host, e);
+  };
+  host.onpointermove = e => {
+    if (!mv) return pm && pm.call(host, e);
+    const dr = getDr(), p = toPlan(e), from = dr && wallOf270(dr, mv.id);
+    const hit = dr && p && host.classList.contains("dragging") ? rowAt270(dr, p, from) : null;
+    if (!hit) {
+      if (mv.hit) { mv.hit = null; MV270.on = null; ovClear270(); }
+      return pm && pm.call(host, e);
+    }
+    if (!mv.hit) { restore(dr); onLive(); }
+    mv.hit = hit; MV270.on = mv;
+    const key = hit.k + ":" + Math.round(hit.u / 100);
+    if (key !== mv.key) { mv.key = key; try { mv.pv = preview270(dr, mv.id, hit); } catch (_) { mv.pv = { full: true }; } }
+    if (!raf) { const ev = { clientX: e.clientX, clientY: e.clientY }; raf = requestAnimationFrame(() => { raf = 0; if (mv && mv.hit && mv.pv) drawOv270(host, getDr(), mv.id, mv.hit, mv.pv, ev); }); }
+    e.preventDefault();
+  };
+  const fin = (h, cancel) => e => {
+    const m = mv; mv = null; ovClear270(); MV270.on = m && m.hit ? m : null;
+    /* glidningen längs den egna väggen avslutas, men dess meddelande ("Boxen flyttad") ska inte synas: det är v270 som säger vad som hände */
+    const t0 = toast; if (m && m.hit) toast = function () {};
+    let r; try { r = h && h.call(host, e); } finally { MV270.on = null; toast = t0; }
+    if (!m || !m.hit) return r;
+    const dr = getDr(); if (!dr) return r;
+    /* draget längs den egna väggen räknas inte: allt tillbaka som innan, sedan det kunden valde */
+    rowsBuild244(dr, m.rows); dr.cfg = JSON.parse(m.cfg); restSync244(dr);
+    if (cancel) { onEnd(); return r; }
+    const pv = m.pv || preview270(dr, m.id, m.hit);
+    if (pv.swap) {
+      const na = modName264(dr, m.id), nb = modName264(dr, pv.swap.m.id);
+      if (swapMods264(dr, m.id, pv.swap.m.id)) { S.sel177 = { t: "box", id: m.id }; done270(m.before, `Bytte plats: ${na} och ${nb}`, "Rita: box bytte plats", {}); }
+      else onEnd();
+      return r;
+    }
+    if (pv.full && pv.locked) { onEnd(); setTimeout(() => toast("Boxarna är låsta. Släpp boxen i en ledig yta, eller ta bort bocken i Lås boxplacering."), 0); return r; }
+    onEnd();
+    moveAsk270(m.id, m.hit.k, m.hit.u, m.before);
+    return r;
+  };
+  host.onpointerup = fin(pu, false); host.onpointercancel = fin(pc, true);
+}; }
+/* medan en box dras över en annan vägg bestämmer v270 (byta plats eller lägga emellan), inte v264 */
+{ const _st270 = swapTarget264; swapTarget264 = function () { if (MV270.on) return null; return _st270.apply(this, arguments); }; }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("full270")) { e.preventDefault(); close270(); } }, true);
+
+/* ---------- Tipset, en gång (hemsidan). Visas efter tipset om handtagen, med samma utseende. ---------- */
+const TIP270 = { open: false };
+const _tip256o = tip256;
+function tip270(re) {
+  try {
+    if (!v256On() || pgKey256() !== "boxA") return;
+    D.ui.tips256 = D.ui.tips256 || {};
+    if (D.ui.tips256.av || (D.ui.tips256.box270 && re !== true) || !D.ui.tips256.boxA || (document.getElementById("tip256") && re !== true) || document.getElementById("pubmodal") || document.getElementById("q255") || document.getElementById("full270")) return;
+    const dr = D.drawing; if (!dr) return;
+    const many = ROWS244.filter(k => hasBoxes270(dr, k)).length > 1;
+    const o = layout(dr).filter(x => !x.door && x.m.t === "box" && x.k === (hasBoxes270(dr, "S") ? "S" : "N"))[0]; if (!o) return;
+    TIPS256.box270 = { t: "Flytta boxarna som du vill", p: many ? "Dra en box till en ny plats, även till andra långsidan. Tryck på en box så kan du ta bort den med krysset." : "Tryck på en box så kan du ta bort den med krysset. Platsen blir ledig och kan få en ny box.", find: () => document.querySelector(`#cfgcanvas [data-bmove="${o.k}|${o.m.id}"]`) };
+    const k0 = pgKey256; pgKey256 = () => "box270";
+    try { _tip256o(true); } finally { pgKey256 = k0; }
+    TIP270.open = !!document.getElementById("tip256");
+  } catch (_) {}
+}
+tip256 = function (igen) { if (igen === true && TIP270.open) return tip270(true); return _tip256o.apply(this, arguments); };
+{ const _tc270 = tip256Close; tip256Close = function () { TIP270.open = false; return _tc270.apply(this, arguments); }; }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tip256]"); if (!b) return; const was = TIP270.open; TIP270.open = false; if (b.dataset.tip256 === "ok" && !was) setTimeout(() => { try { if (pgKey256() === "boxA") tip270(); } catch (_) {} }, 450); }, true);
+{ const _rw270t = renderWiz; renderWiz = function () { const r = _rw270t.apply(this, arguments); try { if (v256On() && pgKey256() === "boxA") setTimeout(tip270, 1400); } catch (_) {} return r; }; }
+
+{ const st270 = document.createElement("style"); st270.textContent = `
+#ov270{position:fixed;inset:0;pointer-events:none;z-index:110}
+#ov270>div{position:fixed;box-sizing:border-box}
+#ov270 .ov270-src{border:2px dashed #b9a77a;border-radius:6px;background:rgba(235,228,212,.9);display:grid;place-items:center}
+#ov270 .ov270-src span{font:700 13px Lato,system-ui,sans-serif;color:#8a6a1f}
+#ov270 .ov270-at{border:3px solid #d8b257;border-radius:6px;background:rgba(246,236,212,.92);box-shadow:0 0 0 5px rgba(216,178,87,.3),0 14px 30px rgba(20,35,25,.25);display:grid;place-items:center}
+#ov270 .ov270-at span{font:600 22px "EB Garamond",Georgia,serif;color:#23412a}
+#ov270 .ov270-swap{border:4px solid #d8b257;border-radius:6px;background:rgba(246,236,212,.55)}
+#ov270 .ov270-row{border:3px dashed #b8862f;border-radius:6px;background:rgba(184,134,47,.10)}
+#ov270 .ov270-chip{max-width:300px;padding:9px 13px;border-radius:12px;background:#23412a;color:#fff;font:700 14px/1.35 Lato,system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+#ov270 .ov270-chip.warn{background:#7a4a12}
+#full270{position:fixed;inset:0;z-index:115}
+#full270 .f270-bg{position:absolute;inset:0;background:rgba(31,51,40,.42)}
+#full270 .f270-c{position:absolute;width:min(500px,calc(100vw - 24px));box-sizing:border-box;background:#fcfaf5;border-radius:22px;padding:24px 24px 16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(20,35,25,.4);color:#23412a;font-family:Lato,system-ui,sans-serif}
+#full270 .f270-k{margin:0;font:700 12px Lato,system-ui,sans-serif;letter-spacing:2.5px;text-transform:uppercase;color:#8a6a1f}
+#full270 h2{margin:0;font:500 30px/1.1 "EB Garamond",Georgia,serif;color:#23412a}
+#full270 .f270-p{margin:0;font-size:15px;line-height:1.45;color:#3d4a3e}
+#full270 .o270{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #23412a;border-radius:14px;padding:13px 16px;color:#23412a;cursor:pointer;font-family:inherit}
+#full270 .o270:hover,#full270 .o270:focus-visible{background:#f6efe0;outline:none;box-shadow:0 0 0 3px rgba(216,178,87,.6)}
+#full270 .o270>span{display:flex;flex-direction:column;gap:3px;flex:1}
+#full270 .o270 b{font-size:17px}
+#full270 .o270 small{font-size:14px;line-height:1.4;color:#3d4a3e}
+#full270 .o270 svg{flex:none;width:20px;height:20px}
+#full270 .o270.no{border-color:#d8cfbd;cursor:default;opacity:.75}
+#full270 .f270-x{align-self:center;border:0;background:none;padding:6px;font:700 15px Lato,system-ui,sans-serif;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#wiz .card270{background:#fff;border:2px solid #23412a;border-radius:16px;padding:14px 16px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+#wiz .card270 .c270-k{margin:0;font:700 11px Lato,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f}
+#wiz .card270 .c270-t{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#wiz .card270 .c270-t b{font:500 26px/1 "EB Garamond",Georgia,serif;color:#23412a}
+#wiz .card270 .c270-t span{font-size:.95rem;color:#5d665e}
+#wiz .card270 .c270-b{display:flex;gap:8px;flex-wrap:wrap}
+#wiz .card270 .c270-b button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font:700 15px Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .card270 .c270-mv{border:1.5px solid #23412a;background:#fff;color:#23412a}
+#wiz .card270 .c270-mv:hover{background:#f6efe0}
+#wiz .card270 .c270-del{border:1.5px solid #cfc6b4;background:#fff;color:#8f2f2c}
+#wiz .card270 .c270-del:hover{border-color:#8f2f2c}
+#wiz .card270 .c270-s{margin:0;font-size:.9rem;color:#5d665e}
+#cfgcanvas .gapadd270:hover rect{fill:#2f5638}
+/* iPad: SVG-figurer kan inte ha egen touch-action, så ett finger på ritningen blev en sidrullning och draget avbröts
+   (PostHog 3/12, Ludvika). Ett finger ritar, två fingrar zoomar som förut. */
+#cfgcanvas svg{touch-action:pinch-zoom}
+`; document.head.appendChild(st270); }
+try { if (document.getElementById("wiz") && typeof renderWiz === "function" && D && D.drawing) after270(); } catch (_) {}
+
 </script>
 
 </html>
