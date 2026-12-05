@@ -9562,6 +9562,137 @@ window.addEventListener("click", e => {
 #wiz .ungefar267 svg{flex:none;margin-top:3px}
 `; document.head.appendChild(st267); }
 
+/* ==== v269 (Carl 5/12 2026): Stäng-rutan får "Bara spara ritningen hos Myrby" ====
+   Rutan "Vill du att vi tar över härifrån?" (v218) visas när kunden trycker Stäng efter att ha börjat rita. Den skickar
+   ritningen i förtid med namn och telefon/e-post. Nytt: ett andra val för den som inte är redo att skicka, bara e-post.
+   Första versionen (Carls beslut): allt går till info@ som en vanlig förfrågan, märkt Påbörjad ritning. Myrby mejlar
+   kunden länken (den står i förfrågan i Säljportalen och i PDF:en). Inget automatiskt mejl till kunden.
+   Kundens ritning ligger kvar i webbläsaren efter skicket, och tacksidan har "Fortsätt rita".
+   Bara på hemsidan. PostHog: "Rita: sparad hos Myrby". */
+
+const SP269_OK = e => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
+{ const _hm269 = helpModal218; helpModal218 = function (why) {
+  const r = _hm269.apply(this, arguments);
+  try {
+    if (why !== "close" || !isPublic()) return r;
+    const card = document.querySelector("#pubmodal .pm-card"); if (!card || card.querySelector(".sp269")) return r;
+    const btns = card.querySelector(".pm-btns"); if (!btns) return r;
+    btns.insertAdjacentHTML("afterend", `<button type="button" class="sp269-open" data-sp269open>Inte redo att skicka? <b>Spara ritningen hos Myrby</b> ${svg("chev", 16)}</button>
+      <div class="sp269" hidden><h2>Spara ritningen hos Myrby</h2>
+      <p>Skriv din e-post så sparar vi ritningen och mejlar dig en länk inom en arbetsdag. Då kan du fortsätta när du vill. Inget är bindande.</p>
+      <label class="sp269-l" for="sp269-e">Din e-post</label>
+      <input class="input" id="sp269-e" type="email" inputmode="email" autocomplete="email" placeholder="din@epost.se" value="${esc((D.customer || {}).email || "")}">
+      <p class="sp269-err" role="alert" hidden></p>
+      <p class="sn-c253">Genom att spara godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc((window.MYRBY_PUBLIC || {}).policy || "https://myrby.com/")}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>
+      <div class="pm-btns"><button type="button" class="btn gold lg" data-sp269go>Spara hos Myrby ${svg("chev", 18)}</button><button type="button" class="btn ghost lg" data-sp269back0>Tillbaka</button></div></div>`);
+    card.querySelector("[data-sp269open]").addEventListener("click", () => { card.classList.add("sp269-on"); card.querySelector(".sp269").hidden = false; setTimeout(() => { try { card.querySelector("#sp269-e").focus(); } catch (_) {} }, 30); try { ph252("Rita: spara öppnad", {}); } catch (_) {} });
+    card.querySelector("[data-sp269back0]").addEventListener("click", () => { card.classList.remove("sp269-on"); card.querySelector(".sp269").hidden = true; });
+    card.querySelector("[data-sp269go]").addEventListener("click", spara269);
+    card.querySelector("#sp269-e").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); spara269(); } });
+  } catch (_) {}
+  return r;
+}; }
+
+async function spara269() {
+  const m = document.getElementById("pubmodal"); if (!m) return;
+  const inp = m.querySelector("#sp269-e"), err = m.querySelector(".sp269-err"), go = m.querySelector("[data-sp269go]");
+  const e = (inp.value || "").trim();
+  const fel = t => { err.textContent = t; err.hidden = !t; if (t) try { inp.focus(); } catch (_) {} };
+  if (!SP269_OK(e)) return fel(e ? "E-postadressen ser inte rätt ut." : "Skriv din e-post så vi kan mejla dig länken.");
+  fel("");
+  go.disabled = true; go.textContent = "Sparar…";
+  let link = "";
+  try { link = pubBaseUrl() + "#rita=" + await pubEncode(); } catch (_) {}
+  const nm = ((m.querySelector("#sn218-n") || {}).value || "").trim();
+  D.customer = D.customer || {};
+  D.customer.email = e;
+  if (nm) D.customer.name = nm; else if (!String(D.customer.name || "").trim()) D.customer.name = "Sparad ritning";
+  D.ui.consent = true;
+  try { delete D.ui.early218; } catch (_) {}
+  D.ui.spara269 = { at: Date.now(), sec: (wizPages()[S.wizStep || 0] || {}).sec || "", link };
+  const kopia = JSON.stringify(D), steg = S.wizStep || 0, filer = (window.__pubFiles || []).slice();
+  try { ls.set("myrby.draft2", D); } catch (_) {}
+  window.__spara269 = true;
+  try { await publicSend(); } catch (_) {}
+  const klart = !!document.querySelector("#wiz .thero") && S.pubDone;
+  if (klart) {
+    /* Ritningen ska ligga kvar hos kunden: publicSend tömmer den efter ett lyckat skick. */
+    try { D = JSON.parse(kopia); delete D.ui.spara269; S.wizStep = steg; window.__pubFiles = filer; ls.set("myrby.draft2", D); if (typeof pubStore === "function") pubStore(); } catch (_) {}
+    try { ph252("Rita: sparad hos Myrby", { steg: (wizPages()[steg] || {}).sec || "" }); } catch (_) {}
+    pubModalClose();
+  } else {
+    window.__spara269 = false;
+    try { delete D.ui.spara269; } catch (_) {}
+    go.disabled = false; go.innerHTML = `Spara hos Myrby ${svg("chev", 18)}`;
+    if (!document.querySelector("#wiz .thero")) fel("Det gick inte att spara just nu. Försök igen eller ring 0171-857 90.");
+  }
+}
+
+/* Den som sparar, eller skickar i förtid från rutan, ska inte få frågan "Vill du titta på en sak först?" (v259):
+   rutan har redan sagt att vi går igenom resten tillsammans. */
+{ const _ps269 = publicSend; publicSend = async function () {
+  try { if (isPublic() && D && D.ui && (D.ui.spara269 || D.ui.early218) && typeof sakerSig259 === "function") G259.ok = sakerSig259(saker259()); } catch (_) {}
+  return _ps269.apply(this, arguments);
+}; }
+
+/* Tacksidan för den som bara sparade */
+{ const _th269 = publicThanks; publicThanks = function (o) {
+  const r = _th269.apply(this, arguments);
+  try {
+    if (!window.__spara269 || !o || !o.sent) return r;
+    window.__spara269 = false;
+    const h = document.querySelector("#wiz .thero"); if (!h) return r;
+    const q = s => h.querySelector(s), set = (s, t) => { const el = q(s); if (el) el.textContent = t; };
+    set(".th-kick", "Ritningen är sparad");
+    set("h2", "Din ritning är sparad hos Myrby");
+    set(".th-lead", "Vi mejlar dig länken inom en arbetsdag, vardagar 08–16. Då fortsätter du där du slutade. Inget är bindande.");
+    const ol = q(".th-card ol");
+    if (ol) ol.innerHTML = `<li><b>Vi sparar din ritning</b><span>Allt du har ritat och valt.</span></li><li><b>Vi mejlar dig länken</b><span>Inom en arbetsdag, vardagar 08–16.</span></li><li><b>Fortsätt när du vill</b><span>Eller ring oss så ritar vi klart tillsammans.</span></li>`;
+    const again = document.querySelector("#wiz [data-pubagain]");
+    if (again) { again.removeAttribute("data-pubagain"); again.setAttribute("data-sp269back", ""); again.textContent = "Fortsätt rita"; }
+  } catch (_) {}
+  return r;
+}; }
+window.addEventListener("click", e => {
+  try {
+    const t = e.target && e.target.closest && e.target.closest("#wiz [data-sp269back]");
+    if (!t || !isPublic()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    S.pubDone = false; renderWiz.dir = -1; renderWiz();
+  } catch (_) {}
+}, true);
+
+/* Texten till Myrby: tydligt att kunden bara vill spara, och länken att mejla */
+{ const _pl269 = publicLines; publicLines = function (d) {
+  const L = _pl269.apply(this, arguments);
+  try {
+    const s = d && d.ui && d.ui.spara269; if (!s || !Array.isArray(L)) return L;
+    L.unshift(["#", "Påbörjad ritning"], ["Kunden vill", "Bara spara ritningen. Mejla kunden länken så att hen kan fortsätta."], ["Länk till kundens ritning", s.link || "Finns inte, skicka PDF:en"]);
+  } catch (_) {}
+  return L;
+}; }
+{ const _pt269 = publicText; publicText = function (d) {
+  const t = _pt269.apply(this, arguments);
+  try {
+    const s = d && d.ui && d.ui.spara269; if (!s || typeof t !== "string" || !isPublic()) return t;
+    const rad = "• PÅBÖRJAD RITNING. Kunden vill bara spara. Mejla kunden länken till ritningen (finns i förfrågan och i PDF:en)";
+    const i = t.indexOf("\n");
+    return i < 0 ? rad + "\n" + t : t.slice(0, i) + " \n" + rad + t.slice(i);
+  } catch (_) { return t; }
+}; }
+
+{ const st269 = document.createElement("style"); st269.textContent = `
+.pubmodal .sp269-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:12px 10px;border:0;border-top:1px solid #e3dccd;background:none;color:#3d4a3e;font:400 1rem Lato,system-ui,sans-serif;cursor:pointer}
+.pubmodal .sp269-open b{color:#23412a;text-decoration:underline;text-underline-offset:3px}
+.pubmodal .sp269-open:hover b{color:#8a6a1f}
+.pubmodal .pm-card.sp269-on>:not(.sp269):not(.pm-x){display:none!important}
+.pubmodal .sp269{display:flex;flex-direction:column;gap:10px}
+.pubmodal .sp269 h2{margin:0}
+.pubmodal .sp269 p{margin:0}
+.pubmodal .sp269-l{font-weight:700;font-size:.95rem;color:#23412a}
+.pubmodal .sp269-err{color:#9a3a2e!important;font-weight:700}
+`; document.head.appendChild(st269); }
+
 </script>
 
 </html>
