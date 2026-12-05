@@ -9244,6 +9244,353 @@ function swapMods264(dr, aId, bId) {
 };}
 {const st264 = document.createElement("style"); st264.textContent = `.swap264{stroke:#d8b257!important;stroke-width:46!important;fill:#f6ecd4!important}`; document.head.appendChild(st264);}
 
+/* ==== v265 (Carl 5/12 2026): Börja om kan inte längre radera ritningen av misstag ====
+   PostHog 2/12–5/12: två av de fyra mest engagerade kunderna tryckte "Börja om" två gånger och tappade hela ritningen
+   (Sundsvall efter 6 min på Din ritning, Göteborg tre gånger på 45 min). Knappen satt i topplisten med en vänsterpil och
+   lästes som "Tillbaka". Bara på hemsidan:
+   1. Topplisten har ingen Börja om. Den finns i stället längst ner på steget Stallet och i Spara-rutan, som en liten länk.
+   2. Länken öppnar en ruta: "Behåll min ritning" är huvudknappen, "Ja, radera och börja om" den andra.
+   3. Efter rensningen visas "Ritningen är rensad" med Ångra i 15 sekunder. Ångra lägger tillbaka ritningen och steget.
+   4. Tillbaka-knappen längst ner har ordet Tillbaka bredvid pilen när det finns plats.
+   PostHog: "Rita: börja om" {val: öppnad | behåll | raderad | ångrad, steg}. */
+
+function on265() { try { return isPublic() && !!D && !!D.ui && !!D.ui.kind; } catch (_) { return false; } }
+function stegNamn265() { try { const pg = wizPages()[S.wizStep || 0]; return (pg && (pg.sec || pg.key)) || ""; } catch (_) { return ""; } }
+function rensaLank265(var_) {
+  return `<button type="button" class="reset265${var_ ? " " + var_ : ""}" data-reset265>${svg("close", 14)}<span>Rensa ritningen och börja om</span></button>`;
+}
+
+/* 1. Topplisten: ingen Börja om på hemsidan (Säljportalen använder inte knappen). */
+pubResetBtn = function () { return ""; };
+
+/* 2. Rutan före rensningen */
+function sammanfattning265() {
+  try {
+    const dr = D.drawing; if (!dr) return "";
+    const bx = layout(dr).filter(o => !o.door && o.m && o.m.t === "box").length;
+    const fr = (typeof frontName252 === "function" && frontName252()) || "";
+    return [bx ? bx + (bx === 1 ? " box" : " boxar") : "", fr].filter(Boolean).join(", ");
+  } catch (_) { return ""; }
+}
+function fraga265() {
+  try { ph252("Rita: börja om", { val: "öppnad", steg: stegNamn265() }); } catch (_) {}
+  try { if (typeof helpSign218 === "function" && typeof helpBegun218 === "function" && helpBegun218()) helpSign218("reset"); } catch (_) {}
+  const vad = sammanfattning265();
+  const m = pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close", 18)}</button>
+    <h2>Radera din ritning?</h2>
+    <p>Allt du har ritat försvinner${vad ? ": " + esc(vad) + " och alla dina val" : ""}. Vill du bara ändra något går du tillbaka med stegen högst upp eller knappen Tillbaka.</p>
+    <div class="pm-btns reset265-btns"><button type="button" class="btn gold lg" data-r265keep>Behåll min ritning</button>
+    <button type="button" class="btn ghost lg" data-r265go>Ja, radera och börja om</button></div>`);
+  m.querySelector("[data-r265keep]").onclick = () => { try { ph252("Rita: börja om", { val: "behåll", steg: stegNamn265() }); } catch (_) {} pubModalClose(); };
+  m.querySelector("[data-r265go]").onclick = () => { pubModalClose(); rensa265(); };
+  setTimeout(() => { try { m.querySelector("[data-r265keep]").focus(); } catch (_) {} }, 60);
+}
+
+/* 3. Rensa med Ångra */
+function rensa265() {
+  const kopia = { d: JSON.stringify(D), steg: S.wizStep || 0, filer: (window.__pubFiles || []).slice(), steg_namn: stegNamn265() };
+  pubReset();
+  try { ph252("Rita: börja om", { val: "raderad", steg: kopia.steg_namn }); } catch (_) {}
+  angraVisa265(kopia);
+}
+function angraVisa265(kopia) {
+  let bar = document.getElementById("undo265");
+  if (bar) bar.remove();
+  bar = document.createElement("div");
+  bar.id = "undo265"; bar.setAttribute("role", "status");
+  bar.innerHTML = `<span>Ritningen är rensad.</span><button type="button" data-u265>Ångra</button>`;
+  document.body.appendChild(bar);
+  try { const t = document.getElementById("toast"); if (t) t.classList.remove("on"); } catch (_) {}
+  requestAnimationFrame(() => bar.classList.add("on"));
+  const bort = () => { bar.classList.remove("on"); setTimeout(() => bar.remove(), 250); };
+  const tid = setTimeout(bort, 15000);
+  bar.querySelector("[data-u265]").onclick = () => {
+    clearTimeout(tid); bort();
+    try {
+      D = JSON.parse(kopia.d); ls.set("myrby.draft2", D); window.__pubFiles = kopia.filer;
+      try { if (document.getElementById("q255") && typeof q255Close === "function") q255Close(); } catch (_) {}
+      S.wizStep = kopia.steg; S.pubDone = false; renderWiz.dir = -1; renderWiz();
+      try { if (typeof pubStore === "function") pubStore(); } catch (_) {}
+      toast("Din ritning är tillbaka");
+      ph252("Rita: börja om", { val: "ångrad", steg: kopia.steg_namn });
+    } catch (_) {}
+  };
+}
+
+/* Länken på steget Stallet och tillbaka-ordet längst ner */
+function deco265() {
+  if (!on265()) return;
+  const w = document.getElementById("wiz"); if (!w) return;
+  const pg = wizPages()[S.wizStep || 0];
+  const sc = w.querySelector(".wiz-scroll");
+  if (sc && pg && pg.sec === "Stallet" && D.drawing && !sc.querySelector("[data-reset265]")) {
+    sc.insertAdjacentHTML("beforeend", `<div class="reset265-rad">${rensaLank265()}</div>`);
+  }
+  const bk = w.querySelector(".wiz-foot [data-wprev]");
+  if (bk && !bk.querySelector(".lbl265")) bk.insertAdjacentHTML("beforeend", `<span class="lbl265">Tillbaka</span>`);
+}
+{ const _rw265 = renderWiz; renderWiz = function () { const r = _rw265.apply(this, arguments); try { deco265(); } catch (_) {} return r; }; Object.keys(_rw265).forEach(k => { try { renderWiz[k] = _rw265[k]; } catch (_) {} }); }
+
+/* Spara-rutan får länken längst ner */
+{ const _so265 = pubSaveOpen; pubSaveOpen = async function () {
+  const r = await _so265.apply(this, arguments);
+  try { const c = document.querySelector("#pubmodal .pm-card"); if (c && on265() && !c.querySelector("[data-reset265]")) c.insertAdjacentHTML("beforeend", `<div class="reset265-rad pm">${rensaLank265()}</div>`); } catch (_) {}
+  return r;
+}; }
+
+/* Fångas före ritverktygets egna klicklyssnare */
+window.addEventListener("click", e => {
+  try {
+    const t = e.target && e.target.closest && e.target.closest("[data-reset265]");
+    if (!t || !isPublic()) return;
+    e.preventDefault(); e.stopPropagation();
+    if (document.getElementById("pubmodal")) { pubModalClose(); setTimeout(fraga265, 260); } else fraga265();
+  } catch (_) {}
+}, true);
+
+{ const st265 = document.createElement("style"); st265.textContent = `
+#wiz .reset265-rad{display:flex;justify-content:center;padding:26px 0 6px}
+.pubmodal .reset265-rad.pm{display:flex;justify-content:center;padding:14px 0 0;margin-top:6px;border-top:1px solid #e7e0d2}
+.reset265{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 10px;border-radius:8px;color:#6b7268;font:400 .9rem/1.2 Lato,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reset265:hover{color:#8a3b2e;background:#f6efe6}
+.reset265 svg{opacity:.7}
+.pubmodal .reset265-btns{display:flex;flex-direction:column;gap:10px}
+.pubmodal .reset265-btns .btn{width:100%;justify-content:center}
+#undo265{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;z-index:2147483640;display:flex;align-items:center;gap:18px;background:#23412a;color:#fff;border-radius:999px;padding:12px 14px 12px 24px;font:400 1rem/1.2 Lato,system-ui,sans-serif;box-shadow:0 10px 30px rgba(20,35,25,.28);transition:opacity .25s,transform .25s}
+#undo265.on{opacity:1;transform:translate(-50%,0)}
+#undo265 button{background:#d8b257;color:#23412a;border:0;border-radius:999px;padding:10px 20px;font:700 1rem/1 Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .wiz-foot [data-wprev]{display:inline-flex;align-items:center;gap:6px}
+#wiz .wiz-foot [data-wprev] .lbl265{font-weight:700}
+@media (max-width:1279px){#wiz .wiz-foot [data-wprev] .lbl265{display:none}}
+`; document.head.appendChild(st265); }
+
+/* ==== v266 (Carl 5/12 2026): Skicka finns alltid, och tillvalen går att önska utan att bygga dem ====
+   PostHog 2/12–5/12: ingen extern kund tryckte Skicka på "Din ritning". Båda som kom dit valde Fortsätt bygga,
+   gick runt i tillvalen och lämnade (en på Summering efter 14 min). Bara på hemsidan:
+   1. När kunden en gång nått "Din ritning" står "Skicka ritningen" i topplisten på alla sidor utom Din ritning och Kund
+      (där Börja om satt förut). Den leder direkt till Kund, med allt kunden valt.
+   2. "Din ritning": "Vill du ha med något av det här i förslaget?" med fem val (gummimattor, fönster, ventilation,
+      ytterdörrar, montering). Kunden behöver inte bygga tillvalen för att få dem med. Fortsätt bygga finns kvar.
+   3. Önskemålen följer med till Kund ("Det här skickar du"), mejlet, PDF:en och Säljportalen.
+   PostHog: "Rita: önskar" {val, pa}, och "Rita: val" {val: skicka, steg: topplisten}. */
+
+const ONSKA266 = [["mattor", "Gummimattor"], ["fonster", "Fönster"], ["ventilation", "Ventilation"], ["dorrar", "Ytterdörrar"], ["montering", "Montering"]];
+function onskar266(d) { try { const a = ((d || D).ui || {}).onskar266; return Array.isArray(a) ? ONSKA266.filter(([k]) => a.includes(k)).map(([, n]) => n) : []; } catch (_) { return []; } }
+function valIdx266() { try { return wizPages().findIndex(p => p.key === "val"); } catch (_) { return -1; } }
+function skickaSynlig266() {
+  try {
+    if (!on252()) return false;
+    const vi = valIdx266(), k = cfgPgKey();
+    return vi >= 0 && (D.ui.reach || 0) >= vi && k !== "val" && k !== "kund" && !S.pubDone;
+  } catch (_) { return false; }
+}
+
+/* 1. Topplisten */
+{ const _rb266 = pubResetBtn; pubResetBtn = function () {
+  if (!skickaSynlig266()) return _rb266.apply(this, arguments);
+  return `<button type="button" class="send266" data-v266send>${SEND252}<span>Skicka<span class="lang266"> ritningen</span></span></button>`;
+}; }
+window.addEventListener("click", e => {
+  try {
+    const t = e.target && e.target.closest && e.target.closest("#wiz [data-v266send]");
+    if (!t || !on252()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const vi = valIdx266(), k = cfgPgKey(), fran = (S.wizStep || 0) <= vi ? "val" : k;
+    go252(fran);
+    try { ph252("Rita: val", { val: "skicka", steg: "topplisten", sida: k }); } catch (_) {}
+  } catch (_) {}
+}, true);
+
+/* 2. Din ritning */
+function onskaKort266() {
+  const a = (D.ui && D.ui.onskar266) || [];
+  return `<div class="onska266"><p class="onska266-t">Vill du ha med något av det här i förslaget?</p>
+    <p class="onska266-p">Tryck på det du vill ha. Vi räknar på det åt dig, du behöver inte rita in det.</p>
+    <div class="onska266-v" role="group" aria-label="Önskemål i förslaget">${ONSKA266.map(([k, n]) => `<button type="button" class="onska266-b${a.includes(k) ? " on" : ""}" data-o266="${k}" aria-pressed="${a.includes(k)}"><span class="onska266-c">${CHK252}</span>${esc(n)}</button>`).join("")}</div></div>`;
+}
+{ const _v266 = val252; val252 = function () {
+  let h = _v266.apply(this, arguments);
+  try {
+    if (!on252()) return h;
+    const k = `<div class="val252-card">`;
+    if (h.indexOf(k) >= 0) h = h.replace(k, onskaKort266() + k);
+    h = h.replace(`<p class="val252-ct">Eller fortsätt bygga ditt stall</p>`, `<p class="val252-ct">Vill du hellre välja tillvalen själv?</p>`)
+      .replace(`<p class="val252-cp">Lägg till fönster, gummimattor, ventilation, dörrar och montering.`, `<p class="val252-cp">Bygg vidare med fönster, gummimattor, ventilation, dörrar och montering.`);
+  } catch (_) {}
+  return h;
+}; }
+document.addEventListener("click", e => {
+  const b = e.target && e.target.closest && e.target.closest("#wiz [data-o266]");
+  if (!b || !on252()) return;
+  const k = b.dataset.o266, a = Array.isArray(D.ui.onskar266) ? D.ui.onskar266.slice() : [], i = a.indexOf(k), pa = i < 0;
+  if (pa) a.push(k); else a.splice(i, 1);
+  D.ui.onskar266 = a;
+  try { ls.set("myrby.draft2", D); } catch (_) {}
+  b.classList.toggle("on", pa); b.setAttribute("aria-pressed", String(pa));
+  try { ph252("Rita: önskar", { val: k, pa }); } catch (_) {}
+});
+
+/* 3. Önskemålen följer med */
+{ const _sc266 = sendCard252; sendCard252 = function () {
+  const h = _sc266.apply(this, arguments);
+  try { const o = onskar266(); if (!o.length || !h) return h; return h.replace(/<\/small><\/span><\/div>$/, ` · önskar ${esc(list252(o.map(x => x.toLowerCase())))}</small></span></div>`); } catch (_) { return h; }
+}; }
+{ const _pl266 = publicLines; publicLines = function (d) {
+  const L = _pl266.apply(this, arguments);
+  try {
+    const o = onskar266(d); if (!o.length || !Array.isArray(L)) return L;
+    const row = ["Vill ha med i förslaget", o.join(", ")];
+    const i = L.findIndex(x => x[0] === "#" && x[1] === "Projektet");
+    if (i >= 0) L.splice(i + 1, 0, row); else L.push(["#", "Projektet"], row);
+  } catch (_) {}
+  return L;
+}; }
+{ const _pt266 = publicText; publicText = function (d) {
+  const t = _pt266.apply(this, arguments);
+  try {
+    const o = onskar266(d), k = "\n• Öppna förfrågan här ";
+    if (!o.length || typeof t !== "string" || !isPublic()) return t;
+    const rad = "\n• Vill ha med " + list252(o.map(x => x.toLowerCase())) + " i förslaget";
+    const i = t.lastIndexOf(k);
+    return i < 0 ? t + rad : t.slice(0, i) + rad + t.slice(i);
+  } catch (_) { return t; }
+}; }
+
+
+{ const st266 = document.createElement("style"); st266.textContent = `
+#wiz .send266{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#d8b257;color:#23412a;font:700 1rem/1 Lato,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#wiz .send266:hover{background:#e2c06c}
+#wiz .send266 svg{flex:none}
+#wiz .onska266{border:1px solid #e3dccd;border-radius:16px;background:#fff;padding:18px 20px;margin:18px 0 4px;display:flex;flex-direction:column;gap:8px}
+#wiz .onska266-t{margin:0;font-family:"EB Garamond",Georgia,serif;font-size:1.35rem;font-weight:600;line-height:1.2;color:#23412a}
+#wiz .onska266-p{margin:0;font-size:.95rem;line-height:1.45;color:#3d4a3e}
+#wiz .onska266-v{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#wiz .onska266-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 10px;border-radius:999px;border:1.5px solid #cfc6b4;background:#faf7f0;color:#23412a;font:700 .98rem/1 Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .onska266-b .onska266-c{width:24px;height:24px;border-radius:50%;border:1.5px solid #b9b09d;display:grid;place-items:center;color:transparent;background:#fff}
+#wiz .onska266-b.on{border-color:#23412a;background:#eef3ec}
+#wiz .onska266-b.on .onska266-c{background:#23412a;border-color:#23412a;color:#fff}
+@media (max-width:1180px){#wiz .send266 .lang266{display:none}#wiz .send266{padding:0 16px}}
+`; document.head.appendChild(st266); }
+
+/* ==== v267 (Carl 5/12 2026): ingång framför en box löses med en knapp ====
+   PostHog 3/12: en kund med eget stall (5 till 8 boxar) pendlade Ingångar → Boxar → Tillbaka fyra gånger och lämnade.
+   Dubbeldörren på långsidan (2 400 mm) hamnar mitt i en box när boxarna fyller väggen, och då kom bara en toast i 2,4 s
+   ("gör en box smalare eller ta bort en"). Nikki 35 gäller fortfarande: en box får ha egen ytterdörr. Bara på hemsidan:
+   1. På Ingångar och Boxar visas i stället ett kort överst: "Ingången på Långsida A hamnar framför box 2", med
+      "Gör plats för en gång" (färre boxar på den väggen, räknat i förväg så kunden ser antalet) och "Box 2 får en egen ytterdörr".
+   2. Svaret "egen ytterdörr" gäller tills dörrar eller boxar ändras.
+   3. Raden "Ungefärliga mått räcker" under rubriken på Mått, Ingångar och Boxar.
+   PostHog: "Rita: ingång i box" {val: visad | gång | egen dörr, vagg, boxar}. */
+
+const VAGG267 = { N: "Långsida A", S: "Långsida B", W: "gaveln till vänster", E: "gaveln till höger" };
+const SIDOR267 = ["ing", "boxA", "boxB"];
+function traffar267(dr) {
+  const ut = [];
+  try {
+    const lay = layout(dr);
+    (dr.doors || []).forEach(d => {
+      const p0 = +d.p || 0, p1 = p0 + (+d.w || 0);
+      lay.forEach(o => { if (!o.door && o.k === d.k && o.m && o.m.t === "box" && o.start < p1 - 20 && o.start + (+o.m.w) > p0 + 20 && !ut.some(x => x.nr === o.nr)) ut.push({ k: d.k, nr: o.nr }); });
+    });
+  } catch (_) {}
+  return ut;
+}
+function nyckel267(dr) { try { return JSON.stringify([(dr.doors || []).map(d => [d.k, +d.p || 0, +d.w || 0]), ["N", "S", "W", "E"].map(k => (dr.walls[k] || []).filter(m => m.t === "box").length)]); } catch (_) { return ""; } }
+function boxar267(dr, k) { return (dr.walls[k] || []).filter(m => m.t === "box").length; }
+/* Färre boxar på väggen tills dörren får en fri gång. Räknas på en kopia, så ritningen rörs inte förrän kunden väljer.
+   Blir boxarna bredare än 4 m med Fyll jämnt används kundens boxbredd (Samma bredd) i stället, och resten blir fri yta. */
+function prova267(dr, k, n, fast) {
+  const x = JSON.parse(JSON.stringify(dr)), c = x.cfg && x.cfg[k];
+  if (!c) return null;
+  c.n = n; c.auto = true;
+  if (fast) { c.mode = "fast"; c.std = +c.std || 3500; delete c.ws; }
+  else if (Array.isArray(c.ws)) c.ws = c.ws.slice(0, n);
+  try { fitBoxes(x); } catch (_) { try { autoAll(x); } catch (_) {} }
+  try { settleGables(x); } catch (_) {}
+  if (boxar267(x, k) !== n || traffar267(x).some(t => t.k === k)) return null;
+  return { n, dr: x, bred: Math.max(...(x.walls[k] || []).filter(m => m.t === "box").map(m => +m.w || 0)) };
+}
+function plats267(dr, k) {
+  for (let n = boxar267(dr, k) - 1; n >= 1; n--) {
+    const a = prova267(dr, k, n, false);
+    if (a && a.bred <= 4100) return a;
+    const f = prova267(dr, k, n, true);
+    if (f) return f;
+    if (a) return a;
+  }
+  return null;
+}
+function kort267() {
+  try {
+    if (!on252() || !SIDOR267.includes(cfgPgKey())) return "";
+    const dr = D.drawing; if (!dr) return "";
+    const tr = traffar267(dr); if (!tr.length) return "";
+    if (D.ui.dib267 && D.ui.dib267 === nyckel267(dr)) return "";
+    const k = tr[0].k, nrs = tr.filter(t => t.k === k).map(t => t.nr), bx = nrs.length > 1 ? "boxarna " + list252(nrs.map(String)) : "box " + nrs[0];
+    const fix = plats267(dr, k);
+    S.fix267 = fix ? { k, n: fix.n, dr: fix.dr, nyckel: nyckel267(dr) } : null;
+    const nyckel = nyckel267(dr);
+    if (S.visad267 !== nyckel) { S.visad267 = nyckel; try { ph252("Rita: ingång i box", { val: "visad", vagg: k, boxar: boxar267(dr, k), losning: !!fix }); } catch (_) {} }
+    const knapp = fix ? `<button type="button" class="btn gold" data-dib267fix>Gör plats för en gång <small>${fix.n} ${fix.n === 1 ? "box" : "boxar"} på ${esc(VAGG267[k] || "väggen")}</small></button>` : "";
+    return `<div class="dib267" role="status"><p class="dib267-t">Ingången på ${esc(VAGG267[k] || "väggen")} hamnar framför ${esc(bx)}</p>
+      <p class="dib267-p">${fix ? `Ska ${esc(bx)} ha en egen ytterdörr är det helt i sin ordning. Vill du i stället ha en gång från dörren in till stallgången behövs plats vid dörren.` : `Med de här måtten finns det inte plats för en gång vid dörren. Det löser vi tillsammans med dig i förslaget.`}</p>
+      <div class="dib267-b">${knapp}<button type="button" class="btn ghost" data-dib267ok>${fix ? `${esc(bx.charAt(0).toUpperCase() + bx.slice(1))} får en egen ytterdörr` : "Okej, vi tar det sedan"}</button></div></div>`;
+  } catch (_) { return ""; }
+}
+function mala267() {
+  if (!on252()) return;
+  const sc = document.querySelector("#wiz .wiz-scroll"); if (!sc) return;
+  const gam = sc.querySelector(".dib267"), h = kort267();
+  if (!h) { if (gam) gam.remove(); }
+  else if (gam) { if (gam.outerHTML !== h) gam.outerHTML = h; }
+  else sc.insertAdjacentHTML("afterbegin", h);
+  const k = cfgPgKey();
+  if (["matt", "ing", "boxA"].includes(k) && !sc.querySelector(".ungefar267")) {
+    const ld = sc.querySelector("p.lead");
+    if (ld) ld.insertAdjacentHTML("afterend", `<p class="ungefar267">${CHK252}<span>Ungefärliga mått räcker. Vi stämmer av allt med dig innan något tillverkas.</span></p>`);
+  }
+}
+{ const _rw267 = renderWiz; renderWiz = function () { const r = _rw267.apply(this, arguments); try { mala267(); } catch (_) {} return r; }; Object.keys(_rw267).forEach(k => { try { renderWiz[k] = _rw267[k]; } catch (_) {} }); }
+/* Toasten byts mot kortet på sidorna där kortet syns; annars som förut. */
+{ const _dt267 = dibToast244; dibToast244 = function () {
+  try { if (on252() && SIDOR267.includes(cfgPgKey())) { mala267(); return; } } catch (_) {}
+  return _dt267.apply(this, arguments);
+}; }
+window.addEventListener("click", e => {
+  try {
+    const t = e.target && e.target.closest && e.target.closest("#wiz [data-dib267fix],#wiz [data-dib267ok]");
+    if (!t || !on252()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const dr = D.drawing;
+    if (t.hasAttribute("data-dib267fix")) {
+      const f = S.fix267;
+      if (!f || f.nyckel !== nyckel267(dr)) { mala267(); return; }
+      const fore = boxar267(dr, f.k);
+      D.drawing = f.dr; S.fix267 = null;
+      try { saveD(); } catch (_) { ls.set("myrby.draft2", D); }
+      wizRefresh();
+      toast(`Klart: ${f.n} ${f.n === 1 ? "box" : "boxar"} på ${VAGG267[f.k] || "väggen"} och en fri gång vid dörren. Ångra finns vid ritningen.`);
+      try { ph252("Rita: ingång i box", { val: "gång", vagg: f.k, boxar: fore, nu: f.n }); } catch (_) {}
+    } else {
+      D.ui.dib267 = nyckel267(dr);
+      try { ls.set("myrby.draft2", D); } catch (_) {}
+      mala267();
+      try { ph252("Rita: ingång i box", { val: "egen dörr" }); } catch (_) {}
+    }
+  } catch (_) {}
+}, true);
+
+{ const st267 = document.createElement("style"); st267.textContent = `
+#wiz .dib267{border:1.5px solid #d8b257;background:#fbf6ea;border-radius:16px;padding:16px 18px;margin:0 0 18px;display:flex;flex-direction:column;gap:8px}
+#wiz .dib267-t{margin:0;font-weight:700;font-size:1.02rem;line-height:1.35;color:#23412a}
+#wiz .dib267-p{margin:0;font-size:.95rem;line-height:1.45;color:#3d4a3e}
+#wiz .dib267-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#wiz .dib267-b .btn{min-height:46px;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;line-height:1.15}
+#wiz .dib267-b .btn small{font-weight:400;font-size:.82rem;opacity:.85}
+#wiz .ungefar267{display:flex;align-items:flex-start;gap:8px;margin:6px 0 10px;font-size:.92rem;line-height:1.4;color:#3d6b45}
+#wiz .ungefar267 svg{flex:none;margin-top:3px}
+`; document.head.appendChild(st267); }
+
 </script>
 
 </html>
