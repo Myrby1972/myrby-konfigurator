@@ -10209,6 +10209,11 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 `; document.head.appendChild(st270); }
 try { if (document.getElementById("wiz") && typeof renderWiz === "function" && D && D.drawing) after270(); } catch (_) {}
 
+/* ==== v271 (Carl 6/12 2026): inga symboler i sadelkammaren och torkrummet ====
+   Sadelbockarna, bänken och torkställningen ritades i rummen. Carl: "Behövs inte". Rummen visar nu bara namn och m²,
+   i ritningen, i PDF:en och i Säljportalen (samma ritfunktion). Spolspiltan och foderkammaren är som förut. */
+{ const _rf271 = roomFixtures; roomFixtures = function (m) { try { if (/sadel|tork/.test(String((m && m.name) || "").toLowerCase())) return ""; } catch (_) {} return _rf271.apply(this, arguments); }; }
+
 </script>
 
 </html>
