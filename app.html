@@ -9930,9 +9930,10 @@ function addBox270(k, s0, gw) {
   const r = sizeRule(dr.front), std = r.type === "fixed" ? (r.list.includes(3500) ? 3500 : r.list[0]) : (+(dr.cfg && dr.cfg[k] && dr.cfg[k].std) || 3500);
   const maxIn = r.type === "fixed" ? Math.max(...r.list) : r.max;
   const m = box(3500, d, "V"); if (dr.winBox === false) m.win = false;
-  /* hela luckan om den ryms i en box, annars standardbredden mot vänstra kanten av luckan */
+  /* Hela luckan om den är som en vanlig box (högst 4 000 mm, Nikkis största snabbval), annars radens standardbredd
+     mot vänstra kanten av luckan. Då blir det aldrig en 4,3 meter bred box av misstag. */
   let w = gw, s = s0;
-  const fi = freeIn270(dr, k, s0, gw), fill = fi <= maxIn + 0.5 && fi >= minW270(dr) - 0.5 && r.type !== "fixed";
+  const fi = freeIn270(dr, k, s0, gw), fill = fi <= Math.min(maxIn, 4000) + 0.5 && fi >= minW270(dr) - 0.5 && r.type !== "fixed";
   if (!fill) w = Math.min(gw, (free246(dr) ? std + 50 : std));
   if (fi < minW270(dr) - 0.5) { toast(`Platsen är ${mm(fi)} mm. En box behöver minst ${mm(minW270(dr))} mm.`); return; }
   const plan = { [k]: [...others.map(o => ({ ...o })), { m, s, w }] };
