@@ -9364,43 +9364,18 @@ window.addEventListener("click", e => {
 @media (max-width:1279px){#wiz .wiz-foot [data-wprev] .lbl265{display:none}}
 `; document.head.appendChild(st265); }
 
-/* ==== v266 (Carl 5/12 2026): Skicka finns alltid, och tillvalen går att önska utan att bygga dem ====
+/* ==== v266/v268 (Carl 5/12 2026): tillvalen går att önska på Din ritning utan att bygga dem ====
    PostHog 2/12–5/12: ingen extern kund tryckte Skicka på "Din ritning". Båda som kom dit valde Fortsätt bygga,
    gick runt i tillvalen och lämnade (en på Summering efter 14 min). Bara på hemsidan:
-   1. När kunden en gång nått "Din ritning" står "Skicka ritningen" i topplisten på alla sidor utom Din ritning och Kund
-      (där Börja om satt förut). Den leder direkt till Kund, med allt kunden valt.
+   1. (Borttagen i v268, Carl 5/12: "Skicka ritningen" i topplisten ska inte synas förrän vi tagit in allt vi frågar efter,
+      folk tycker det här är kul. Skicka finns som förut på Din ritning, i foten på tillvalssidorna och på Kund.)
    2. "Din ritning": "Vill du ha med något av det här i förslaget?" med fem val (gummimattor, fönster, ventilation,
       ytterdörrar, montering). Kunden behöver inte bygga tillvalen för att få dem med. Fortsätt bygga finns kvar.
    3. Önskemålen följer med till Kund ("Det här skickar du"), mejlet, PDF:en och Säljportalen.
-   PostHog: "Rita: önskar" {val, pa}, och "Rita: val" {val: skicka, steg: topplisten}. */
+   PostHog: "Rita: önskar" {val, pa}. */
 
 const ONSKA266 = [["mattor", "Gummimattor"], ["fonster", "Fönster"], ["ventilation", "Ventilation"], ["dorrar", "Ytterdörrar"], ["montering", "Montering"]];
 function onskar266(d) { try { const a = ((d || D).ui || {}).onskar266; return Array.isArray(a) ? ONSKA266.filter(([k]) => a.includes(k)).map(([, n]) => n) : []; } catch (_) { return []; } }
-function valIdx266() { try { return wizPages().findIndex(p => p.key === "val"); } catch (_) { return -1; } }
-function skickaSynlig266() {
-  try {
-    if (!on252()) return false;
-    const vi = valIdx266(), k = cfgPgKey();
-    return vi >= 0 && (D.ui.reach || 0) >= vi && k !== "val" && k !== "kund" && !S.pubDone;
-  } catch (_) { return false; }
-}
-
-/* 1. Topplisten */
-{ const _rb266 = pubResetBtn; pubResetBtn = function () {
-  if (!skickaSynlig266()) return _rb266.apply(this, arguments);
-  return `<button type="button" class="send266" data-v266send>${SEND252}<span>Skicka<span class="lang266"> ritningen</span></span></button>`;
-}; }
-window.addEventListener("click", e => {
-  try {
-    const t = e.target && e.target.closest && e.target.closest("#wiz [data-v266send]");
-    if (!t || !on252()) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const vi = valIdx266(), k = cfgPgKey(), fran = (S.wizStep || 0) <= vi ? "val" : k;
-    go252(fran);
-    try { ph252("Rita: val", { val: "skicka", steg: "topplisten", sida: k }); } catch (_) {}
-  } catch (_) {}
-}, true);
-
 /* 2. Din ritning */
 function onskaKort266() {
   const a = (D.ui && D.ui.onskar266) || [];
@@ -9458,9 +9433,6 @@ document.addEventListener("click", e => {
 
 
 { const st266 = document.createElement("style"); st266.textContent = `
-#wiz .send266{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:#d8b257;color:#23412a;font:700 1rem/1 Lato,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-#wiz .send266:hover{background:#e2c06c}
-#wiz .send266 svg{flex:none}
 #wiz .onska266{border:1px solid #e3dccd;border-radius:16px;background:#fff;padding:18px 20px;margin:18px 0 4px;display:flex;flex-direction:column;gap:8px}
 #wiz .onska266-t{margin:0;font-family:"EB Garamond",Georgia,serif;font-size:1.35rem;font-weight:600;line-height:1.2;color:#23412a}
 #wiz .onska266-p{margin:0;font-size:.95rem;line-height:1.45;color:#3d4a3e}
@@ -9469,7 +9441,6 @@ document.addEventListener("click", e => {
 #wiz .onska266-b .onska266-c{width:24px;height:24px;border-radius:50%;border:1.5px solid #b9b09d;display:grid;place-items:center;color:transparent;background:#fff}
 #wiz .onska266-b.on{border-color:#23412a;background:#eef3ec}
 #wiz .onska266-b.on .onska266-c{background:#23412a;border-color:#23412a;color:#fff}
-@media (max-width:1180px){#wiz .send266 .lang266{display:none}#wiz .send266{padding:0 16px}}
 `; document.head.appendChild(st266); }
 
 /* ==== v267 (Carl 5/12 2026): ingång framför en box löses med en knapp ====
