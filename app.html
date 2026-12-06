@@ -10651,6 +10651,13 @@ setInterval(() => { try { if (st273.row && Date.now() - st273.row.t > 2700) { st
 #cfgcanvas .row273:hover{fill:rgba(216,178,87,.25)}
 @media (prefers-reduced-motion:reduce){#wiz .card273.in273,#wiz .abside.hi273{animation:none}}
 `; document.head.appendChild(st); }
+/* ===== v274: tipsrutorna väntar medan ett kort är öppet (Carl 6/12, sett live)
+   Tipset "Dra direkt i ritningen" kunde dyka upp över ritningen just när man tryckt på en box och kortet öppnats.
+   Nu visas inget tips medan ett kort är öppet, och ett tips som redan syns stängs när kortet öppnas.
+   Tipset kommer som vanligt nästa gång steget visas utan kort. ===== */
+{ const _t274 = tip256; tip256 = function () { if (document.getElementById("card273")) return; return _t274.apply(this, arguments); }; }
+{ const _t274b = tip270; tip270 = function () { if (document.getElementById("card273")) return; return _t274b.apply(this, arguments); }; }
+{ const _c274 = card273; card273 = function () { const r = _c274.apply(this, arguments); try { if (document.getElementById("card273") && document.getElementById("tip256")) tip256Close(); } catch (_) {} return r; }; }
 
 </script>
 
