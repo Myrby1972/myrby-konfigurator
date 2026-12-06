@@ -10522,14 +10522,18 @@ window.addEventListener("pointerdown", () => { try { st273.pre = selKey177(); } 
   host.onpointerdown = e => { const de = e.target.closest && e.target.closest("[data-door]"); first = !!(de && on273() && st273.pre !== "door:" + de.dataset.door); return pd && pd.call(host, e); };
   host.onpointerup = e => { st273.noFlip = first; first = false; try { return pu && pu.call(host, e); } finally { st273.noFlip = false; } };
 }; }
-function hint273() { try { const w = document.getElementById("wiz"); if (!w) return; const tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) if (n.nodeValue.includes("Tryck på dörren för att byta hängning.")) n.nodeValue = n.nodeValue.replace("Tryck på dörren för att byta hängning.", "Tryck på dörren för att ändra mått och hängning."); } catch (_) {} }
+/* Texten i Ingångar sägs vid källan (sidans egen text), inte genom att leta i panelen efteråt. */
+{ const _ws273 = wizScreens; wizScreens = function () {
+  const L = _ws273.apply(this, arguments);
+  try { L.forEach(x => { if (x && x.id === "s-ing" && typeof x.html === "function" && !x.html.d273) { const h = x.html; x.html = function () { return String(h.apply(this, arguments)).replace("Tryck på dörren för att byta hängning.", "Tryck på dörren för att ändra mått och hängning."); }; x.html.d273 = 1; } }); } catch (_) {}
+  return L; }; }
 
 /* Den gamla boxrutan från v270 ersätts av kortet. */
 card270 = function () { const o = document.getElementById("card270"); if (o) o.remove(); };
 /* Byter man sida (Nästa, Tillbaka, stegen överst) släpps det valda, så att nästa sida visas som vanligt. */
 { const _rw273 = renderWiz; renderWiz = function () {
   try { const pg = (wizPages()[S.wizStep || 0] || {}).key; if (st273.pg && pg !== st273.pg) { S.sel177 = null; st273.key = ""; st273.y = null; st273.msg = null; st273.row = null; } st273.pg = pg; } catch (_) {}
-  const r = _rw273.apply(this, arguments); card273(); hint273(); return r; }; Object.keys(_rw273).forEach(k => { try { renderWiz[k] = _rw273[k]; } catch (_) {} }); }
+  const r = _rw273.apply(this, arguments); card273(); return r; }; Object.keys(_rw273).forEach(k => { try { renderWiz[k] = _rw273[k]; } catch (_) {} }); }
 { const _cr273 = cfgPanelRefresh; cfgPanelRefresh = function () { const r = _cr273.apply(this, arguments); card273(); return r; }; }
 
 function back273() { S.sel177 = null; st273.msg = null; st273.row = null; S.selRedraw244 = 1; cfgPanelRefresh(); }
@@ -10540,6 +10544,7 @@ function openRow273(k) {
   if (cfgPgKey() !== "boxA") { try { st273.y = null; st273.key = ""; wizJump("s-boxA"); } catch (_) {} }
   if (ab === "S" && abSame()) D.ui.bsame = 0;
   D.ui.bopen = ab; st273.row = { k, t: Date.now() }; st273.y = null; st273.key = "";
+  clearTimeout(st273.rowT); st273.rowT = setTimeout(rowOff273, 2700);
   saveD(); wizRefresh();
   setTimeout(() => { try { const h = document.querySelector(`#wiz .abside.on`); if (h) { h.scrollIntoView({ block: "start", behavior: "smooth" }); h.classList.remove("hi273"); void h.offsetWidth; h.classList.add("hi273"); } } catch (_) {} }, 60);
   ph273("Rita: hela raden", { rad: k });
@@ -10580,8 +10585,11 @@ document.addEventListener("keydown", e => {
     o = o || {};
     if (o.paint || !dr || !dr.walls || dr !== D.drawing || cfgPgKey() !== "boxA") return s;
     const out = [];
-    s = s.replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"[^>]*?(?:\/>|><\/circle>)\s*<text[^>]*>(A|B)<\/text>/g, (all, cx, cy, r, L) => {
-      out.push(`<circle class="row273" data-row273="${L === "A" ? "N" : "S"}" cx="${cx}" cy="${cy}" r="${(+r * 1.9).toFixed(1)}" fill="transparent" role="button" aria-label="Ändra hela Långsida ${L}" style="cursor:pointer"><title>Ändra hela Långsida ${L}</title></circle>`);
+    /* bokstaven A/B ritas som en cirkel följd av en text. Attributens ordning spelar ingen roll. */
+    const att = (tag, n) => { const m = tag.match(new RegExp("\\s" + n + "=\"(-?[\\d.]+)\"")); return m ? +m[1] : NaN; };
+    s.replace(/(<circle\b[^>]*?)(?:\/>|><\/circle>)\s*<text\b[^>]*>(A|B)<\/text>/g, (all, tag, L) => {
+      const cx = att(tag, "cx"), cy = att(tag, "cy"), r = att(tag, "r"); if (!(isFinite(cx) && isFinite(cy) && r > 0)) return all;
+      out.push(`<circle class="row273" data-row273="${L === "A" ? "N" : "S"}" cx="${cx}" cy="${cy}" r="${(r * 1.9).toFixed(1)}" fill="transparent" role="button" aria-label="Ändra hela Långsida ${L}" style="cursor:pointer"><title>Ändra hela Långsida ${L}</title></circle>`);
       return all;
     });
     const R = st273.row;
@@ -10605,8 +10613,8 @@ document.addEventListener("pointerdown", e => {
   e.preventDefault(); e.stopPropagation();
   openRow273(c.dataset.row273);
 }, true);
-/* Raden slutar lysa av sig själv. */
-setInterval(() => { try { if (st273.row && Date.now() - st273.row.t > 2700) { st273.row = null; if (cfgPgKey() === "boxA" && !document.querySelector("#cfgcanvas.dragging")) cfgPanelRefresh(); } } catch (_) {} }, 700);
+/* Raden slutar lysa av sig själv. En enda timer, och bara när en rad lyser. */
+function rowOff273() { try { clearTimeout(st273.rowT); st273.rowT = 0; if (!st273.row) return; st273.row = null; if (cfgPgKey() === "boxA" && !document.querySelector("#cfgcanvas.dragging")) cfgPanelRefresh(); } catch (_) {} }
 
 { const st = document.createElement("style"); st.textContent = `
 #wizscroll .wiz-step.c273on>:not(#card273):not(.mini){display:none!important}
