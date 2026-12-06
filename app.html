@@ -9960,26 +9960,31 @@ function freeSpots270(dr, k) {
 { const _pp270 = planPretty; planPretty = function (dr, o) {
   let s = _pp270.apply(this, arguments);
   try {
-    o = o || {}; if (!o.interactive || o.paint || !dr || !dr.walls || dr !== D.drawing) return s;
+    o = o || {}; let pg = ""; try { pg = cfgPgKey(); } catch (_) {}
+    if (!(o.interactive || pg === "rum") || o.paint || !dr || !dr.walls || dr !== D.drawing) return s;
     const F = Math.max(1, Math.max(dr.L, dr.W) / 11000), out = [], sel = S.sel177;
-    /* ledig yta i rader med boxar (Nikki 32: tydligt vad den är, och den gör något) */
-    ROWS244.forEach(k => {
-      if (!hasBoxes270(dr, k)) return;
+    /* ledig yta i rader med boxar eller rum (Nikki 32: tydligt vad den är, och den gör något). Bara i stegen Boxar och Rum (v272).
+       En helt tom vägg får ingen ruta. */
+    if (pg === "boxA" || pg === "rum") ROWS244.forEach(k => {
+      if (!(dr.walls[k] || []).some(m => m.t === "box" || m.t === "room")) return;
       const d = rowDepth270(dr, k) - 50;
       freeSpots270(dr, k).forEach(([a, w]) => {
         if (w < 900) return;
         /* bara där en box får plats: en ruta som inte kan användas till något ska inte synas (Nikki 32) */
         if (freeIn270(dr, k, a, w) < minW270(dr) - 0.5) return;
+        /* tom med flit (v272): helt rent, men platsen går att trycka på för att få tillbaka rutan */
+        if (typeof kept272 === "function" && kept272(dr, k, a, w)) { const Q = [[a, 0], [a + w, 0], [a + w, d], [a, d]].map(q => pt270(dr, k, ...q)); out.push(`<polygon points="${Q.map(p => p.join(",")).join(" ")}" fill="#000" fill-opacity="0" data-gapback272="${k}|${Math.round(a)}|${Math.round(w)}" style="cursor:pointer"><title>Tom med flit. Tryck för att lägga till något här.</title></polygon>`); return; }
         const P = [[a + 40, 40], [a + w - 40, 40], [a + w - 40, d - 40], [a + 40, d - 40]].map(q => pt270(dr, k, ...q));
-        const fi = freeIn270(dr, k, a, w), c = pt270(dr, k, a + w / 2, d / 2), fs = Math.min(230 * F, w / 8), ok = fi >= minW270(dr) - 0.5;
+        const fi = freeIn270(dr, k, a, w), c = pt270(dr, k, a + w / 2, d / 2), fs = Math.min(380 * F, w / 7), ok = fi >= minW270(dr) - 0.5;
         out.push(`<g class="gap270" pointer-events="none"><polygon points="${P.map(p => p.join(",")).join(" ")}" fill="#f7efdc" fill-opacity=".85" stroke="#c9a24e" stroke-width="${18 * F}" stroke-dasharray="${110 * F} ${70 * F}" stroke-linejoin="round"/>
           <text x="${c[0]}" y="${c[1] - fs * (ok ? 1.25 : .3)}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${fs * .62}" letter-spacing="${fs * .18}" fill="#8a6a1f">LEDIGT</text>
           <text x="${c[0]}" y="${c[1] + fs * (ok ? -.05 : 1)}" text-anchor="middle" font-family="'EB Garamond',Georgia,serif" font-size="${fs * 1.1}" fill="#23412a">${mm(fi)} mm</text></g>`);
-        if (ok) { const bw = Math.min(w - 300, 1900 * F), bh = 420 * F, bx = c[0] - bw / 2, by = c[1] + fs * .45;
-          out.push(`<g class="gapadd270" data-gap270="${k}|${Math.round(a)}|${Math.round(w)}" role="button" aria-label="Lägg en box här" style="cursor:pointer"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh / 2}" fill="#23412a"/><text x="${c[0]}" y="${by + bh * .66}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${bh * .48}" fill="#fff">+ Box här</text><title>Lägg en box här</title></g>`); }
+        if (ok) { const bh = 600 * F, bw = Math.min(w - 300, 3000 * F), bx = c[0] - bw / 2, by = c[1] + fs * .45, tf = Math.min(bh * .45, bw / 7.4), ly = by + bh + Math.max(380 * F, fs * 1.05);
+          out.push(`<g class="gapadd270" data-gap270="${k}|${Math.round(a)}|${Math.round(w)}" role="button" aria-label="Lägg till något här" style="cursor:pointer"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh / 2}" fill="#23412a"/><text x="${c[0]}" y="${by + bh * .5 + tf * .36}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${tf}" fill="#fff">+ Lägg till här</text><title>Lägg till en box eller ett rum här</title></g>`);
+          out.push(`<g class="gapkeep272" data-gapkeep272="${k}|${Math.round(a)}|${Math.round(w)}" role="button" aria-label="Låt platsen vara tom" style="cursor:pointer"><rect x="${c[0] - bw / 2}" y="${ly - tf * 1.2}" width="${bw}" height="${tf * 1.7}" fill="#000" fill-opacity="0"/><text x="${c[0]}" y="${ly}" text-anchor="middle" font-family="Lato,system-ui,sans-serif" font-weight="700" font-size="${tf * .92}" fill="#3d4a3e" text-decoration="underline">Låt vara tom</text><title>Låt platsen vara tom</title></g>`); }
       });
     });
-    if (sel && sel.t === "box") {
+    if (sel && sel.t === "box" && o.interactive) {
       const lay = layout(dr), b = lay.find(x => !x.door && x.m && x.m.id === sel.id);
       if (b) {
         const w = +b.m.w, d = +b.m.d || 3500, r = 150 * F, P = [[0, 0], [w, 0], [w, d], [0, d]].map(q => b.tf(...q).join(",")).join(" ");
@@ -9996,7 +10001,7 @@ function freeSpots270(dr, k) {
 document.addEventListener("pointerdown", e => {
   try {
     const g = e.target.closest && e.target.closest("#cfgcanvas [data-gap270]");
-    if (g) { e.preventDefault(); e.stopPropagation(); const [k, a, w] = g.dataset.gap270.split("|"); addBox270(k, +a, +w); return; }
+    if (g) { e.preventDefault(); e.stopPropagation(); const [k, a, w] = g.dataset.gap270.split("|"); if (typeof menu272 === "function") menu272(k, +a, +w, g); else addBox270(k, +a, +w); return; }
     const el = e.target.closest && e.target.closest("#cfgcanvas [data-bmove]");
     if (!el || e.button > 0 || e.shiftKey || e.metaKey || e.ctrlKey || !D.drawing) return;
     const id = el.dataset.bmove.split("|")[1];
@@ -10213,6 +10218,439 @@ try { if (document.getElementById("wiz") && typeof renderWiz === "function" && D
    Sadelbockarna, bänken och torkställningen ritades i rummen. Carl: "Behövs inte". Rummen visar nu bara namn och m²,
    i ritningen, i PDF:en och i Säljportalen (samma ritfunktion). Spolspiltan och foderkammaren är som förut. */
 { const _rf271 = roomFixtures; roomFixtures = function (m) { try { if (/sadel|tork/.test(String((m && m.name) || "").toLowerCase())) return ""; } catch (_) {} return _rf271.apply(this, arguments); }; }
+
+/* ==== v272 (Carl 6/12 2026): ledig plats blir box, rum eller tomt med flit ====
+   Mockup 3c på tavlan. "+ Lägg till här" öppnar en meny: Box, Sadelkammare, Foderkammare, Torkrum, Spolspilta,
+   Uppställningsplats och "Låt platsen vara tom". Rummen fyller luckan exakt och inget annat flyttas (Nikki 34).
+   Boxarna bredvid behåller sina invändiga mått (Nikki 20, 9/22). Tom med flit är helt ren (Nikki 32): ingen ruta,
+   bara måttet i måttkedjan, och platsen går att trycka på för att få tillbaka rutan. Myrby får veta det i förfrågan.
+   Rutan visas bara i stegen Boxar och Rum (ändrat i v270-blocket). Gäller hemsidan och Säljportalen. */
+
+const ROOMS272 = ["Sadelkammare", "Foderkammare", "Torkrum", "Spolspilta", "Uppställningsplats"];
+/* Som för boxen: luckan fylls om den är högst 4 000 mm. Är den större får rummet sin vanliga storlek (som under Lägg till)
+   mot vänstra kanten, och resten står kvar som ledig yta. Rummet går att dra större efteråt (Nikki 38). */
+const FILL272 = 4000;
+const roomStd272 = n => { try { const b = BLOCKS.find(x => x[0] === n); return b ? b[1] : 3000; } catch (_) { return 3000; } };
+function kept272(dr, k, a, w) { return (dr.keep272 || []).some(x => x.k === k && Math.abs(x.s - a) < 60 && Math.abs(x.w - w) < 60); }
+/* platser som fortfarande finns och är tomma med flit, för texten till Myrby */
+function keptList272(dr) {
+  const out = [];
+  try { ROWS244.forEach(k => freeSpots270(dr, k).forEach(([a, w]) => { if (kept272(dr, k, a, w)) out.push({ k, mm: freeIn270(dr, k, a, w) }); })); } catch (_) {}
+  return out;
+}
+function ph272(v) { try { if (isPublic()) ph252("Rita: ledig plats", { val: v }); } catch (_) {} }
+
+function keep272(k, a, w, on) {
+  const dr = D.drawing; if (!dr) return;
+  const before = JSON.stringify(dr);
+  dr.keep272 = (dr.keep272 || []).filter(x => !(x.k === k && Math.abs(x.s - a) < 60 && Math.abs(x.w - w) < 60));
+  if (on) dr.keep272.push({ k, s: a, w });
+  S.sel177 = null;
+  done270(before, on ? "Platsen lämnas tom. Tryck på den om du ändrar dig." : "Nu kan du lägga till något på platsen igen.", "Rita: ledig plats", { val: on ? "tom" : "ångrad tom" });
+}
+
+function addRoom272(k, a, gw, name) {
+  const dr = D.drawing; if (!dr) return;
+  const before = JSON.stringify(dr), want = inners270(dr), fi = freeIn270(dr, k, a, gw);
+  lockRows244(dr, [k]); const snap = rowsSnap244(dr), others = snap[k] || [];
+  const ref = others.find(o => o.m.t === "box"), d = ref ? +ref.m.d : (+(dr.cfg && dr.cfg[k] && dr.cfg[k].d) || 3500);
+  const fill = fi <= FILL272 + 0.5, w0 = fill ? gw : Math.min(gw, roomStd272(name));
+  const room = { id: uid2(), t: "room", w: w0, d, name, win: false, xk: nextRoomKey(dr, name) };
+  rowsBuild244(dr, { [k]: [...others.map(o => ({ ...o })), { m: room, s: a, w: w0 }] });
+  /* boxarna bredvid behåller sina invändiga mått; rummet tar exakt det som blir kvar mellan grannarna (från vänstra grannens kant till högra grannens) */
+  keepInner270(dr, want, [k]);
+  for (let pass = 0; pass < 2; pass++) {
+    const pos = rowsSnap244(dr)[k].sort((x, y) => x.s - y.s), i = pos.findIndex(o => o.m === room); if (i < 0) break;
+    const left = i > 0 ? pos[i - 1].s + pos[i - 1].w : 0, right = i < pos.length - 1 ? pos[i + 1].s : rowLen244(dr, k);
+    const s = left, nw = fill ? Math.max(300, right - s) : Math.min(w0, right - s);
+    if (Math.abs(nw - pos[i].w) < 1 && Math.abs(s - pos[i].s) < 1) break;
+    pos[i].s = s; pos[i].w = nw; rowsBuild244(dr, { [k]: pos });
+  }
+  sync270(dr, k); try { settleGables(dr); } catch (_) {} restSync244(dr);
+  dr.keep272 = (dr.keep272 || []).filter(x => !(x.k === k && x.s < a + gw && x.s + x.w > a));
+  S.sel177 = null;
+  done270(before, fill ? `${name} är tillagt och fyller platsen, ${mm(fi)} mm.` : `${name} är tillagt, ${mm(Math.round(+room.w))} mm. Resten av platsen är ledig.`, "Rita: ledig plats", { val: name });
+}
+
+/* ---------- Menyn ---------- */
+function menuClose272() { const el = document.getElementById("menu272"); if (el) el.remove(); document.querySelectorAll("#cfgcanvas .gapadd270.on").forEach(x => x.classList.remove("on")); }
+function menu272(k, a, w, anchor) {
+  menuClose272();
+  const dr = D.drawing; if (!dr) return;
+  const fi = freeIn270(dr, k, a, w), r = sizeRule(dr.front), maxIn = r.type === "fixed" ? Math.max(...r.list) : r.max;
+  const boxSub = r.type !== "fixed" && fi <= Math.min(maxIn, 4000) + 0.5 ? `Fyller platsen, ${mm(fi)} mm` : `En box i radens bredd, resten blir ledigt`;
+  const boxIco = `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="3" width="38" height="38" rx="6" fill="#fffdf8" stroke="#bfae88" stroke-width="2"/><path d="M10 34V14h24v20" fill="none" stroke="#26352e" stroke-width="2"/><path d="M22 14v20" stroke="#c9a24e" stroke-width="2"/></svg>`;
+  const it = (key, ico, h, s2) => `<button type="button" role="menuitem" class="m272-i" data-m272="${esc(key)}"><span class="m272-ic">${ico}</span><span class="m272-t"><b>${esc(h)}</b><small>${nb270(esc(s2))}</small></span></button>`;
+  const el = document.createElement("div"); el.id = "menu272"; el.setAttribute("role", "menu"); el.setAttribute("aria-label", "Lägg till på den lediga platsen");
+  el.innerHTML = `<p class="m272-h">${nb270(`Lägg till på ${mm(fi)} mm`)}</p>`
+    + it("box", boxIco, "Box", boxSub)
+    + ROOMS272.map(n => it("room:" + n, blkIcon(n), n, fi <= FILL272 + 0.5 ? (n === "Uppställningsplats" ? "Spolspilta utan vatten, fyller platsen" : "Fyller platsen") : `${mm(Math.min(roomStd272(n), w))} mm, resten blir ledigt`)).join("")
+    + `<div class="m272-sep" role="separator"></div>`
+    + it("keep", `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="4" y="4" width="36" height="36" rx="6" fill="none" stroke="#b9b09d" stroke-width="2" stroke-dasharray="5 4"/></svg>`, "Låt platsen vara tom", "Rutan försvinner. Tryck på platsen om du ändrar dig.");
+  document.body.appendChild(el);
+  const ar = anchor.getBoundingClientRect(), mr = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  let top = ar.top - mr.height - 10; if (top < 8) top = Math.min(vh - mr.height - 8, ar.bottom + 10);
+  el.style.left = Math.max(8, Math.min(vw - mr.width - 8, ar.left + ar.width / 2 - mr.width / 2)) + "px"; el.style.top = Math.max(8, top) + "px";
+  anchor.classList.add("on");
+  setTimeout(() => { try { el.querySelector(".m272-i").focus(); } catch (_) {} }, 20);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-m272]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+    const v = b.dataset.m272; menuClose272();
+    if (v === "box") { addBox270(k, a, w); ph272("box"); }
+    else if (v === "keep") keep272(k, a, w, true);
+    else if (v.startsWith("room:")) addRoom272(k, a, w, v.slice(5));
+  });
+  el.addEventListener("keydown", e => {
+    const items = [...el.querySelectorAll(".m272-i")], i = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); menuClose272(); try { anchor.focus && anchor.focus(); } catch (_) {} }
+    else if (e.key === "ArrowDown") { e.preventDefault(); (items[i + 1] || items[0]).focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (items[i - 1] || items[items.length - 1]).focus(); }
+  });
+  ph272("meny öppnad");
+}
+document.addEventListener("pointerdown", e => {
+  try {
+    const m = document.getElementById("menu272");
+    if (m && !m.contains(e.target) && !(e.target.closest && e.target.closest("#cfgcanvas [data-gap270]"))) menuClose272();
+    const kp = e.target.closest && e.target.closest("#cfgcanvas [data-gapkeep272]");
+    if (kp) { e.preventDefault(); e.stopPropagation(); const [k, a, w] = kp.dataset.gapkeep272.split("|"); keep272(k, +a, +w, true); return; }
+    const bk = e.target.closest && e.target.closest("#cfgcanvas [data-gapback272]");
+    if (bk) { e.preventDefault(); e.stopPropagation(); const [k, a, w] = bk.dataset.gapback272.split("|"); keep272(k, +a, +w, false); return; }
+  } catch (_) {}
+}, true);
+addEventListener("resize", menuClose272);
+{ const _rw272 = renderWiz; renderWiz = function () { menuClose272(); return _rw272.apply(this, arguments); }; }
+
+/* ---------- Texten till Myrby ---------- */
+{ const _pl272 = publicLines; publicLines = function (d) {
+  const L = _pl272.apply(this, arguments);
+  try { const t = keptList272((d && d.drawing) || D.drawing); if (t.length && Array.isArray(L)) L.push(["Lämnas tom med flit", t.map(x => `${WALL_NAMES[x.k]} ${mm(x.mm)} mm`).join(", ")]); } catch (_) {}
+  return L;
+}; }
+{ const _pt272 = publicText; publicText = function (d) {
+  const t = _pt272.apply(this, arguments);
+  try {
+    if (typeof t !== "string") return t;
+    const k = keptList272((d && d.drawing) || D.drawing); if (!k.length) return t;
+    const rad = "• Lämnas tom med flit: " + k.map(x => `${WALL_NAMES[x.k]} ${mm(x.mm)} mm`).join(", ");
+    const i = t.indexOf("\n"); return i < 0 ? t + "\n" + rad : t.slice(0, i) + "\n" + rad + t.slice(i);
+  } catch (_) { return t; }
+}; }
+
+{ const st272 = document.createElement("style"); st272.textContent = `
+#menu272{position:fixed;z-index:116;width:310px;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fcfaf5;border-radius:16px;padding:10px 8px 8px;box-shadow:0 22px 50px rgba(20,35,25,.32);display:flex;flex-direction:column;gap:2px;font-family:Lato,system-ui,sans-serif;color:#23412a}
+#menu272 .m272-h{margin:2px 12px 6px;font:700 11px Lato,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f}
+#menu272 .m272-i{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:7px 10px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;color:#23412a;font-family:inherit}
+#menu272 .m272-i:hover,#menu272 .m272-i:focus-visible{background:#f6efe0;outline:none;box-shadow:inset 0 0 0 2px #d8b257}
+#menu272 .m272-ic{flex:none;width:30px;height:30px}
+#menu272 .m272-ic svg{width:30px;height:30px;display:block}
+#menu272 .m272-t{display:flex;flex-direction:column;gap:1px}
+#menu272 .m272-t b{font-size:15px}
+#menu272 .m272-t small{font-size:12.5px;color:#5d665e;line-height:1.3}
+#menu272 .m272-sep{height:1px;background:#e3dccd;margin:5px 8px}
+#cfgcanvas .gapadd270.on rect{fill:#2f5638;stroke:#d8b257;stroke-width:40px}
+#cfgcanvas .gapkeep272:hover text{fill:#8a6a1f}
+`; document.head.appendChild(st272); }
+/* ===== v273: Tryck på det du vill ändra (Carl 6/12, IKEA-principen, mockup 3d K0–K5)
+   Tryck på en box, ett rum, en ytterdörr eller ett fönster i ritningen. Panelen visar då bara det som går att ändra
+   på just den saken, med exakta mått. "‹ Hela stallet", "Klar ✓", Esc eller ett tryck på tom yta tar tillbaka panelen.
+   Tryck på A eller B i ritningen för hela raden.
+   Allt i korten går genom samma funktioner som panelen redan använder (setBoxW, setBoxD, xFields, delItem177,
+   moveAsk270), så alla Nikkis regler gäller som förut: invändiga mått (20), bara det som måste flytta flyttar (34/36),
+   låst rad = bara ledig plats, dörrarnas regler (0/40/42, 2, 17, 37) och rummen (16/38). Inget nytt i datat. ===== */
+const PG273 = ["matt", "ing", "boxA", "rum", "win"];
+const KIND273 = { box: "Box", room: "Rum", door: "Ytterdörr", win: "Fönster" };
+const st273 = { key: "", y: null, msg: null, row: null, pg: "" };
+function on273() { try { return PG273.includes(cfgPgKey()); } catch (_) { return false; } }
+function ph273(ev, p) { try { if (isPublic()) ph252(ev, p || {}); } catch (_) {} }
+
+/* Vad som är valt, med vägg och modul. null om inget giltigt är valt. */
+function sel273() {
+  const dr = D.drawing, s = S.sel177; if (!dr || !s) return null;
+  try {
+    if (s.t === "box") { const k = wallOf270(dr, s.id), m = k && modOf270(dr, s.id); return m && m.t === "box" ? { t: "box", k, m } : null; }
+    if (s.t === "room") { for (const k of ROWS244) { const m = (dr.walls[k] || []).find(x => x.id === s.id && x.t === "room"); if (m) return { t: "room", k, m }; } return null; }
+    if (s.t === "door") { const m = doors(dr).find(d => d.id === s.id); return m ? { t: "door", k: m.k, m } : null; }
+    if (s.t === "win") { const W = wins(dr), i = W.findIndex(x => x.id === s.id); return i >= 0 ? { t: "win", k: W[i].k, m: W[i], i } : null; }
+  } catch (_) {}
+  return null;
+}
+
+/* ---------- Mått för boxen ---------- */
+function boxW273(dr, m) { return free246(dr) ? inW246(dr, m) : +m.w; }
+function boxIdx273(dr, k, id) { return (dr.walls[k] || []).filter(x => x.t === "box").findIndex(x => x.id === id); }
+/* Hur bred boxen kan bli utan att något annat måste flytta. Provas i en kopia av ritningen med samma kod som panelen
+   (Olika bredd + autoFill), eftersom mellanväggen mot en ledig plats försvinner när boxen fyller den. Inget sparas. */
+function fits273(snap, k, i, v) {
+  const d = JSON.parse(snap); try { mig246(d); } catch (_) {}
+  const c = d.cfg[k], bx = (d.walls[k] || []).filter(x => x.t === "box");
+  if (c.mode !== "per") c.ws = bx.map(x => free246(d) ? inW246(d, x) : +x.w);
+  c.mode = "per"; c.auto = true; c.ws = c.ws || []; c.ws[i] = v; autoFill(d, k);
+  return rowEnd244(d, k) <= rowLen244(d, k);
+}
+function boxMax273(dr, k, m) {
+  const i = boxIdx273(dr, k, m.id), snap = JSON.stringify(dr), cur = boxW273(dr, m), sz = sizes273(dr);
+  try {
+    if (sz.fixed) return sz.list.filter(v => v > cur && fits273(snap, k, i, v)).reduce((a, v) => Math.max(a, v), cur);
+    const room = Math.max(0, rowLen244(dr, k) - rowEnd244(dr, k)) + (dr.walls[k] || []).reduce((a, x) => a + (x.t === "gap" ? +x.w || 0 : 0), 0);
+    let lo = cur, hi = Math.min(sz.max, cur + room + 100) + 1;
+    while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (fits273(snap, k, i, mid)) lo = mid; else hi = mid; }
+    return lo;
+  } catch (_) { return cur; }
+}
+function sizes273(dr) {
+  const r = sizeRule(dr.front);
+  if (r.type === "fixed") return { fixed: true, list: r.list.slice() };
+  return { fixed: false, list: [3000, 3500, 4000].filter(v => v >= r.min && v <= r.max), min: r.min, max: r.max };
+}
+/* Ny bredd på en box. Bara den boxen ändras, raden blir Olika bredd. Får den inte plats ändras inget och kortet säger hur stor den kan bli. */
+function setW273(id, v) {
+  const dr = D.drawing, k = wallOf270(dr, id), m = k && modOf270(dr, id); if (!m) return;
+  v = Math.round(+v || 0); if (!(v > 0)) return;
+  const cur = boxW273(dr, m), nr = nrOf270(dr, id); if (v === cur) { st273.msg = null; cfgPanelRefresh(); return; }
+  const sz = sizes273(dr); if (!sz.fixed && (v < sz.min || v > sz.max)) { st273.msg = { id, t: `Boxen kan vara ${nb270(mm(sz.min))} till ${nb270(mm(sz.max))} mm bred med den här fronten.` }; cfgPanelRefresh(); return; }
+  const mx = boxMax273(dr, k, m);
+  if (v > mx) { st273.msg = { id, max: mx, t: `Box ${nr} kan bli högst ${nb270(mm(mx))} mm här utan att något annat flyttas. Vill du ha den bredare behöver stallet bli längre, eller en annan box smalare.` }; cfgPanelRefresh(); ph273("Rita: kort bredd får inte plats", { bredd: v, max: mx }); return; }
+  const d0 = D.drawing, before = JSON.stringify(d0), i = boxIdx273(d0, k, id), mode0 = (d0.cfg && d0.cfg[k] && d0.cfg[k].mode) || "lika";
+  st273.msg = null;
+  setBoxW(k, i, v);
+  const d2 = D.drawing;
+  if (rowEnd244(d2, k) > rowLen244(d2, k) + 1) { D.drawing = JSON.parse(before); S.sel177 = { t: "box", id }; st273.msg = { id, t: `Box ${nr} får inte plats med ${nb270(mm(v))} mm. Prova ett mindre mått.` }; saveD(); wizRefresh(); return; }
+  S.sel177 = { t: "box", id };
+  try { histFlush177(); } catch (_) {}
+  if (mode0 !== "per") toast(`${ROWNAME270(k)} har Olika bredd nu. De andra boxarna står kvar.`);
+  ph273("Rita: kort bredd", { bredd: v, rad: k });
+}
+function setDir273(id, right) {
+  const dr = D.drawing, o = layout(dr).find(x => !x.door && x.m && x.m.id === id); if (!o) return;
+  const f = o.f || dr.front, isRight = hingeTxt(o.k, o.m.dir, f).includes("höger");
+  if (isRight === right) return;
+  o.m.dir = o.m.dir === "H" ? "V" : "H"; D.ui.doorTouched = true; saveD(); wizRefresh();
+  try { histFlush177(); } catch (_) {}
+  ph273("Rita: kort boxdörr", { håll: right ? "höger" : "vänster" });
+}
+
+/* ---------- Korten ---------- */
+const chip273 = (attrs, on, txt) => `<button type="button" class="c273-c" ${attrs} aria-pressed="${on ? "true" : "false"}">${txt}</button>`;
+function head273(kind, title, sub) {
+  return `<div class="c273-top"><button type="button" class="c273-back" data-c273="back">‹ Hela stallet</button><button type="button" class="c273-done" data-c273="back">Klar ${svg("check", 15)}</button></div>
+  <p class="c273-k">Vald i ritningen · ${esc(kind)}</p><h2 class="c273-h">${esc(title)}</h2>${sub ? `<p class="c273-sub">${sub}</p>` : ""}`;
+}
+const sec273 = (lab, inner) => `<div class="c273-sec"><span class="c273-l">${esc(lab)}</span>${inner}</div>`;
+const small273 = t => `<p class="c273-s">${t}</p>`;
+
+function boxCard273(x) {
+  const dr = D.drawing, { k, m } = x, nr = nrOf270(dr, m.id), cur = boxW273(dr, m), sz = sizes273(dr), c = (dr.cfg && dr.cfg[k]) || {};
+  const o = layout(dr).find(q => !q.door && q.m && q.m.id === m.id), f = (o && o.f) || dr.front, right = o ? hingeTxt(o.k, m.dir, f).includes("höger") : false;
+  const dep = +m.d || 3500, deps = [3000, 3500, 4000];
+  const tos = ROWS244.filter(t => t !== k && hasBoxes270(dr, t)).sort((a, b) => (a === ({ N: "S", S: "N" }[k]) ? -1 : 0) - (b === ({ N: "S", S: "N" }[k]) ? -1 : 0)).slice(0, 2);
+  const msg = st273.msg && st273.msg.id === m.id ? st273.msg : null;
+  let w = sz.list.map(v => chip273(`data-c273w="${v}"`, v === cur, nb270(mm(v)))).join("");
+  if (!sz.fixed) w = `<div class="c273-cs">${w}</div><div class="c273-in"><label><input type="text" inputmode="numeric" data-c273win="${m.id}" value="${esc(mm(cur))}" aria-label="Box ${esc(String(nr))}, egen bredd i mm"><em>mm</em></label><span>Eget mått</span></div>`;
+  else w = `<div class="c273-cs">${w}</div>`;
+  if (msg) w += `<div class="c273-msg" role="alert"><span>${msg.t}</span>${msg.max && msg.max > cur ? `<button type="button" class="c273-b" data-c273w="${msg.max}">Gör den ${nb270(mm(msg.max))} mm</button>` : ""}</div>`;
+  else if (c.mode !== "per") w += `<div class="c273-info"><b>i</b><span>Ändrar du bredden går ${esc(ROWNAME270(k))} över till <b>Olika bredd</b>. De andra boxarna står kvar där de står. Det som blir över syns som ledig plats.</span></div>`;
+  const d = `<div class="c273-cs">${deps.map(v => chip273(`data-sd="${k}" data-v="${v}"`, v === dep, nb270(mm(v)))).join("")}</div><div class="c273-in"><label><input type="text" inputmode="numeric" data-sdin="${k}" value="${deps.includes(dep) ? "" : esc(mm(dep))}" placeholder="t.ex. 3600" aria-label="Eget boxdjup i mm för ${esc(ROWNAME270(k))}"><em>mm</em></label><span>Eget djup</span></div>`;
+  const dirLab = f === "optimal" ? "Boxdörren skjuts åt" : "Boxdörren är hängd åt";
+  return head273("Box", `Box ${nr}`, `${esc(ROWNAME270(k))} · invändigt ${nb270(mm(cur))} × ${nb270(mm(dep))} mm`)
+    + `<button type="button" class="c273-row" data-c273="row" data-k="${k}">Ändra hela ${esc(ROWNAME270(k))} ›</button>`
+    + sec273(free246(dr) ? "Bredd, invändigt" : "Bredd", w)
+    + sec273(`Djup, hela ${ROWNAME270(k)}`, d + small273(`Djupet gäller alla boxar på ${esc(ROWNAME270(k))}.`))
+    + sec273(dirLab, `<div class="c273-cs">${chip273(`data-c273dir="L"`, !right, "Vänster")}${chip273(`data-c273dir="R"`, right, "Höger")}</div>`)
+    + `<div class="c273-bs">${tos.map(t => `<button type="button" class="c273-b" data-c273mv="${t}">${svg("chev", 14)} Flytta till ${esc(ROWNAME270(t))}</button>`).join("")}<button type="button" class="c273-b red" data-c273del="box">× Ta bort box</button></div>`
+    + small273((tos.length ? "Du kan också dra boxen dit du vill ha den i ritningen." : "Du kan också dra boxen längs väggen i ritningen.") + (free246(dr) ? " Måtten är invändiga. Mellanvägg och front är 50&nbsp;mm." : ""));
+}
+function roomCard273(x) {
+  const dr = D.drawing, { k, m } = x, key = m.xk || m.name;
+  let fields = ""; try { fields = extraFind(dr, key) ? xFields(key, m) : ""; } catch (_) {}
+  return head273("Rum", m.name || "Rummet", `${esc(ROWNAME270(k))} · ${nb270(mm(inW246(dr, m)))} × ${nb270(mm(+m.d || 3500))} mm`)
+    + (fields ? `<div class="c273-x">${fields}</div>` : "")
+    + `<div class="c273-bs"><button type="button" class="c273-b red" data-c273del="room">× Ta bort ${esc(String(m.name || "rummet").toLowerCase())}</button></div>`
+    + small273("Du kan också flytta rummet i ritningen, eller dra i kanten för att göra det större eller mindre.");
+}
+function doorCard273(x) {
+  const dr = D.drawing, { k, m } = x;
+  let fields = ""; try { fields = m.xk && extraFind(dr, m.xk) ? xFields(m.xk, m) : ""; } catch (_) {}
+  return head273("Ytterdörr", "Ytterdörr", `${esc(ROWNAME270(k))} · ${nb270(mm(+m.w || 0))} mm`)
+    + (fields ? `<div class="c273-x">${fields}</div>` : "")
+    + `<div class="c273-bs"><button type="button" class="c273-b red" data-c273del="door">× Ta bort dörren</button></div>`
+    + small273("Dörren kan stå var som helst, även framför en box eller ett rum.");
+}
+function winCard273(x) {
+  const dr = D.drawing, { k, m, i } = x, inBox = m.box && dr.winBox;
+  return head273("Fönster", `Fönster ${i + 1}`, `${esc(ROWNAME270(k))} · ${nb270(mm(Math.round(+m.p || 0)))} mm från början`)
+    + (inBox ? small273("Fönstret sitter mitt i boxen och följer med om boxen flyttas. Vill du inte ha fönster i varje box stänger du av det under Fönster.")
+      : `<div class="c273-bs"><button type="button" class="c273-b red" data-c273del="win">× Ta bort fönstret</button></div>` + small273("Dra fönstret i ritningen dit det sitter."))
+    + sec273("Anteckning om fönster (valfritt)", `<textarea class="input" data-dpath="drawing.winNote" rows="2" maxlength="300" placeholder="Önskad storlek och modell, t.ex. valvat eller rakt fönster, med eller utan spröjs">${esc(dr.winNote || "")}</textarea>`)
+    + small273("Fönstren följer med till Tillval. Ungefärligt räcker, vi stämmer av innan något tillverkas.");
+}
+
+/* Sätter in eller tar bort kortet. Körs efter varje ritning av panelen. */
+function card273() {
+  try {
+    const old = document.getElementById("card273"), step = document.querySelector("#wizscroll .wiz-step"), sc = document.getElementById("wizscroll");
+    const x = on273() ? sel273() : null;
+    if (!x || !step) {
+      if (old) old.remove();
+      document.querySelectorAll("#wizscroll .wiz-step.c273on").forEach(e => e.classList.remove("c273on"));
+      if (st273.key && sc && st273.y != null) sc.scrollTop = st273.y;
+      st273.key = ""; st273.y = null; st273.msg = null;
+      return;
+    }
+    if (x.t !== "box" || (st273.msg && st273.msg.id !== x.m.id)) st273.msg = null;
+    const key = x.t + ":" + x.m.id, html = x.t === "box" ? boxCard273(x) : x.t === "room" ? roomCard273(x) : x.t === "door" ? doorCard273(x) : winCard273(x);
+    const fresh = key !== st273.key;
+    if (fresh && !st273.key && sc) st273.y = sc.scrollTop;
+    let el = old && old.parentElement === step ? old : null;
+    if (!el) { if (old) old.remove(); el = document.createElement("div"); el.id = "card273"; el.className = "card273"; el.setAttribute("role", "group"); const mini = step.querySelector(":scope > .mini"); if (mini) mini.insertAdjacentElement("afterend", el); else step.prepend(el); }
+    const act = document.activeElement, focusKey = act && el.contains(act) ? [...act.attributes].filter(a => a.name.startsWith("data-")).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "";
+    el.setAttribute("aria-label", `${KIND273[x.t]} vald i ritningen`);
+    el.innerHTML = html;
+    step.classList.add("c273on");
+    if (fresh) { if (sc) sc.scrollTop = 0; el.classList.remove("in273"); void el.offsetWidth; el.classList.add("in273"); ph273("Rita: kort öppnat", { typ: x.t, sida: cfgPgKey() }); }
+    else if (focusKey) { const f = el.querySelector(focusKey); if (f && f.tagName !== "INPUT" && f.tagName !== "TEXTAREA") f.focus({ preventScroll: true }); }
+    st273.key = key;
+  } catch (_) {}
+}
+/* Ytterdörren: första trycket väljer dörren och visar kortet. Trycker man på en dörr som redan är vald byter den
+   hängning som förut. Då ändras aldrig något bara för att man ville titta på dörren. */
+window.addEventListener("pointerdown", () => { try { st273.pre = selKey177(); } catch (_) { st273.pre = ""; } }, true);
+{ const _dh273 = doorHingeable244; doorHingeable244 = function () { return st273.noFlip ? false : _dh273.apply(this, arguments); }; }
+{ const _ed273 = enableDrag; enableDrag = function (host, getDr, onLive, onEnd) {
+  _ed273(host, getDr, onLive, onEnd); if (!host) return;
+  const pd = host.onpointerdown, pu = host.onpointerup; let first = false;
+  host.onpointerdown = e => { const de = e.target.closest && e.target.closest("[data-door]"); first = !!(de && on273() && st273.pre !== "door:" + de.dataset.door); return pd && pd.call(host, e); };
+  host.onpointerup = e => { st273.noFlip = first; first = false; try { return pu && pu.call(host, e); } finally { st273.noFlip = false; } };
+}; }
+function hint273() { try { const w = document.getElementById("wiz"); if (!w) return; const tw = document.createTreeWalker(w, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) if (n.nodeValue.includes("Tryck på dörren för att byta hängning.")) n.nodeValue = n.nodeValue.replace("Tryck på dörren för att byta hängning.", "Tryck på dörren för att ändra mått och hängning."); } catch (_) {} }
+
+/* Den gamla boxrutan från v270 ersätts av kortet. */
+card270 = function () { const o = document.getElementById("card270"); if (o) o.remove(); };
+/* Byter man sida (Nästa, Tillbaka, stegen överst) släpps det valda, så att nästa sida visas som vanligt. */
+{ const _rw273 = renderWiz; renderWiz = function () {
+  try { const pg = (wizPages()[S.wizStep || 0] || {}).key; if (st273.pg && pg !== st273.pg) { S.sel177 = null; st273.key = ""; st273.y = null; st273.msg = null; st273.row = null; } st273.pg = pg; } catch (_) {}
+  const r = _rw273.apply(this, arguments); card273(); hint273(); return r; }; Object.keys(_rw273).forEach(k => { try { renderWiz[k] = _rw273[k]; } catch (_) {} }); }
+{ const _cr273 = cfgPanelRefresh; cfgPanelRefresh = function () { const r = _cr273.apply(this, arguments); card273(); return r; }; }
+
+function back273() { S.sel177 = null; st273.msg = null; st273.row = null; S.selRedraw244 = 1; cfgPanelRefresh(); }
+/* "Ändra hela raden" och A/B i ritningen: öppnar raden i panelen och visar den i ritningen. */
+function openRow273(k) {
+  S.sel177 = null; st273.msg = null;
+  const ab = k === "W" || k === "E" ? "G" : k;
+  if (cfgPgKey() !== "boxA") { try { st273.y = null; st273.key = ""; wizJump("s-boxA"); } catch (_) {} }
+  if (ab === "S" && abSame()) D.ui.bsame = 0;
+  D.ui.bopen = ab; st273.row = { k, t: Date.now() }; st273.y = null; st273.key = "";
+  saveD(); wizRefresh();
+  setTimeout(() => { try { const h = document.querySelector(`#wiz .abside.on`); if (h) { h.scrollIntoView({ block: "start", behavior: "smooth" }); h.classList.remove("hi273"); void h.offsetWidth; h.classList.add("hi273"); } } catch (_) {} }, 60);
+  ph273("Rita: hela raden", { rad: k });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#card273 [data-c273],#card273 [data-c273w],#card273 [data-c273dir],#card273 [data-c273mv],#card273 [data-c273del]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const x = sel273(); const d = b.dataset;
+  if (d.c273 === "back") { back273(); return; }
+  if (!x) { back273(); return; }
+  if (d.c273 === "row") { openRow273(x.k); return; }
+  if (d.c273w) { setW273(x.m.id, +d.c273w); return; }
+  if (d.c273dir) { setDir273(x.m.id, d.c273dir === "R"); return; }
+  if (d.c273del) { if (x.t === "box") delBox270(x.m.id); else delItem177(x.t, x.m.id); return; }
+  if (d.c273mv) {
+    const dr = D.drawing, to = d.c273mv, from = x.k, o = layout(dr).find(q => !q.door && q.m.id === x.m.id); if (!o) return;
+    const u = (to === "N" || to === "S") && (from === "N" || from === "S") ? o.start + (+o.m.w) / 2 - wallBase(dr, to) : rowLen244(dr, to) - 1;
+    moveAsk270(x.m.id, to, u, JSON.stringify(dr));
+  }
+}, true);
+/* Eget mått: Enter eller när man lämnar fältet. */
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.c273win) return;
+  e.stopPropagation();
+  let v = +String(t.value).replace(/\s/g, "").replace(",", "."); if (v > 0 && v < 20) v *= 1000;
+  if (v > 0) setW273(t.dataset.c273win, v); else cfgPanelRefresh();
+}, true);
+document.addEventListener("keydown", e => {
+  const t = e.target; if (e.key === "Enter" && t && t.dataset && t.dataset.c273win) { e.preventDefault(); t.blur(); }
+}, true);
+
+/* A och B i ritningen går att trycka på (bara i steget Boxar). Raden som öppnas lyser upp en stund. */
+{ const _pp273 = planPretty; planPretty = function (dr, o) {
+  let s = _pp273.apply(this, arguments);
+  try {
+    o = o || {};
+    if (o.paint || !dr || !dr.walls || dr !== D.drawing || cfgPgKey() !== "boxA") return s;
+    const out = [];
+    s = s.replace(/<circle cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"[^>]*?(?:\/>|><\/circle>)\s*<text[^>]*>(A|B)<\/text>/g, (all, cx, cy, r, L) => {
+      out.push(`<circle class="row273" data-row273="${L === "A" ? "N" : "S"}" cx="${cx}" cy="${cy}" r="${(+r * 1.9).toFixed(1)}" fill="transparent" role="button" aria-label="Ändra hela Långsida ${L}" style="cursor:pointer"><title>Ändra hela Långsida ${L}</title></circle>`);
+      return all;
+    });
+    const R = st273.row;
+    if (R && Date.now() - R.t < 2600 && !S.sel177) {
+      const L = layout(dr).filter(q => !q.door && q.k === R.k && q.m && (q.m.t === "box" || q.m.t === "room"));
+      if (L.length) {
+        const P = []; L.forEach(q => { const w = +q.m.w || 0, d = +q.m.d || 3500; [[0, 0], [w, 0], [w, d], [0, d]].forEach(p => P.push(q.tf(...p))); });
+        const xs = P.map(p => p[0]), ys = P.map(p => p[1]), F = Math.max(1, Math.max(dr.L, dr.W) / 11000);
+        const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+        out.push(`<rect class="rowhi273" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="${60 * F}" fill="#d8b257" fill-opacity=".14" stroke="#d8b257" stroke-width="${40 * F}" pointer-events="none"/>`);
+      }
+    }
+    if (out.length) { const j = s.lastIndexOf("</svg>"); if (j > 0) s = s.slice(0, j) + out.join("") + s.slice(j); }
+  } catch (_) {}
+  return s;
+}; }
+document.addEventListener("pointerdown", e => {
+  const c = e.target.closest && e.target.closest("#cfgcanvas [data-row273]");
+  if (!c) { if (st273.row && e.target.closest && e.target.closest("#cfgcanvas")) st273.row = null; return; }
+  if (e.button > 0) return;
+  e.preventDefault(); e.stopPropagation();
+  openRow273(c.dataset.row273);
+}, true);
+/* Raden slutar lysa av sig själv. */
+setInterval(() => { try { if (st273.row && Date.now() - st273.row.t > 2700) { st273.row = null; if (cfgPgKey() === "boxA" && !document.querySelector("#cfgcanvas.dragging")) cfgPanelRefresh(); } } catch (_) {} }, 700);
+
+{ const st = document.createElement("style"); st.textContent = `
+#wizscroll .wiz-step.c273on>:not(#card273):not(.mini){display:none!important}
+#wiz .card273{background:#fff;border:2px solid #23412a;border-radius:18px;padding:16px 18px 18px;margin:4px 0 16px;display:flex;flex-direction:column;gap:16px}
+#wiz .card273.in273{animation:in273 .22s ease-out}
+@keyframes in273{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#wiz .card273 .c273-top{display:flex;align-items:center;gap:10px}
+#wiz .card273 .c273-back{border:0;background:none;padding:6px 2px;font:700 15px Lato,system-ui,sans-serif;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#wiz .card273 .c273-done{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:#d8b257;color:#23412a;font:700 15px Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .card273 .c273-done:hover{background:#cfa647}
+#wiz .card273 .c273-k{margin:0 0 -10px;font:700 11.5px Lato,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f}
+#wiz .card273 .c273-h{margin:0;font:500 34px/1.05 "EB Garamond",Georgia,serif;color:#23412a}
+#wiz .card273 .c273-sub{margin:-10px 0 0;font-size:15px;color:#5d665e}
+#wiz .card273 .c273-row{align-self:flex-start;border:0;border-radius:999px;background:#f1ece0;padding:9px 15px;font:700 14.5px Lato,system-ui,sans-serif;color:#23412a;cursor:pointer}
+#wiz .card273 .c273-row:hover{background:#e8e0cd}
+#wiz .card273 .c273-sec{display:flex;flex-direction:column;gap:9px}
+#wiz .card273 .c273-l{font:700 12px Lato,system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#5d665e}
+#wiz .card273 .c273-cs{display:flex;gap:8px;flex-wrap:wrap}
+#wiz .card273 .c273-c{min-height:44px;padding:0 17px;border-radius:999px;border:1.5px solid #cfc6b4;background:#fff;color:#23412a;font:700 15.5px Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .card273 .c273-c:hover{border-color:#23412a}
+#wiz .card273 .c273-c[aria-pressed="true"]{background:#23412a;border-color:#23412a;color:#fff}
+#wiz .card273 .c273-in{display:flex;align-items:center;gap:12px}
+#wiz .card273 .c273-in label{display:inline-flex;align-items:center;gap:6px;width:160px;border:1.5px solid #23412a;border-radius:12px;background:#fff;padding:0 12px}
+#wiz .card273 .c273-in input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:700 16px Lato,system-ui,sans-serif;color:#23412a;outline:none}
+#wiz .card273 .c273-in label:focus-within{box-shadow:0 0 0 3px rgba(216,178,87,.55)}
+#wiz .card273 .c273-in em{font-style:normal;font-size:13px;color:#6b7268}
+#wiz .card273 .c273-in>span{font-size:14px;color:#5d665e}
+#wiz .card273 .c273-info{display:flex;gap:9px;align-items:flex-start;background:#fff6df;border:1px solid #ecd9a4;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;color:#5b4a1c}
+#wiz .card273 .c273-info>b{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #8a6a1f;display:grid;place-items:center;font:700 12px/1 Georgia,serif;color:#8a6a1f}
+#wiz .card273 .c273-msg{display:flex;flex-direction:column;align-items:flex-start;gap:10px;background:#fbeceb;border:1px solid #e4b7b4;border-radius:12px;padding:11px 13px;font-size:14.5px;line-height:1.45;color:#6d2522}
+#wiz .card273 .c273-bs{display:flex;gap:8px;flex-wrap:wrap}
+#wiz .card273 .c273-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #23412a;background:#fff;color:#23412a;font:700 15px Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .card273 .c273-b:hover{background:#f6efe0}
+#wiz .card273 .c273-b.red{border-color:#cfc6b4;color:#8f2f2c}
+#wiz .card273 .c273-b.red:hover{border-color:#8f2f2c;background:#fff}
+#wiz .card273 .c273-s{margin:0;font-size:14px;line-height:1.45;color:#5d665e}
+#wiz .card273 .c273-x .xfields{border-top:0;margin-top:0;padding-top:0}
+#wiz .card273 textarea{width:100%;box-sizing:border-box}
+#wiz .card273 :focus-visible{outline:none;box-shadow:0 0 0 3px rgba(216,178,87,.7)}
+#wiz .abside.hi273{animation:hi273 1.6s ease-out}
+@keyframes hi273{0%,40%{box-shadow:0 0 0 4px rgba(216,178,87,.9)}100%{box-shadow:0 0 0 0 rgba(216,178,87,0)}}
+#cfgcanvas .row273:hover{fill:rgba(216,178,87,.25)}
+@media (prefers-reduced-motion:reduce){#wiz .card273.in273,#wiz .abside.hi273{animation:none}}
+`; document.head.appendChild(st); }
 
 </script>
 
