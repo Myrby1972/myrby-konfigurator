@@ -3067,6 +3067,8 @@ body.q255-open{overflow:hidden}
 #wiz .klar261-g input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:5px 9px;border-radius:10px;border:1.5px solid #e0cf9d;background:#fff;font:italic 1rem "EB Garamond",Georgia,serif;color:#3d2c0c}
 #wiz .klar261-g input:focus{outline:none;border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.25)}
 #wiz .klar259-v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#wiz .forv277{display:flex;align-items:flex-start;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#f0f5ef;color:#23412a;font-size:.95rem;line-height:1.4}
+#wiz .forv277 svg{flex:none;margin-top:2px;color:#3b7248}
 .pubmodal .k276{display:flex;flex-direction:column;gap:12px}
 .pubmodal .k276-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pubmodal .k276-f{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:700;font-size:.95rem;color:#23412a}
@@ -4428,7 +4430,7 @@ function sumHTML(){const dr=D.drawing,sp=D.spec||{},pr=D.project||{},stall=D.ui.
     C.push(card("Stallet",[row("Mått",D.ui.measured||D.ui.mchoice==="ja"?`${mm(dr.L)} × ${mm(dr.W)} mm, takhöjd ${mm(dr.ceil)} mm`:"Vi tar måtten tillsammans","s-matt"),row("Ingångar",SR["Ingångar"]||"","s-ing")]));
     {const tot=lay.filter(o=>o.m.t==="box").length,CI=cornerInfo(dr).filter(c=>c.on||c.gon),cn=CI.map(c=>{const o=lay.find(o=>!o.door&&(c.on?(o.k===c.row&&o.i===c.rIdx):(o.k===c.g&&o.i===c.gIdx)));return o?`Box ${o.nr} tar hörnet ${CORNER_TXT[c.key]}`:""}).filter(Boolean);
       C.push(card("Boxar",[row("Totalt",`${tot} ${tot===1?"box":"boxar"}`,"s-boxA"),row("Långsida A",ws("N"),"s-boxA"),row("Långsida B",ws("S"),"s-boxA"),...(bx("W").length?[row("Gavel vänster",ws("W"),"s-boxA")]:[]),...(bx("E").length?[row("Gavel höger",ws("E"),"s-boxA")]:[]),...(cn.length?[row("Hörnboxar",cn.join(", "),"s-boxA")]:[]),row("Fönster",SR["Fönster"]||"","s-win")]))}
-    C.push(card("Front",[row("Front",fr||(D.ui.frontUnsure?"Myrby föreslår":""),"s-front")]));
+    C.push(card("Front",[row("Front",fr&&D.ui.forvald277&&!isPublic()?fr+" (förvald, kunden har inte valt)":fr||(D.ui.frontUnsure?"Myrby föreslår":""),"s-front")]));
     C.push(card("Utförande",[row("Mellanvägg",SR["Mellanvägg"]||"","p-vagg"),row("Fyllning",SR["Fyllning"]||"","p-fyll"),row("Yta",SR["Ytbehandling"]||"","p-yta"),row("Stolpar",SR["Stolpar"]||"","p-stolpe"),row("Dekorbräda",SR["Dekorbräda"]||"","p-dekor")]));
     C.push(card("Rum",[row("Rum",rooms.join(", "),"s-extra"),row("Ventilation",vent,"s-vent"),row("Bilder och hästnamn",extra,"d-mer")]))}
   const more=(D.items||[]).filter(i=>!stall||!["fronter","mellan"].includes(prod(i.product)?.cat)).map(i=>prodName(i.product)).filter(Boolean);
@@ -4585,10 +4587,11 @@ function wizScreens(){
      <div class="movetip">${svg("move",22)}<span><b>Dra fönstret dit det sitter</b>Fler fönster? Tryck på knappen Lägg till ett fönster.</span></div>
      <div class="xlist"><div class="xrow ${dr.winBox?"on":""}"><button type="button" class="xtog" data-winbox="1" aria-pressed="${!!dr.winBox}"><span class="tick">${svg("check",14)}</span><b>Ett fönster i varje box</b></button><span class="xdef">mitt på boxens yttervägg</span></div></div>${winList()}
      <button type="button" class="skipcard" data-wskip="1"><span><b>Hoppa över fönstren</b><small>Du kan lägga till dem senare.</small></span>${svg("chev",18)}</button>`},
-   {id:"s-front",pg:"front",sec:"Front",sub:"Front",html:()=>`<h2>Vilken front gillar du?</h2><p class="lead">Fronten är boxens ansikte mot stallgången. Välj den du gillar. Du kan alltid byta senare.</p>
+   {id:"s-front",pg:"front",sec:"Front",sub:"Front",html:()=>`${(forval277(),"")}<h2>Vilken front gillar du?</h2><p class="lead">Fronten är boxens ansikte mot stallgången. Välj den du gillar. Du kan alltid byta senare.</p>
+     ${D.ui.forvald277&&!fmixOn()?`<p class="hintline forv277">${svg("check",16)}<span><b>Optimal är förvald</b>, vår mest sålda front. Tryck på en annan om du vill byta.</span></p>`:""}
      ${D.drawing?`<div class="seg fx-mode"><button type="button" class="opt" data-fmode="1" aria-pressed="${!fmixOn()}">Samma front överallt</button><button type="button" class="opt" data-fmode="2" aria-pressed="${fmixOn()}">Blanda olika fronter</button></div>`:""}
      ${fmixOn()?`<p class="hintline">${fmixList().length<2?`Du har <b>${esc(prod(fmixList()[0])?.name||"")}</b>. Välj nu fronten du vill blanda med.`:"Fler fronter? Tryck på dem. Tryck igen för att ta bort."}</p>`:""}
-     <div class="fgal">${FRONTS().filter(p=>true||D.ui.moreF||fmixOn()||["optimal","baryard","janslund","faro"].includes(p.id)||p.id===f).map(p=>{const r=sizeRule(p.id),mx=fmixOn(),on=mx?fmixList().includes(p.id):f===p.id;return `<button type="button" class="fgi" ${mx?`data-fmixpick="${p.id}"`:`data-pick1="spec.front" data-v="${p.id}"`} aria-pressed="${on}" ${mx&&on?`style="--fc:${fmixColor(p.id)}"`:""}>${mx&&on?`<span class="fx-cnt" style="background:${fmixColor(p.id)}">${(fmixCounts()[p.id]||0)===1?"1 box":(fmixCounts()[p.id]||0)+" boxar"}</span>`:""}<span class="fgimg" ${ph(img(p.id))}></span>${ib(p.id)}${badge(p.id)}<span class="fgt"><b>${esc(p.name)}</b><small>${esc(frontFrom(p.id)||BENEFIT.front[p.id]||"")}</small></span><span class="fgtag">${r.type==="fixed"?"Fasta storlekar":"Valfri längd"}</span>${!mx&&!on?frontFitNote(p.id):""}<span class="bo-ck">${svg("check",16)}</span></button>${!mx&&on?doorPop(FRONTS().filter(p=>true).findIndex(x=>x.id===p.id)):""}`}).join("")}${fmixOn()?"":frontUnsureCard()}</div>${fmixOn()?doorBox():""}${fmixOn()?`<div class="fx-hint">${svg("check",16)}<span><b>Fördela direkt i ritningen</b><br>Markera en front och tryck på boxarna i ritningen. Du ser resultatet direkt.</span></div><div class="mob-fx">${fmixPanel()}</div>`:""}`},
+     <div class="fgal">${FRONTS().filter(p=>true||D.ui.moreF||fmixOn()||["optimal","baryard","janslund","faro"].includes(p.id)||p.id===f).map(p=>{const r=sizeRule(p.id),mx=fmixOn(),on=mx?fmixList().includes(p.id):(D.spec||{}).front===p.id;return `<button type="button" class="fgi" ${mx?`data-fmixpick="${p.id}"`:`data-pick1="spec.front" data-v="${p.id}"`} aria-pressed="${on}" ${mx&&on?`style="--fc:${fmixColor(p.id)}"`:""}>${mx&&on?`<span class="fx-cnt" style="background:${fmixColor(p.id)}">${(fmixCounts()[p.id]||0)===1?"1 box":(fmixCounts()[p.id]||0)+" boxar"}</span>`:""}<span class="fgimg" ${ph(img(p.id))}></span>${ib(p.id)}${badge(p.id)}<span class="fgt"><b>${esc(p.name)}</b><small>${esc(frontFrom(p.id)||BENEFIT.front[p.id]||"")}</small></span><span class="fgtag">${r.type==="fixed"?"Fasta storlekar":"Valfri längd"}</span>${!mx&&!on?frontFitNote(p.id):""}<span class="bo-ck">${svg("check",16)}</span></button>${!mx&&on?doorPop(FRONTS().filter(p=>true).findIndex(x=>x.id===p.id)):""}`}).join("")}${fmixOn()?"":frontUnsureCard()}</div>${fmixOn()?doorBox():""}${fmixOn()?`<div class="fx-hint">${svg("check",16)}<span><b>Fördela direkt i ritningen</b><br>Markera en front och tryck på boxarna i ritningen. Du ser resultatet direkt.</span></div><div class="mob-fx">${fmixPanel()}</div>`:""}`},
    {id:"p-vagg",pg:"vagg",sec:"Utförande",sub:"Mellanvägg",auto:true,done:()=>!!sp.wall&&!wmixOn()&&sp.wall!=="egen",html:()=>{const mx=wmixOn(),WL=wmixList(),wc=wmixCounts(),card=(id,inner)=>{const on=mx?WL.includes(id):sp.wall===id;return `<button type="button" class="fgi" ${mx?`data-wmixpick="${id}"`:`data-pick1="spec.wall" data-v="${id}"`} aria-pressed="${on}" ${mx&&on?`style="--fc:${wmixColor(id)}"`:""}>${mx&&on?`<span class="fx-cnt" style="background:${wmixColor(id)}">${wc[id]||0} st</span>`:""}${inner}<span class="bo-ck">${svg("check",16)}</span></button>`};
      return `<h2>Hur ska mellanväggarna vara?</h2><p class="lead">Mellan boxarna. Galler låter hästarna se varandra, tät vägg ger lugn.</p>
      ${D.drawing?`<div class="seg fx-mode"><button type="button" class="opt" data-wmode="1" aria-pressed="${!mx}">Samma vägg överallt</button><button type="button" class="opt" data-wmode="2" aria-pressed="${mx}">Blanda olika väggar</button></div>`:""}
@@ -6132,7 +6135,7 @@ document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.d3sizein&&t.dataset.d3sizein.startsWith("w-box:")&&!t.closest("#drw2")){const [,k,i]=t.dataset.d3sizein.split(":");const raw=Math.round(+String(t.value).replace(/\s/g,""));if(raw>0)setBoxW(k,+i,raw);return}
   if(t.dataset.sdin){let n=+String(t.value).replace(/\s/g,"").replace(",",".");if(n>0&&n<20)n*=1000;if(n>0)setBoxD(t.dataset.sdin,Math.round(n));else wizRefresh();return}
   if(t.dataset.sxdin){const m=extraMod(D.drawing,t.dataset.sxdin),v=+String(t.value).replace(/\s/g,"");if(m&&v>0){m.d=Math.max(1500,Math.min(6000,Math.round(v)));m.dset=true;saveD()}wizRefresh();return}
-  if(t.matches&&t.matches("[data-vfront]")){D.spec=D.spec||{};D.spec.front=t.value;D.ui.chosen=D.ui.chosen||{};syncSpec();saveD();wizRefresh();return}
+  if(t.matches&&t.matches("[data-vfront]")){D.spec=D.spec||{};D.spec.front=t.value;D.ui.chosen=D.ui.chosen||{};delete D.ui.forvald277;syncSpec();saveD();wizRefresh();return}
   if(t.dataset.sxpos){const v=+String(t.value).replace(/\s/g,"");if(v>=0){setDoorFrom244(D.drawing,t.dataset.sxpos,v);saveD()}wizRefresh();return}
   if(t.dataset.sxwin){const v=+String(t.value).replace(/\s/g,"");if(v>0){setExtraW(D.drawing,t.dataset.sxwin,cc246(D.drawing,extraMod(D.drawing,t.dataset.sxwin),v));saveD()}wizRefresh();return}
   if(t.id==="wcatsel"){wizCat=t.value;wizRefresh();return}
@@ -6296,7 +6299,7 @@ function publicLines(d){
   if(d.ui?.kind==="stall"){
     L.push(["#","Stallinredning"]);add("Ritning nr",d.ui?.ritnr);
     const fr=d.drawing&&typeof fmixOn==="function"&&fmixOn()&&fmixList().length>1?fmixList().map(id=>prod(id)?.name).filter(Boolean).join(" + "):prod(sp.front)?.name;
-    add("Front",fr);
+    add("Front",fr&&d.ui?.forvald277?fr+" (förvald, kunden har inte valt)":fr);
     try{specRows(sp,d.drawing).forEach(([k,v])=>add(k,v))}catch(e){}
     if(d.drawing){const dr=d.drawing;
       add("Stallets innermått",`${mm(dr.L)} × ${mm(dr.W)} mm, takhöjd ${mm(dr.ceil)} mm`);
@@ -6646,7 +6649,13 @@ document.addEventListener("input",e=>{const f=e.target&&e.target.closest&&e.targ
 /* 7) Fronten: ett val krävs, eller "Vet inte än, Myrby föreslår". */
 function frontUnsureCard(){const on=!!D.ui.frontUnsure&&!(D.spec||{}).front;return `<button type="button" class="fgi fgi-unsure" data-frontunsure aria-pressed="${on}"><span class="fgimg fgq">?</span><span class="fgt"><b>Vet inte än</b><small>Myrby föreslår en front som passar ditt stall</small></span><span class="bo-ck">${svg("check",16)}</span></button>`}
 const frontChosen174=()=>!!((D.spec||{}).front||D.ui.frontUnsure||(typeof fmixOn==="function"&&fmixOn()&&fmixList().length));
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-frontunsure],[data-pick1='spec.front'],[data-fmixpick],[data-vfpick],[data-d3s='front'],[data-wnext]");if(!t)return;
+/* v277 (Carl 5/12): på hemsidan är Optimal förvald när kunden kommer till Front utan front. D.ui.forvald277 märker att kunden
+   inte har valt själv; märket står i förfrågan och Säljportalen tills kunden trycker på en front, Blanda eller Vet inte än.
+   Samma väg som ett val (spec.front, fronter ur items, syncSpec), men D.ui.chosen.front sätts inte. */
+function forval277(){try{if(!isPublic()||!D||!D.ui||D.ui.kind!=="stall"||!D.drawing||frontChosen174())return;
+  D.spec=D.spec||{};D.spec.front="optimal";D.ui.forvald277=true;D.items=(D.items||[]).filter(i=>prod(i.product)?.cat!=="fronter");syncSpec();saveD()}catch(_){}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-frontunsure],[data-pick1='spec.front'],[data-fmixpick],[data-vfpick],[data-d3s='front'],[data-fmode='2'],[data-wnext]");if(!t)return;
+  if(!t.matches("[data-wnext]")&&D.ui&&D.ui.forvald277){delete D.ui.forvald277;try{document.querySelector("#wiz .forv277")?.remove()}catch(_){}}
   if(t.matches("[data-frontunsure]")){e.preventDefault();e.stopPropagation();D.ui.frontUnsure=true;D.spec=D.spec||{};D.spec.front="";D.items=(D.items||[]).filter(i=>prod(i.product)?.cat!=="fronter");D.ui.fmixOn=false;document.querySelector("#wiz .fneed")?.remove();saveD();wizRefresh();return}
   if(t.matches("[data-wnext]")){let key="";try{key=(wizPages()[S.wizStep]||{}).key}catch(_){}if(key==="front"&&D.ui.kind==="stall"&&!frontChosen174()){e.preventDefault();e.stopImmediatePropagation();const g=document.querySelector("#wiz .fgal");if(g){let p=document.querySelector("#wiz .fneed");if(!p){p=document.createElement("p");p.className="fneed";p.setAttribute("role","alert");g.insertAdjacentElement("beforebegin",p)}p.textContent="Välj en front, eller tryck på ”Vet inte än” så föreslår vi en.";p.scrollIntoView({block:"center",behavior:"smooth"})}return}return}
   D.ui.frontUnsure=false},true);
@@ -7084,7 +7093,7 @@ async function fqEncode(o){const raw=new TextEncoder().encode(JSON.stringify(o))
   return "j"+b64u.enc(raw)}
 function fqToken(s){const m=/forfragan=([A-Za-z0-9_\-]+)/.exec(s||"");return m?m[1]:""}
 function fqMountTxt(v){return {"Ja":"Myrby monterar","Nej":"Monterar själva","Vet ej":"Montering: vet inte än"}[v]||""}
-function fqSummary(d){try{const dr=d&&d.drawing,bx=dr?layout(dr).filter(o=>o.m.t==="box").length:0,f=prod((d.spec||{}).front)?.name||"",pr=d.project||{};
+function fqSummary(d){try{const dr=d&&d.drawing,bx=dr?layout(dr).filter(o=>o.m.t==="box").length:0,f=(prod((d.spec||{}).front)?.name||"")+((d.ui||{}).forvald277&&(d.spec||{}).front?" (förvald)":""),pr=d.project||{};
   return [bx?bx+" boxar"+(f?" "+f:""):f,dr?`${(dr.L/1000).toLocaleString("sv-SE")} × ${(dr.W/1000).toLocaleString("sv-SE")} m`:"",fqMountTxt(pr.mount),pr.when?"klart "+String(pr.when).toLowerCase():""].filter(Boolean).join(" · ")}catch(_){return ""}}
 
 /* ---------- Hemsidan: kort mejl med länk ---------- */
