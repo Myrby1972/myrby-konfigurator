@@ -2731,6 +2731,9 @@ html.sending239 .wiz-foot button:not([data-wsend]){pointer-events:none;opacity:.
 #wiz .send252-t b{font-size:.98rem;color:#23412a}
 #wiz .send252-t small{font-size:.92rem;color:#3d4a3e}
 #wiz .ort252 em{font-style:normal;font-weight:400;color:#6b7268}
+#wiz .trygg276{list-style:none;margin:6px 0 0;padding:12px 14px;border-radius:14px;background:#f0f5ef;display:flex;flex-direction:column;gap:6px}
+#wiz .trygg276 li{display:flex;align-items:flex-start;gap:8px;font-size:.95rem;line-height:1.4;color:#23412a;font-weight:700}
+#wiz .trygg276 svg{flex:none;margin-top:3px;color:#3b7248}
 #wiz .priv252{margin:4px 0 0;padding-top:14px;border-top:1px solid #e9e2d2;font-size:.92rem;line-height:1.45;color:#5d665e}
 #wiz .priv252 a{color:#23412a}
 #wiz .wiz-foot.has-esc252{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
@@ -3064,6 +3067,21 @@ body.q255-open{overflow:hidden}
 #wiz .klar261-g input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:5px 9px;border-radius:10px;border:1.5px solid #e0cf9d;background:#fff;font:italic 1rem "EB Garamond",Georgia,serif;color:#3d2c0c}
 #wiz .klar261-g input:focus{outline:none;border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.25)}
 #wiz .klar259-v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pubmodal .k276{display:flex;flex-direction:column;gap:12px}
+.pubmodal .k276-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pubmodal .k276-f{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:700;font-size:.95rem;color:#23412a}
+.pubmodal .k276-f .input{width:100%;min-width:0;box-sizing:border-box;font-weight:400}
+.pubmodal .k276 .input.bad{border-color:#9a3a2e;box-shadow:0 0 0 3px rgba(154,58,46,.15)}
+.pubmodal .k276-err{color:#9a3a2e!important;font-weight:700}
+.pubmodal .k276 .btn .spin239{margin-right:4px}
+.pubmodal .k276-ok{background:#3b7248;color:#fff}
+.pubmodal .k276-st{display:flex;align-items:center;gap:8px;font-size:.95rem;color:#3d6b45!important}
+.pubmodal .k276-st .spin239{width:16px;height:16px;border-width:2px}
+.pubmodal .k276-erb{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#f3ead6;border:1px solid #e0cf9d}
+.pubmodal .k276-erb b{color:#23412a;font-size:1.02rem}
+.pubmodal .k276-erb span{color:#3d4a3e;font-size:.95rem;line-height:1.45}
+.pubmodal.k276-las .pm-x{visibility:hidden}
+@media (max-width:420px){.pubmodal .k276-g{grid-template-columns:1fr}}
 #wiz .klar259-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:8px 6px;border-radius:14px;border:1.5px solid #e2dccd;background:#fbf9f4;font:inherit;font-size:.9rem;font-weight:700;color:#23412a;cursor:pointer;text-align:center}
 #wiz .klar259-b:hover:not(:disabled){border-color:#23412a;background:#fff}
 #wiz .klar259-b:disabled{opacity:.6;cursor:progress}
@@ -4264,13 +4282,20 @@ document.addEventListener("pointerup",e=>{if(!BDRAG)return;const n=BDRAG.n;BDRAG
   const svgEl=cv.querySelector("svg"),pt=svgEl.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=svgEl.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());if(n==="Fönster"){dropWindow(D.drawing,p);saveD();wizRefresh();toast("Fönster på plats, dra det dit det sitter");return}if(dropRoom(n,p)){saveD();wizRefresh();D.ui.snap=null;toast(`${n} på plats`)}});
 
 /* --- avslutningen --- */
+/* Ritningsnumret (v276): unikt per ritning på hemsidan, t.ex. MY-2612-K7P4, så att kunden kan uppge det i telefon
+   och Myrby hittar rätt ritning. Sätts första gången det behövs och följer med i ritningen. Börja om ger ett nytt.
+   Säljportalen visar som förut sin egen kod. */
+function ritnr276(){const u=(D&&D.ui)||{},t=new Date(),gammal="MY-"+String(t.getFullYear()).slice(2)+String(t.getMonth()+1).padStart(2,"0");
+  if(!isPublic())return u.code||u.ritnr||gammal;
+  if(!u.ritnr){u.ritnr=gammal+"-"+DCODE().slice(0,4);try{ls.set("myrby.draft2",D)}catch(_){}}
+  return u.ritnr}
 function finalSheet(lvl){const dr=D.drawing,c=D.customer||{},lay=layout(dr),bx=lay.filter(o=>o.m.t==="box").length,rooms=lay.filter(o=>o.m.t==="room").length,now=new Date();
   const first=!D.ui.celebrated;if(first){D.ui.celebrated=true;ls.set("myrby.draft2",D)}
   const conf=first?Array.from({length:60},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#e5cb7e","#c9a24e","#3b7248","#f3e3bf"][i%4]};animation-delay:${(i%12)*.06}s;width:${5+(i%4)*1.5}px"></i>`).join(""):"";
   return `<div class="fsheet ${first?"first":""}"><div class="fconf">${conf}</div><div class="fseal">Klar för<br>offert<br>Myrby</div>
    <div class="fhead"><span class="logo" role="img" aria-label="Myrby"></span><div><p class="fkick">Myrby · handbyggt i Enköping sedan 1972</p><p class="fk">Din stallinredning är klar</p><p class="fsub">${bx} boxar${rooms?` och ${rooms} rum`:""} · ${prod(dr.front)?.name||"Front"} · ${mm(dr.L)} × ${mm(dr.W)} mm</p></div></div>
    <div class="fgrid"><figure class="fplan">${planPretty(dr,{lvl:9})}<figcaption>Planritning</figcaption></figure><figure class="fwalk">${walk3d(dr,0)}<figcaption>Från stallgången</figcaption></figure></div>
-   <div class="ftb"><div class="farm"><small>Gård</small><b>${esc(c.company||c.name||(D.ui.measured?"Ditt stall":"Exempelstall"))}</b></div><div><small>Innehåll</small><b>${bx} boxar${rooms?` + ${rooms} rum`:""}</b></div><div><small>Datum</small><b>${now.toLocaleDateString("sv-SE")}</b></div><div><small>Ritning nr</small><b>${esc(D.ui.code||"MY-"+String(now.getFullYear()).slice(2)+String(now.getMonth()+1).padStart(2,"0"))}</b></div></div></div>`}
+   <div class="ftb"><div class="farm"><small>Gård</small><b>${esc(c.company||c.name||(D.ui.measured?"Ditt stall":"Exempelstall"))}</b></div><div><small>Innehåll</small><b>${bx} boxar${rooms?` + ${rooms} rum`:""}</b></div><div><small>Datum</small><b>${now.toLocaleDateString("sv-SE")}</b></div><div><small>Ritning nr</small><b>${esc(ritnr276())}</b></div></div></div>`}
 
 /* --- händelser --- */
 document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details[data-more]")){D.ui=D.ui||{};D.ui.more=D.ui.more||{};D.ui.more[d.dataset.more]=d.open}},true);
@@ -5540,7 +5565,7 @@ function sheetSVG(dr,q){
     <line x1="0" y1="730" x2="${Wd-colX-20}" y2="730" stroke="${INK}" stroke-width="2"/>
     <text x="20" y="790" font-size="30">Skala A3</text><text x="20" y="836" font-size="26">Skiss, ej skalenlig</text>
     <line x1="440" y1="730" x2="440" y2="${Hd-20-1880}" stroke="${INK}" stroke-width="2"/>
-    <text x="460" y="790" font-size="30">Ritnr: ${esc(q?.monitorNo||"Skiss")}</text><text x="460" y="836" font-size="26">Kund: ${esc(c.company||c.name||"")}</text>
+    <text x="460" y="790" font-size="30">Ritnr: ${esc(q?.monitorNo||q?.ui?.ritnr||"Skiss")}</text><text x="460" y="836" font-size="26">Kund: ${esc(c.company||c.name||"")}</text>
    </g></svg>`;
 }
 
@@ -6269,7 +6294,7 @@ function publicLines(d){
   L.push(["#","Kund"]);add("Namn",c.name);add("Gård/företag",c.company);add("Telefon",c.phone);add("E-post",c.email);add("Kundtyp",c.type);add("Org.nr",c.orgnr);
   add("Adress",[c.street,[c.zip,c.city].filter(Boolean).join(" "),c.country].filter(Boolean).join(", "));
   if(d.ui?.kind==="stall"){
-    L.push(["#","Stallinredning"]);
+    L.push(["#","Stallinredning"]);add("Ritning nr",d.ui?.ritnr);
     const fr=d.drawing&&typeof fmixOn==="function"&&fmixOn()&&fmixList().length>1?fmixList().map(id=>prod(id)?.name).filter(Boolean).join(" + "):prod(sp.front)?.name;
     add("Front",fr);
     try{specRows(sp,d.drawing).forEach(([k,v])=>add(k,v))}catch(e){}
@@ -6287,14 +6312,33 @@ function publicLines(d){
   return L.filter((x,i)=>x[0]!=="#"||(L[i+1]&&L[i+1][0]!=="#"));
 }
 function publicText(d){return publicLines(d).map(([k,v])=>k==="#"?"\n"+v.toUpperCase():k==="•"?"- "+v:k+": "+v).join("\n").trim()}
-async function publicPDF(d){
-  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"mm",format:"a4"});
+/* opt.kund (v276): kundens egen PDF (Spara PDF och Skriv ut). Rubriken är ritningen, inte en förfrågan, och en ruta
+   berättar hur kunden får ett kostnadsfritt förslag: ring och uppge ritningsnumret, eller öppna ritningen igen (opt.link).
+   Kundens egna uppgifter står inte i kundens PDF. */
+async function publicPDF(d,opt={}){
+  const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"mm",format:"a4"}),kund=!!opt.kund;
   pdf.setFillColor(35,65,42);pdf.rect(0,0,210,30,"F");pdf.setTextColor(237,216,188);pdf.setFont("helvetica","bold");pdf.setFontSize(20);pdf.text("Myrby",15,19);
   pdf.setFont("helvetica","normal");pdf.setFontSize(11);pdf.text("Rita din stallinredning",195,19,{align:"right"});
-  pdf.setTextColor(30,57,50);pdf.setFontSize(18);pdf.text("Förfrågan: "+(publicName(d)||"stallinredning"),15,45);
-  pdf.setFontSize(10);pdf.setTextColor(110,120,115);pdf.text("Skickad från myrby.com "+new Date().toLocaleDateString("sv-SE")+". Inget är bindande, Myrby återkommer med ett förslag.",15,52);
   let y=62;const nl=h=>{if(y+h>282){pdf.addPage();y=20}};
+  pdf.setTextColor(30,57,50);pdf.setFontSize(18);
+  if(kund){const nr=d.ui?.ritnr||"",tel=typeof TEL258==="string"?TEL258:"0171-857 90";
+    pdf.text("Din stallinredning"+(opt.namn?": "+opt.namn:""),15,45);
+    pdf.setFontSize(10);pdf.setTextColor(110,120,115);pdf.text([nr?"Ritning nr "+nr:"","Ritad på myrby.com "+new Date().toLocaleDateString("sv-SE")].filter(Boolean).join(" · "),15,52);
+    pdf.setFillColor(247,240,225);pdf.setDrawColor(201,162,78);pdf.setLineWidth(.4);pdf.roundedRect(15,58,180,opt.link?40:32,3,3,"FD");
+    pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.setTextColor(35,65,42);pdf.text("Vill du ha ett kostnadsfritt förslag?",21,67);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(10);pdf.setTextColor(30,57,50);
+    pdf.text(`Ring oss på ${tel}, vardagar 08–16, och uppge ritning nr ${nr||"på första sidan"}.`,21,74);
+    if(opt.link){pdf.text("Eller öppna din ritning igen och skicka den till oss:",21,80);
+      pdf.setFont("helvetica","bold");pdf.setTextColor(35,65,42);const lt="Öppna min ritning på myrby.com";pdf.textWithLink(lt,21,87,{url:opt.link});
+      pdf.setDrawColor(35,65,42);pdf.setLineWidth(.25);pdf.line(21,88,21+pdf.getTextWidth(lt),88);pdf.setFont("helvetica","normal")}
+    else pdf.text("Eller skicka ritningen från myrby.com/rita-ditt-stall/.",21,80);
+    pdf.setFontSize(9);pdf.setTextColor(110,120,115);pdf.text("Inget är bindande. Handbyggt i Enköping sedan 1972.",21,opt.link?95:86);
+    y=opt.link?110:102}
+  else{pdf.text("Förfrågan: "+(publicName(d)||"stallinredning"),15,45);
+    pdf.setFontSize(10);pdf.setTextColor(110,120,115);pdf.text("Skickad från myrby.com "+new Date().toLocaleDateString("sv-SE")+". Inget är bindande, Myrby återkommer med ett förslag.",15,52)}
+  let egen=false;
   for(const [k,v] of publicLines(d)){
+    if(kund&&k==="#")egen=v==="Kund";if(egen)continue;
     if(k==="#"){nl(14);y+=4;pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.setTextColor(35,65,42);pdf.text(v,15,y);y+=2;pdf.setDrawColor(217,206,184);pdf.line(15,y,195,y);y+=6;continue}
     pdf.setFontSize(10);pdf.setTextColor(30,57,50);
     if(k==="•"){nl(6);pdf.setFont("helvetica","normal");pdf.text("-  "+v,17,y);y+=6;continue}
@@ -6309,7 +6353,7 @@ async function publicPDF(d){
   return pdf.output("blob");
 }
 async function publicSend(){
-  const cfg=window.MYRBY_PUBLIC||{},btn=$("[data-wsend]");
+  const cfg=window.MYRBY_PUBLIC||{},btn=$("[data-wsend]");if(isPublic()&&D&&D.ui&&D.ui.kind==="stall")ritnr276();
   if(!D.ui.consent){const c=$(".pubconsent");if(c){c.classList.add("need");c.scrollIntoView({block:"center",behavior:"smooth"})}toast("Kryssa i rutan om personuppgifter för att skicka");return}if(btn){btn.disabled=true;btn.textContent="Skickar…"}
   const d={...structuredClone(D),items:quoteItems(),drawing:D.ui?.kind==="stall"?(D.drawing||null):null,source:"myrby.com",createdAt:Date.now()};
   const who=publicName(d),file=`Stallinredning ${who||"förfrågan"}.pdf`.replace(/[^\wåäöÅÄÖ .-]/g,""),subject=`Förfrågan stallinredning från myrby.com: ${who||"ny kund"}`,text=publicText(d);
@@ -7636,7 +7680,7 @@ function fqLink236(){const f=window.__fq;if(!f)return "";const s=window.__fqShor
   const c=d.customer||{},pr=d.project||{},cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s,head=[],stall=[],end=[];
   head.push("Ritning från Rita din stallinredning");if(c.company&&c.name)head.push(String(c.company).trim());
   const sum=String(fqSummary(d)||"").split(" · ").map(x=>x.trim()).filter(Boolean);if(sum.length>1&&/ m$/.test(sum[1])&&!/ m$/.test(sum[0]))sum.splice(0,2,sum[0]+", "+sum[1]);
-  sum.forEach(x=>stall.push(cap(x)));if(pr.visit==="Ja")stall.push("Vill att Myrby kommer ut och mäter");
+  if(d.ui&&d.ui.ritnr)stall.push("Ritning nr "+d.ui.ritnr);sum.forEach(x=>stall.push(cap(x)));if(pr.visit==="Ja")stall.push("Vill att Myrby kommer ut och mäter");
   const e=d.ui&&d.ui.early218;if(e)stall.push(`Skickade i förtid${e.sec?" från steget "+String(e.sec).toLowerCase():""} och vill ha hjälp med resten`);
   const n=String(d.notes||"").replace(/\s+/g," ").trim(),q=n?`”${n.length>300?n.slice(0,300).trim()+"…":n}”`:"";
   const link=fqLink236(),items=[...head.slice(1),...stall,...(q?["Kundens tankar "+q]:[]),"Öppna förfrågan "+link];
@@ -8522,11 +8566,13 @@ function sendCard252(){try{const dr=D.drawing;if(!dr)return "";const bx=layout(d
   return `<div class="send252"><span class="send252-ic">${svg("home",18)}</span><span class="send252-t"><b>Det här skickar du</b><small>${esc(parts.join(" · "))}</small></span></div>`}catch(_){return ""}}
 const KUND252={
   "k-namn":()=>{const c=D.customer||{};return `<h2>Vart skickar vi förslaget?</h2>${sendCard252()}<label class="field"><span>Namn</span><input class="input" type="text" id="w-customer-name" data-dpath="customer.name" value="${esc(c.name||"")}" placeholder="För- och efternamn" autocomplete="name"></label>`},
-  "k-kontakt":h=>h.replace(/<p class="khint">[\s\S]*?<\/p>/,`<p class="khint">Telefon eller e-post räcker.</p>`),
+  /* v276: e-post först (den har kunden ofta redan lämnat för PDF:en), telefon bredvid. */
+  "k-kontakt":()=>{const c=D.customer||{},f=(k,l,typ,auto)=>`<label class="field"><span>${l}</span><input class="input" type="${typ}" id="w-customer-${k}" data-dpath="customer.${k}" value="${esc(c[k]||"")}" autocomplete="${auto}"${typ==="email"?` inputmode="email"`:""}></label>`;
+    return `<div class="fgrid">${f("email","E-post","email","email")}${f("phone","Telefon","tel","tel")}</div><p class="khint">E-post eller telefon räcker.</p>`},
   "k-adress":()=>{const c=D.customer||{},v=[c.zip,c.city].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
     return `<label class="field ort252"><span>Var ligger stallet? <em>(valfritt)</em></span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${esc(v)}" placeholder="Postnummer eller ort"></label><p class="khint">Så kan vi räkna på frakt och montering.</p>`},
   "r-skicka":()=>{let x="";try{x=xReview()}catch(_){}const pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
-    return `${x}<p class="priv252">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>`}};
+    return `${x}<ul class="trygg276"><li>${CHK252}<span>Kostnadsfritt förslag ${esc(sv233())}</span></li><li>${CHK252}<span>Inget är bindande</span></li><li>${CHK252}<span>Du kan ändra allt efteråt</span></li></ul><p class="priv252">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>`}};
 /* Ort skrivs i ett fält: ett gammalt postnummer läggs ihop med orten så att inget dubbleras. */
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="w-customer-city"||!on252())return;try{if(D.customer&&D.customer.zip)delete D.customer.zip}catch(_){}});
 
@@ -8616,7 +8662,7 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
    Skickas till föräldersidans PostHog när skicket har gått fram (tacksidan visas med o.sent).
    fran = direkt (från valsidan) | från tillval | hjälprutan | hela vägen. Bara på hemsidan. */
 {const _pt254=publicThanks;publicThanks=function(o){const r=_pt254.apply(this,arguments);try{
-  if(isPublic()&&o&&o.sent&&Date.now()-(window.__ph254||0)>15000){window.__ph254=Date.now();const u=(D&&D.ui)||{},f=u.sendFrom252;
+  if(isPublic()&&o&&o.sent&&!(D&&D.ui&&D.ui.spara269)&&Date.now()-(window.__ph254||0)>15000){window.__ph254=Date.now();const u=(D&&D.ui)||{},f=u.sendFrom252;
     ph252("Rita: skickad",{fran:f==="val"?"direkt":f?"från tillval":u.early218?"hjälprutan":"hela vägen",steg:f||(u.early218&&u.early218.key)||"kund",tillval:tvNames252().length})}}catch(_){}return r}}
 
 
@@ -9007,16 +9053,84 @@ function klarSet259(){try{const w=document.getElementById("wizscroll");if(!w)ret
   const k=(wizPages()[S.wizStep||0]||{}).key;
   if(k==="val"){const card=w.querySelector(".val252-card");if(card)card.insertAdjacentHTML("beforebegin",klarKort259(false));else{const st=w.querySelector(".val252")||w;st.insertAdjacentHTML("beforeend",klarKort259(false))}}
   if(k==="sum"){const d=w.querySelector(".sm-done");if(d)d.insertAdjacentHTML("beforebegin",klarKort259(true))}}catch(e){console.warn("klar259",e)}}
-async function pdf259(){const d={...structuredClone(D),items:quoteItems(),drawing:D.drawing||null,source:"myrby.com",createdAt:Date.now()};window.__bok258pdf=true;try{return await publicPDF(d)}finally{window.__bok258pdf=false}}
+async function pdf259(){ritnr276();const link=await delaLank259(),d={...structuredClone(D),items:quoteItems(),drawing:D.drawing||null,source:"myrby.com",createdAt:Date.now()};window.__bok258pdf=true;try{return await publicPDF(d,{kund:true,namn:namn259()||"",link})}finally{window.__bok258pdf=false}}
 function filnamn259(){const n=namn259()||publicName(D)||"Min stallinredning";return (n.replace(/[åä]/g,"a").replace(/[ÅÄ]/g,"A").replace(/ö/g,"o").replace(/Ö/g,"O").replace(/é/g,"e")+".pdf").replace(/[^\w .-]/g,"").replace(/\s+/g," ").trim()}
 async function delaLank259(){try{return pubBaseUrl()+"#rita="+await pubEncode()}catch(_){return ""}}
-async function k259(a,btn){const busy=t=>{if(btn){btn.disabled=true;btn.dataset.t=btn.querySelector("span").textContent;btn.querySelector("span").textContent=t}},klar=()=>{if(btn){btn.disabled=false;if(btn.dataset.t)btn.querySelector("span").textContent=btn.dataset.t}};
-  try{if(a==="pdf"||a==="skriv"){busy(a==="pdf"?"Skapar PDF…":"Förbereder…");const pdf=await pdf259();klar();if(!pdf){toast("PDF:en kunde inte skapas just nu");return}
+/* Skriv ut, Spara PDF och Dela. Utan namn och e-post öppnas först rutan i v276 (kontaktModal276).
+   win = en flik som öppnades direkt vid klicket (Skriv ut), så att webbläsaren inte stoppar den. fri = rutan är redan ifylld.
+   Svarar true när det gick. */
+async function k259(a,btn,win,fri){if(!fri&&isPublic()&&KONTAKT276[a]&&!kontakt276()){kontaktModal276(a);return false}
+  const busy=t=>{if(btn){btn.disabled=true;btn.dataset.t=btn.querySelector("span").textContent;btn.querySelector("span").textContent=t}},klar=()=>{if(btn){btn.disabled=false;if(btn.dataset.t)btn.querySelector("span").textContent=btn.dataset.t}};
+  if(a==="skriv"&&win===undefined)win=window.open("","_blank");
+  try{if(a==="pdf"||a==="skriv"){busy(a==="pdf"?"Skapar PDF…":"Förbereder…");const pdf=await pdf259();klar();if(!pdf){if(win)win.close();toast("PDF:en kunde inte skapas just nu");return false}
       const blob=pdf instanceof Blob?pdf:new Blob([pdf],{type:"application/pdf"}),url=URL.createObjectURL(blob);
-      if(a==="pdf"){const x=document.createElement("a");x.href=url;x.setAttribute("download",filnamn259());x.style.display="none";document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1500);toast("PDF:en är sparad")}
-      else{const w=window.open(url,"_blank");if(!w){const x=document.createElement("a");x.href=url;x.target="_blank";x.rel="noopener";document.body.appendChild(x);x.click();x.remove()}toast("Skriv ut från fliken som öppnades")}
-      setTimeout(()=>URL.revokeObjectURL(url),120000);try{ph252("Rita: klar verktyg",{val:a})}catch(_){}return}
-    if(a==="dela"){busy("Skapar länk…");const link=await delaLank259();klar();dela259(link);try{ph252("Rita: klar verktyg",{val:"dela"})}catch(_){}return}}catch(e){klar();console.warn("k259",e);toast("Det gick inte just nu, försök igen")}}
+      if(a==="pdf"){const x=document.createElement("a");x.href=url;x.setAttribute("download",filnamn259());x.style.display="none";document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1500);if(btn)toast("PDF:en är sparad")}
+      else if(win)win.location.href=url;
+      else{const x=document.createElement("a");x.href=url;x.target="_blank";x.rel="noopener";document.body.appendChild(x);x.click();x.remove();if(btn)toast("Skriv ut från fliken som öppnades")}
+      setTimeout(()=>URL.revokeObjectURL(url),120000);try{ph252("Rita: klar verktyg",{val:a})}catch(_){}return true}
+    if(a==="dela"){busy("Skapar länk…");const link=await delaLank259();klar();dela259(link);try{ph252("Rita: klar verktyg",{val:"dela"})}catch(_){}return true}}catch(e){klar();if(win)try{win.close()}catch(_){}console.warn("k259",e);toast("Det gick inte just nu, försök igen")}
+  return false}
+
+/* ==== v276 (Carl 8/12 2026): PDF, Skriv ut och Dela kräver förnamn, efternamn och e-post ====
+   PostHog 2–8/12: de som ritade längst tog med sig ritningen som PDF eller utskrift och lämnade utan att skicka.
+   Nu får kunden ritningen direkt efter namn och e-post, och en kopia sparas hos Myrby (samma väg som Spara i v269,
+   märkt "Kunden tog med sig ritningen"). Har kunden redan lämnat namn och e-post frågar vi inte igen.
+   Efteråt erbjuds ett kostnadsfritt förslag: Skicka ritningen till Myrby går till Kund med namn och e-post ifyllda.
+   Bara hemsidan. PostHog: "Rita: kontakt öppnad", "Rita: kontakt given", "Rita: kopia sparad". */
+const KONTAKT276={
+  pdf:{h:"Spara din ritning som PDF",knapp:"Ladda ner PDF",busy:"Skapar din PDF…",klar:"Klart! Din PDF är sparad",klarP:"Den ligger bland dina hämtade filer."},
+  skriv:{h:"Skriv ut din ritning",knapp:"Öppna för utskrift",busy:"Förbereder utskriften…",klar:"Klart! Ritningen öppnades i en ny flik",klarP:"Skriv ut den därifrån."},
+  dela:{h:"Dela din ritning",knapp:"Visa länken",busy:"Skapar länken…"}};
+function kontakt276(){try{return !!(D.ui&&D.ui.kontakt276&&String((D.customer||{}).email||"").trim())}catch(_){return false}}
+function kontaktModal276(a){const t=KONTAKT276[a],c=D.customer||{},n=String(c.name||"").trim().split(/\s+/),pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
+  const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button>
+   <div class="k276"><div class="pm-ic">${svg("doc",22)}</div><h2>${esc(t.h)}</h2>
+   <p>Skriv ditt namn och din e-post så får du ritningen direkt. Vi sparar en kopia hos Myrby, så kan vi hjälpa dig när du vill. Inget är bindande.</p>
+   <div class="k276-g"><label class="k276-f"><span>Förnamn</span><input class="input" id="k276-f" autocomplete="given-name" value="${esc(n[0]||"")}"></label>
+    <label class="k276-f"><span>Efternamn</span><input class="input" id="k276-e" autocomplete="family-name" value="${esc(n.slice(1).join(" "))}"></label></div>
+   <label class="k276-f"><span>E-post</span><input class="input" id="k276-m" type="email" inputmode="email" autocomplete="email" placeholder="din@epost.se" value="${esc(c.email||"")}"></label>
+   <p class="k276-err" role="alert" hidden></p>
+   <p class="sn-c253">Genom att fortsätta godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">dataskyddspolicy</a>.</p>
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-k276go>${esc(t.knapp)} ${svg("chev",18)}</button></div></div>`);
+  /* Medan ritningen skapas och kopian sparas går rutan inte att stänga. */
+  m.addEventListener("click",e=>{if(m.classList.contains("k276-las")&&(e.target===m||(e.target.closest&&e.target.closest("[data-pmclose]")))){e.stopImmediatePropagation();e.preventDefault()}},true);
+  m.querySelector("[data-k276go]").addEventListener("click",()=>kontaktGo276(a,m));
+  m.querySelectorAll(".k276 .input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();kontaktGo276(a,m)}}));
+  setTimeout(()=>{try{const f=[...m.querySelectorAll(".k276 .input")].find(i=>!i.value.trim());(f||m.querySelector("[data-k276go]")).focus()}catch(_){}},40);
+  try{ph252("Rita: kontakt öppnad",{typ:a})}catch(_){}}
+async function kontaktGo276(a,m){const t=KONTAKT276[a],card=m.querySelector(".k276"),q=x=>card.querySelector(x),go=q("[data-k276go]"),err=q(".k276-err");
+  if(!go||go.disabled)return;
+  const f=q("#k276-f").value.trim(),e=q("#k276-e").value.trim(),em=q("#k276-m").value.trim();
+  const fel=(txt,el)=>{err.textContent=txt;err.hidden=!txt;card.querySelectorAll(".input").forEach(i=>i.classList.remove("bad"));if(el){el.classList.add("bad");try{el.focus()}catch(_){}}};
+  if(!f)return fel("Skriv ditt förnamn.",q("#k276-f"));
+  if(!e)return fel("Skriv ditt efternamn.",q("#k276-e"));
+  if(!SP269_OK(em))return fel(em?"E-postadressen ser inte rätt ut.":"Skriv din e-post.",q("#k276-m"));
+  fel("");
+  const win=a==="skriv"?window.open("","_blank"):null;
+  m.classList.add("k276-las");go.disabled=true;go.innerHTML=`<span class="spin239" aria-hidden="true"></span><span>${esc(t.busy)}</span>`;
+  D.customer=D.customer||{};D.customer.name=f+" "+e;D.customer.email=em;
+  try{ph252("Rita: kontakt given",{typ:a})}catch(_){}
+  if(a==="dela"){D.ui.kontakt276={at:Date.now(),typ:a};await kopia276(a);m.classList.remove("k276-las");pubModalClose();await new Promise(z=>setTimeout(z,260));k259("dela");return}
+  const ok=await k259(a,null,win,true);
+  if(!ok){m.classList.remove("k276-las");go.disabled=false;go.innerHTML=`${esc(t.knapp)} ${svg("chev",18)}`;return fel(a==="pdf"?"PDF:en kunde inte skapas just nu. Försök igen.":"Det gick inte att öppna utskriften. Försök igen.")}
+  D.ui.kontakt276={at:Date.now(),typ:a};
+  card.innerHTML=`<div class="pm-ic k276-ok">${svg("check",22)}</div><h2>${esc(t.klar)}</h2><p>${esc(t.klarP)} Ditt ritningsnummer är <b>${esc(ritnr276())}</b>.</p>
+   <p class="k276-st" aria-live="polite"><span class="spin239" aria-hidden="true"></span><span>Sparar en kopia hos Myrby…</span></p>
+   <div class="k276-erb"><b>Vill du ha ett kostnadsfritt förslag?</b><span>Skicka ritningen till oss så återkommer vi ${esc(sv233())}. Inget är bindande.</span></div>
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-k276skicka disabled>Skicka ritningen till Myrby ${svg("chev",18)}</button><button type="button" class="btn ghost lg" data-k276klar disabled>Fortsätt rita</button></div>`;
+  const sparad=await kopia276(a),st=card.querySelector(".k276-st");
+  if(st){if(sparad)st.innerHTML=`${CHK252}<span>En kopia är sparad hos Myrby.</span>`;else st.remove()}
+  m.classList.remove("k276-las");card.querySelectorAll("[data-k276skicka],[data-k276klar]").forEach(b=>b.disabled=false);
+  card.querySelector("[data-k276klar]").addEventListener("click",pubModalClose);
+  card.querySelector("[data-k276skicka]").addEventListener("click",()=>{pubModalClose();try{ph252("Rita: kontakt skicka",{typ:a})}catch(_){}
+    const k=cfgPgKey();if(k==="val"){go252("val");return}
+    const ki=wizPages().findIndex(p=>p.key==="kund");if(ki<0)return;D.ui.reach=Math.max(D.ui.reach||0,ki);renderWiz.dir=1;S.wizStep=ki;saveD();renderWiz();const ws=document.getElementById("wizscroll");if(ws)ws.scrollTop=0})}
+/* Kopian hos Myrby (v269:s kärna), sedan tillbaka till samma steg i ritningen. */
+async function kopia276(a){const steg=S.wizStep||0;let ok=false;
+  try{ok=await sparaKopia269(a,{name:(D.customer||{}).name||"",email:(D.customer||{}).email||""})}catch(e){console.warn("kopia276",e)}
+  try{S.wizStep=steg;S.pubDone=false;renderWiz.dir=0;renderWiz()}catch(_){}
+  try{ph252("Rita: kopia sparad",{typ:a,ok})}catch(_){}
+  return ok}
 function dela259(link){const n=namn259(),amne=n?`Vår stallinredning: ${n}`:"Vår stallinredning från Myrby",text=`Titta på ritningen av vår stallinredning${n?" ("+n+")":""}:`;
   const share=!!navigator.share;
   const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${svg("people",26)}</div><h2>Dela med familjen</h2>
@@ -9593,6 +9707,28 @@ const SP269_OK = e => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
   return r;
 }; }
 
+/* Kärnan (v276): sparar en kopia av ritningen hos Myrby via publicSend, märkt med typ (spara | pdf | skriv | dela),
+   och lägger tillbaka ritningen hos kunden. Används av Spara-rutan här och av rutan före PDF, Skriv ut och Dela (v276). */
+async function sparaKopia269(typ, kund) {
+  let link = "";
+  try { link = pubBaseUrl() + "#rita=" + await pubEncode(); } catch (_) {}
+  D.customer = D.customer || {};
+  if (kund.email) D.customer.email = kund.email;
+  if (kund.name) D.customer.name = kund.name; else if (!String(D.customer.name || "").trim()) D.customer.name = "Sparad ritning";
+  D.ui.consent = true;
+  try { delete D.ui.early218; } catch (_) {}
+  D.ui.spara269 = { typ, at: Date.now(), sec: (wizPages()[S.wizStep || 0] || {}).sec || "", link };
+  const kopia = JSON.stringify(D), steg = S.wizStep || 0, filer = (window.__pubFiles || []).slice();
+  try { ls.set("myrby.draft2", D); } catch (_) {}
+  try { await publicSend(); } catch (_) {}
+  const ok = !!document.querySelector("#wiz .thero") && !!S.pubDone;
+  if (ok) {
+    /* Ritningen ska ligga kvar hos kunden: publicSend tömmer den efter ett lyckat skick. */
+    try { D = JSON.parse(kopia); delete D.ui.spara269; S.wizStep = steg; window.__pubFiles = filer; ls.set("myrby.draft2", D); if (typeof pubStore === "function") pubStore(); } catch (_) {}
+  } else { try { delete D.ui.spara269; } catch (_) {} }
+  return ok;
+}
+
 async function spara269() {
   const m = document.getElementById("pubmodal"); if (!m) return;
   const inp = m.querySelector("#sp269-e"), err = m.querySelector(".sp269-err"), go = m.querySelector("[data-sp269go]");
@@ -9601,28 +9737,14 @@ async function spara269() {
   if (!SP269_OK(e)) return fel(e ? "E-postadressen ser inte rätt ut." : "Skriv din e-post så vi kan mejla dig länken.");
   fel("");
   go.disabled = true; go.textContent = "Sparar…";
-  let link = "";
-  try { link = pubBaseUrl() + "#rita=" + await pubEncode(); } catch (_) {}
-  const nm = ((m.querySelector("#sn218-n") || {}).value || "").trim();
-  D.customer = D.customer || {};
-  D.customer.email = e;
-  if (nm) D.customer.name = nm; else if (!String(D.customer.name || "").trim()) D.customer.name = "Sparad ritning";
-  D.ui.consent = true;
-  try { delete D.ui.early218; } catch (_) {}
-  D.ui.spara269 = { at: Date.now(), sec: (wizPages()[S.wizStep || 0] || {}).sec || "", link };
-  const kopia = JSON.stringify(D), steg = S.wizStep || 0, filer = (window.__pubFiles || []).slice();
-  try { ls.set("myrby.draft2", D); } catch (_) {}
+  const steg = S.wizStep || 0;
   window.__spara269 = true;
-  try { await publicSend(); } catch (_) {}
-  const klart = !!document.querySelector("#wiz .thero") && S.pubDone;
-  if (klart) {
-    /* Ritningen ska ligga kvar hos kunden: publicSend tömmer den efter ett lyckat skick. */
-    try { D = JSON.parse(kopia); delete D.ui.spara269; S.wizStep = steg; window.__pubFiles = filer; ls.set("myrby.draft2", D); if (typeof pubStore === "function") pubStore(); } catch (_) {}
+  const ok = await sparaKopia269("spara", { email: e, name: ((m.querySelector("#sn218-n") || {}).value || "").trim() });
+  if (ok) {
     try { ph252("Rita: sparad hos Myrby", { steg: (wizPages()[steg] || {}).sec || "" }); } catch (_) {}
     pubModalClose();
   } else {
     window.__spara269 = false;
-    try { delete D.ui.spara269; } catch (_) {}
     go.disabled = false; go.innerHTML = `Spara hos Myrby ${svg("chev", 18)}`;
     if (!document.querySelector("#wiz .thero")) fel("Det gick inte att spara just nu. Försök igen eller ring 0171-857 90.");
   }
@@ -9662,12 +9784,15 @@ window.addEventListener("click", e => {
   } catch (_) {}
 }, true);
 
-/* Texten till Myrby: tydligt att kunden bara vill spara, och länken att mejla */
+/* Texten till Myrby: vad kunden gjorde (spara, eller tog med sig ritningen i v276) och länken att mejla */
+const TOG276 = { pdf: ["Laddat ner ritningen som PDF", "PDF"], skriv: ["Skrivit ut ritningen", "UTSKRIFT"], dela: ["Delat ritningen med en länk", "DELAD LÄNK"] };
 { const _pl269 = publicLines; publicLines = function (d) {
   const L = _pl269.apply(this, arguments);
   try {
     const s = d && d.ui && d.ui.spara269; if (!s || !Array.isArray(L)) return L;
-    L.unshift(["#", "Påbörjad ritning"], ["Kunden vill", "Bara spara ritningen. Mejla kunden länken så att hen kan fortsätta."], ["Länk till kundens ritning", s.link || "Finns inte, skicka PDF:en"]);
+    const tog = TOG276[s.typ];
+    if (tog) L.unshift(["#", "Kunden tog med sig ritningen"], ["Kunden har", tog[0]], ["Inte skickad", "Kunden har inte bett om förslag än. Hör gärna av dig och erbjud ett kostnadsfritt förslag."], ["Länk till kundens ritning", s.link || "Finns inte, se PDF:en"]);
+    else L.unshift(["#", "Påbörjad ritning"], ["Kunden vill", "Bara spara ritningen. Mejla kunden länken så att hen kan fortsätta."], ["Länk till kundens ritning", s.link || "Finns inte, skicka PDF:en"]);
   } catch (_) {}
   return L;
 }; }
@@ -9675,7 +9800,9 @@ window.addEventListener("click", e => {
   const t = _pt269.apply(this, arguments);
   try {
     const s = d && d.ui && d.ui.spara269; if (!s || typeof t !== "string" || !isPublic()) return t;
-    const rad = "• PÅBÖRJAD RITNING. Kunden vill bara spara. Mejla kunden länken till ritningen (finns i förfrågan och i PDF:en)";
+    const tog = TOG276[s.typ];
+    const rad = tog ? `• TOG MED SIG RITNINGEN (${tog[1]}). Kunden har inte bett om förslag än. Hör av dig och erbjud ett kostnadsfritt förslag`
+      : "• PÅBÖRJAD RITNING. Kunden vill bara spara. Mejla kunden länken till ritningen (finns i förfrågan och i PDF:en)";
     const i = t.indexOf("\n");
     return i < 0 ? rad + "\n" + t : t.slice(0, i) + " \n" + rad + t.slice(i);
   } catch (_) { return t; }
