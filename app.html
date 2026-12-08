@@ -5083,6 +5083,8 @@ function layout(dr){migrateDoors(dr);
 /* v130: hörnbox. Boxen längst ut på långsidan kan ta hela hörnet ut till gaveln (Majas stall, Carl 12/11).
    Hörnet följer boxens bredd och gavelboxens djup. Mot gavelboxen blir det en mellanvägg, fronten ligger kvar mot stallgången. */
 const CORNER_TXT={NW:"uppe till vänster",SW:"nere till vänster",NE:"uppe till höger",SE:"nere till höger"};
+/* Stegen där ritningen går att ändra; där syns hörngreppen (v278, förut bara Boxar). */
+const RITSTEG278=["matt","boxA","boxB","ing","win"];
 function cornerInfo(dr){const out=[];if(!dr||!dr.walls)return out;const ro=rowOff(dr);
   for(const [key,row,g,end] of [["NW","N","W",0],["SW","S","W",1],["NE","N","E",0],["SE","S","E",1]]){
     const cx=g==="W"?ro.a:ro.b;if(!(cx>0))continue;const rm=dr.walls[row]||[];if(!rm.length)continue;
@@ -5427,9 +5429,9 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   g.push(`<rect x="${-WT}" y="${-WT}" width="${L+2*WT}" height="${W+2*WT}" fill="url(#pp-hatch)" stroke="${C.line}" stroke-width="16"/><rect x="0" y="0" width="${L}" height="${W}" fill="${lvl>=2?C.aisle:C.box}" stroke="${C.line}" stroke-width="12"/>`);
   if(lvl>=2)g.push(`<rect x="0" y="0" width="${L}" height="${W}" fill="url(#pp-grain)"/>`);
   const lay=layout(dr),posts=[],over=[],tags=[];
-  if(interactive&&lvl>=2&&typeof cfgPgKey==="function"&&cfgPgKey()==="boxA")cornerInfo(dr).forEach(c=>{if(c.on)return;const o=lay.find(o=>!o.door&&o.k===c.g&&o.i===c.gIdx);if(!o||!(c.ch>0))return;const d=+o.m.d||0,w=+o.m.w,x=c.end===0?(c.gon?-c.ch+260:0):(c.gon?w+c.ch-260:w),p=o.tf(x,d/2),hw=330*F,hh=95*F;
+  if(interactive&&lvl>=2&&typeof cfgPgKey==="function"&&RITSTEG278.includes(cfgPgKey()))cornerInfo(dr).forEach(c=>{if(c.on)return;const o=lay.find(o=>!o.door&&o.k===c.g&&o.i===c.gIdx);if(!o||!(c.ch>0))return;const d=+o.m.d||0,w=+o.m.w,x=c.end===0?(c.gon?-c.ch+260:0):(c.gon?w+c.ch-260:w),p=o.tf(x,d/2),hw=330*F,hh=95*F;
     over.push(`<g data-cornerg="${c.key}" class="pcorner" style="cursor:ns-resize" role="button" aria-label="${c.gon?"Gör hörnet tomt igen":"Dra gavelboxen upp i hörnet"}"><title>${c.gon?"Dra tillbaka för att göra hörnet tomt":"Dra väggen ut till kanten"}</title><rect x="${p[0]-hw*1.4}" y="${p[1]-hh*2.4}" width="${hw*2.8}" height="${hh*4.8}" fill="transparent"/><rect x="${p[0]-hw}" y="${p[1]-hh}" width="${hw*2}" height="${hh*2}" rx="${hh}" fill="#23412a" stroke="#fff" stroke-width="${10*F}"/><path d="M${p[0]-hw*.28} ${p[1]-hh*.45}h${hw*.56}M${p[0]-hw*.28} ${p[1]+hh*.45}h${hw*.56}" stroke="#fff" stroke-width="${12*F}" stroke-linecap="round"/></g>`)});
-  if(interactive&&lvl>=2&&typeof cfgPgKey==="function"&&cfgPgKey()==="boxA")cornerInfo(dr).forEach(c=>{const o=lay.find(o=>!o.door&&o.k===c.row&&o.i===c.rIdx);if(!o)return;if(c.gon)return;const d=+o.m.d||0,w=+o.m.w,x=c.g==="W"?(c.on?-c.cx+260:0):(c.on?w+c.cx-260:w),p=o.tf(x,d/2),hw=95*F,hh=330*F;
+  if(interactive&&lvl>=2&&typeof cfgPgKey==="function"&&RITSTEG278.includes(cfgPgKey()))cornerInfo(dr).forEach(c=>{const o=lay.find(o=>!o.door&&o.k===c.row&&o.i===c.rIdx);if(!o)return;if(c.gon)return;const d=+o.m.d||0,w=+o.m.w,x=c.g==="W"?(c.on?-c.cx+260:0):(c.on?w+c.cx-260:w),p=o.tf(x,d/2),hw=95*F,hh=330*F;
     over.push(`<g data-corner="${c.key}" class="pcorner" style="cursor:ew-resize" role="button" aria-label="${c.on?"Gör hörnet tomt igen":"Dra boxen ut i hörnet"}"><title>${c.on?"Dra tillbaka för att göra hörnet tomt":"Dra väggen ut till kanten"}</title><rect x="${p[0]-hw*2.4}" y="${p[1]-hh*1.4}" width="${hw*4.8}" height="${hh*2.8}" fill="transparent"/><rect x="${p[0]-hw}" y="${p[1]-hh}" width="${hw*2}" height="${hh*2}" rx="${hw}" fill="#23412a" stroke="#fff" stroke-width="${10*F}"/><path d="M${p[0]-hw*.45} ${p[1]-hh*.28}v${hh*.56}M${p[0]+hw*.45} ${p[1]-hh*.28}v${hh*.56}" stroke="#fff" stroke-width="${12*F}" stroke-linecap="round"/></g>`)});
   for(const o of lay){if(lvl<2&&m_(o)!=="door")continue;const {m,tf,k}=o;if(m.t!=="box"&&m.t!=="door"&&lvl<5&&!(m.t==="room"&&rooms178()))continue;const w=+m.w,d=+m.d||0;
     const poly=(pts,attr)=>`<polygon points="${pts.map(p=>tf(...p).join(",")).join(" ")}" ${attr}/>`;
@@ -6724,7 +6726,7 @@ var TPL178=[
  {id:"t4",title:"Fyra boxar",sub:"Två mot två, sadelkammare och spolspilta",L:10500,W:10000,A:{n:2,mode:"lika",rooms:["Spolspilta:3500"]},B:{n:2,mode:"lika",rooms:["Sadelkammare"]},door:"W"},
  {id:"t6",title:"Sex boxar",sub:"Tre mot tre, med foderkammare",L:16500,W:10000,A:{n:3,mode:"lika",rooms:["Foderkammare","Spolspilta"]},B:{n:3,mode:"fast",std:3500,rooms:["Sadelkammare"]},door:"W"},
  {id:"t10",title:"Tio boxar",sub:"Fem mot fem, alla rum",L:23500,W:10000,A:{n:5,mode:"lika",rooms:["Spolspilta","Foderkammare"]},B:{n:5,mode:"fast",std:3500,rooms:["Sadelkammare"]},door:"W"},
- {id:"tL",title:"L-format stall",sub:"Fem boxar och en gavelbox",L:21000,W:10000,A:{n:5,mode:"lika"},B:{n:0,roomsEnd:["Sadelkammare"]},G:{W:1},door:"E"}
+ {id:"tL",title:"L-format stall",sub:"Fem boxar och en gavelbox",L:21000,W:10000,A:{n:5,mode:"lika"},B:{n:0,roomsEnd:["Sadelkammare"]},G:{W:1},door:"E",corner:{NW:true}}
 ];
 function tplBuild178(t){const dr=newDrawing3();dr.L=t.L;dr.W=t.W;dr.doors=[];dr.wins=[];dr.winBox=false;dr.corner={};dr.names={};dr.fmix={};
   const room=sp=>{const [nm,ww]=String(sp).split(":");return {id:uid2(),t:"room",w:+ww||(EXTRAS.find(e=>e[0]===nm)||[nm,"room",3000])[2],d:3500,name:nm,win:false,xk:nm}};
@@ -6732,7 +6734,10 @@ function tplBuild178(t){const dr=newDrawing3();dr.L=t.L;dr.W=t.W;dr.doors=[];dr.
   side("N",t.A);side("S",t.B);side("W",{n:(t.G&&t.G.W)||0,mode:"fast",std:3500});side("E",{n:(t.G&&t.G.E)||0,mode:"fast",std:3500});
   autoAll(dr);
   if(t.B&&t.B.roomsEnd){const ms=t.B.roomsEnd.map(room),w=ms.reduce((a,m)=>a+m.w,0),ro=rowOff(dr);dr.walls.S=[{id:uid2(),t:"gap",w:Math.max(0,dr.L-ro.a-ro.b-w)},...ms];autoAll(dr)}
-  const key="door-"+t.door;toggleExtra(dr,key);if(extraFind(dr,key))centerGableDoor(dr,key);autoAll(dr);return dr}
+  const key="door-"+t.door;toggleExtra(dr,key);if(extraFind(dr,key))centerGableDoor(dr,key);autoAll(dr);
+  /* v278: hörnet i exemplet (L-format: box 1 tar hörnet, mellanvägg mot gavelboxen) */
+  if(t.corner)for(const [k,v] of Object.entries(t.corner)){if(cornerInfo(dr).some(c=>c.key===k)){if(v==="g")cornerSetG(dr,k,true);else cornerSet(dr,k,true)}}
+  return dr}
 function tplCheck178(dr){try{return !ovfInfo(dr).length&&!drwWarnings(dr).length}catch(_){return false}}
 function tplList178(){if(typeof TPL178==="undefined"||!TPL178)return [];if(!S.tpl178){S.tpl178=TPL178.map(t=>{let dr=null,ok=false;try{const D0=D.drawing;dr=tplBuild178(t);ok=tplCheck178(dr);D.drawing=D0}catch(_){ok=false}const lay=dr?layout(dr):[];return {...t,dr,ok,boxes:lay.filter(o=>o.m.t==="box").length,rooms:lay.filter(o=>o.m.t==="room").map(o=>o.m.name)}})}return S.tpl178}
 function tplThumb178(t){if(!t.svg){try{t.svg=thumbStyled178(t.dr,t.id)}catch(_){try{t.svg=thumb178(t.dr)}catch(__){t.svg=""}}}return t.svg}
