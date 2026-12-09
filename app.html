@@ -1902,6 +1902,13 @@ html body #wiz .cfg-q:not(:has(.cfgstep:is([data-pg="front"],[data-pg="vagg"],[d
 #wiz .abbody .bwpick{padding:0!important;box-shadow:none!important;background:none!important;border-radius:0!important;gap:6px!important;max-width:none}
 #wiz .abbody .bwpick .hint3{display:none}
 #wiz .abbody .resline{padding:7px 10px!important;font-size:.8rem!important;line-height:1.35}
+#wiz .gang281{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px;border-radius:14px;background:#fbf3df;border:1.5px solid #e6d09a}
+#wiz .gang281-i{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;background:#b8862f;color:#fff;display:grid;place-items:center;font:italic 700 16px/1 Georgia,serif}
+#wiz .gang281 b{display:block;color:#23412a;font-size:1.05rem}
+#wiz .gang281 p{margin:4px 0 0;font-size:.95rem;line-height:1.45;color:#4d4433}
+#wiz .gang281-b{margin-top:10px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#23412a;color:#fff;padding:10px 16px;font:700 .92rem Lato,system-ui,sans-serif;cursor:pointer}
+#wiz .gang281-b:hover{background:#1a3220}
+#wiz .gang281-b svg{width:16px;height:16px}
 #wiz .abside.on .abh{padding-bottom:6px}
 #wiz .cfg-q:has(.absame) .lead{margin-bottom:8px}
 #wiz .abg{grid-template-columns:1fr 1fr;margin-top:0}
@@ -3700,7 +3707,14 @@ function boxCountScreen(k,title,inner){const dr=D.drawing,c=dr.cfg[k],bx=(dr.wal
    ${mode==="fast"?widthPick("w-std:"+k,c.std,dr.front):""}${strip}</div>
    ${depthPick(k,c.d||bx[0]?.d||3500)}
    ${(c.rest||0)>0||c.align==="end"?`<div class="bwpick"><span class="bwl">Boxarna står mot</span><div class="seg"><button type="button" class="opt" data-salign="${k}" data-v="start" aria-pressed="${c.align!=="end"}">Vänster gavel</button><button type="button" class="opt" data-salign="${k}" data-v="end" aria-pressed="${c.align==="end"}">Höger gavel</button></div><p class="hint3">Det som blir över (${mm(c.rest||0)} mm) hamnar på andra sidan.</p></div>`:""}`:""}
-   <div class="resline ${c.err||(bx.length&&aw<2500)?"bad":""}">${c.err?esc(c.err):bx.length?`<b>${bx.length} boxar à ${ws.map(mm).join(" / ")} mm</b> · ${mm(rest246(rest))} mm kvar mot väggen${rest>=Math.max(minW,2900)?", det får plats en box till":""}`:"Inga boxar längs den här väggen"}${bx.length?(aw<2500?` · ${aw<=0?"Boxarna på långsidorna möts, minska djupet.":`Stallgången blir bara ${mm(aw)} mm, minst 2 500 mm rekommenderas.`}`:c.err?"":` · <span style="white-space:nowrap">stallgång ${mm(aw)} mm</span>`):""}</div>${inner?"":gab}`}
+   <div class="resline ${c.err?"bad":""}">${c.err?esc(c.err):bx.length?`<b>${bx.length} boxar à ${ws.map(mm).join(" / ")} mm</b> · ${mm(rest246(rest))} mm kvar mot väggen${rest>=Math.max(minW,2900)?", det får plats en box till":""}`:"Inga boxar längs den här väggen"}${bx.length&&!c.err?` · <span style="white-space:nowrap">stallgång ${mm(aw)} mm</span>`:""}</div>${gangInfo281(dr)}${inner?"":gab}`}
+/* v281 (Nikki 9/12): informationsrutan när stallgången blir smalare än rekommenderade 2 500 mm. Kunden får rita så ändå.
+   Knappen gör boxarna på en långsida (helst B) så djupa att stallgången blir 2 500 mm, om de då blir minst 2 000 mm djupa. */
+function gangFix281(dr){for(const k of ["S","N"]){if(!gangRad281(dr,k))continue;const d=gangDjup281(dr,k,GANG_REK),nu=Math.max(0,...dr.walls[k].filter(m=>m.t==="box").map(m=>+m.d||0));if(d>=BOXD_MIN&&d<nu)return {k,d}}return null}
+function gangInfo281(dr){const a=aisle(dr);if(!(a>0&&a<GANG_REK)||!(gangRad281(dr,"N")||gangRad281(dr,"S")))return "";const f=gangFix281(dr);
+  return `<div class="gang281" role="note"><span class="gang281-i" aria-hidden="true">i</span><div><b>Stallgången blir ${mm(a)} mm</b>
+    <p>Vi rekommenderar minst ${mm(GANG_REK)} mm, så att hästarna kan ledas och vändas säkert. Du kan rita så här ändå. Vi stämmer av måtten med dig innan något tillverkas.</p>
+    ${f?`<button type="button" class="gang281-b" data-gang281="${f.k}" data-v="${f.d}">Gör boxarna på ${GANG_RAD[f.k]} ${mm(f.d)} mm djupa ${svg("chev",16)}</button>`:`<p>Vill du ha en bredare stallgång? Gör stallet bredare eller boxarna grundare.</p>`}</div></div>`}
 /* v128: långsida A, B och gavlarna i samma steg (Carl 12/11) */
 function abGable(dr){return ["W","E"].map(g=>(dr.walls[g]||[]).filter(m=>m.t==="box").length)}
 function abSame(){return false;const u=D.ui||{},dr=D.drawing;if(u.bsame!==undefined)return !!u.bsame;if(!dr||!dr.cfg)return true;const a=dr.cfg.N||{},b=dr.cfg.S||{},g=abGable(dr);
@@ -3722,7 +3736,7 @@ function boxesScreen(){const dr=D.drawing,same=abSame(),g=abGable(dr),gOn=g[0]+g
     :`<div class="abside">${head("G","Gavlarna",`<span class="abs">Inga boxar</span>`,1)}</div>`;
   return `<h2>Hur många boxar?</h2><p class="lead">Välj antal boxar längs varje vägg. ${msr248()}</p><details class="rsg-d rsg-top"><summary><i class="vm-dots"><i style="background:#23412a"></i><i style="background:#b8862f"></i><i style="background:#3f6f8f"></i></i><b>Ändra boxarna direkt i ritningen</b><span>Visa hur</span></summary><div class="rsg"><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="32" y1="3" x2="32" y2="27" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M22 34h20M22 34l4-3M22 34l4 3M42 34l-4-3M42 34l-4 3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Bredare eller smalare box</b>Dra linjen mellan två boxar åt sidan.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><line x1="4" y1="26" x2="60" y2="26" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/><path d="M50 30v8M50 30l-3 3M50 30l3 3M50 38l-3-3M50 38l3-3" stroke="#23412a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span><b>Djupare eller grundare</b>Dra fronten, boxarnas nederkant, upp eller ner.</span></div><div class="rsg-r"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="4" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#fffdf8" stroke="#bfae88" stroke-width="1.5"/><rect x="34" y="4" width="26" height="22" rx="2" fill="#f1e6c9" stroke="#c9a86a" stroke-width="2"/><path d="M47 9v12M41 15h12M47 9l-2.5 2.5M47 9l2.5 2.5M47 21l-2.5-2.5M47 21l2.5-2.5M41 15l2.5-2.5M41 15l2.5 2.5M53 15l-2.5-2.5M53 15l-2.5 2.5" stroke="#23412a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span><b>Flytta en box</b>Ta tag mitt i boxen och dra den längs väggen. Håll Shift och tryck på flera boxar för att flytta dem tillsammans.</span></div><p class="rsg-f">Måtten här under ändras samtidigt.</p></div></details>
 
-   ${side("N","Långsida A")}${side("S","Långsida B")}${gab}`}
+   ${side("N","Långsida A")}${side("S","Långsida B")}${open==="N"||open==="S"?"":gangInfo281(dr)}${gab}`}
 const _rw134=()=>{try{const f=S.rsFlash;if(!f||Date.now()-f.t>1500)return;document.querySelectorAll("#wizscroll .abside.on, #wizscroll .rcard, #wizscroll .mf").forEach(el=>{el.classList.remove("rs-flash");void el.offsetWidth;el.classList.add("rs-flash")})}catch(e){}};
 const _rw133=()=>{_rw134();try{const dr=D.drawing,sc=document.getElementById("wizscroll");if(!dr||!sc||!ovfInfo(dr).length||drawLvl(wizPages())<2)return;const q=sc.querySelector(".cfg-q")||sc;const t=document.createElement("div");t.innerHTML=ovfBanner(dr);q.insertBefore(t.firstElementChild,q.firstElementChild)}catch(e){}};
 const _rw128=renderWiz;renderWiz=function(){try{const pg=wizPages()[S.wizStep||0];if(pg&&pg.key==="boxA"&&D.drawing){if(D.ui.bsame===undefined)D.ui.bsame=abSame()?1:0;if(abSame()&&abMirror())saveD()}}catch(e){}const r=_rw128.apply(this,arguments);_rw133();return r};
@@ -4752,7 +4766,7 @@ function cfgPanel(lvl){const dr=D.drawing,stall=D.ui.kind==="stall";
   return `<div class="cfg-head slim"><div><b>${lvl>=3&&specFront()?esc(prod(specFront()).name)+"-stall":"Ditt stall"}</b>${lvl>=2?`<span class="faint small">${drwMaterials2(dr).boxes} boxar · stallgång ${mm(aisle(dr))} mm</span>`:""}</div>${viewBar(lvl)}</div>
     ${prodTop()}
     ${hangTip(lvl)}
-    ${lvl>=2&&ovfInfo(dr).length?"":warns.slice(0,2).map(w=>`<div class="warn">${esc(w)}</div>`).join("")}
+    ${lvl>=2&&ovfInfo(dr).length?"":warns.filter(w=>!(w===gangText281(dr)&&cfgPgKey()==="boxA"&&gangInfo281(dr))).slice(0,2).map(w=>`<div class="warn">${esc(w)}</div>`).join("")}
     ${(cfgPgKey()==="kund"||cfgPgKey()==="sum"||cfgPgKey()==="val")&&viewMode()==="plan"?finalSheet(lvl):`${viewMode()==="plan"?(paintOn()?paintBar():wallPaintOn()?wallPaintBar():""):(paintOn()||wallPaintOn())?`<p class="hintline">Gå tillbaka till <b>Ritning</b> för att fördela i ritningen.</p>`:""}${lvl>=1&&viewMode()==="plan"&&D.drawing&&!paintOn()&&!wallPaintOn()?`<div class="al-mob">${addLib()}</div>`:""}<div class="drw-svg cad live lv${lvl} v-${viewMode()} ${paintOn()||wallPaintOn()?"painting":""}" id="cfgcanvas" data-lvl="${lvl}">${canvasInner(dr,lvl,{interactive:lvl>=5||["matt","boxA","boxB","ing","win"].includes(cfgPgKey()),lvl,hl:cfgHL(),paint:paintOn()?"front":wallPaintOn()?"wall":(cfgPgKey()==="front"&&(D.spec||{}).front&&!fmixOn()?"show":false),doors:cfgPgKey()==="front"&&!!(D.spec||{}).front})}${viewMode()==="walk"?`<label class="wslide"><span class="ws-t">Gå i stallgången</span><span class="ws-l">Ingången</span><input type="range" class="vrange" id="walkpos" min="0" max="100" value="${D.ui.walk||0}" style="--p:${D.ui.walk||0}%" aria-label="Gå framåt i stallgången"><span class="ws-l">Längst in</span></label>`:""}${paintOn()&&viewMode()==="plan"&&fmixList().length>1?`<div class="psides"><span class="pside" data-fside="N">Hela långsida A</span><span class="pside" data-fside="S">Hela långsida B</span></div>`:""}${wallPaintOn()&&viewMode()==="plan"&&wmixList().length>1?`<div class="psides"><span class="pside" data-wside="N">Hela långsida A</span><span class="pside" data-wside="S">Hela långsida B</span></div>`:""}</div>${lvl>=4&&viewMode()==="plan"?cfgLegend():""}
     ${false&&lvl>=5&&viewMode()==="plan"&&["N","S","W","E"].some(k=>(dr.walls[k]||[]).some(m=>m.t!=="box"))?`<p class="draghint ${cfgPgKey()==="rum"?"big":""}">✥ Dra rum och dörrar i ritningen för att flytta dem.</p>`:""}`}
     <div class="cchips">${cfgChips(lvl)}</div>
@@ -5163,8 +5177,8 @@ const _ed134=enableDrag;enableDrag=function(host,getDr,onLive,onEnd){_ed134(host
       if(rs.t==="edge"){const ms=dr.walls[rs.k],keep=rs.gapRef;if(ms[rs.i].t==="box"||(rs.kind==="pair"&&ms[rs.i+1].t==="box"))rsPer(dr,rs.k);rs.gapRef=rs.kind==="gap"?ms[rs.i+1]:rs.kind==="lgap"?ms[rs.i-1]:null}}
     const p=toPlan(e);if(!p)return;const lng=k=>k==="N"||k==="S";
     if(rs.t==="edge"){const u=(lng(rs.k)?p.x:p.y)-wallBase(dr,rs.k),nw=rsApply(dr,rs,u,e.altKey),m=dr.walls[rs.k][rs.i];S.dragTip={x:p.x,y:p.y,t:`${mm(inW246(dr,m))} mm${m.t==="box"?` · ${m2(boxIn248(dr,m),+m.d||3500)} m²`:""}`}}
-    else if(rs.t==="front"){const k=rs.k,raw=k==="N"?p.y:k==="S"?dr.W-p.y:k==="W"?p.x:dr.L-p.x;const oth=k==="N"?"S":k==="S"?"N":null,mxD=oth&&depthMax(dr,oth)>0?Math.max(2000,dr.W-depthMax(dr,oth)-2000-50):5000,raw2=rsSnap(raw,e.altKey),d=Math.max(2000,Math.min(5000,mxD,raw2));dr.cfg=dr.cfg||{};dr.cfg[k]=dr.cfg[k]||{n:0,mode:"lika",std:3500,auto:true};dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d});autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`djup ${mm(d)} mm${raw2>mxD&&d===mxD?" · minst 2 000 mm stallgång":""}`}}
-    else{if(rs.a==="L")dr.L=Math.max(5000,Math.min(80000,rsSnap(rs.L0+(e.clientX-rs.x0)/rs.sc,e.altKey)));else{const mnW=depthMax(dr,"N")+depthMax(dr,"S")+2000,raw=rsSnap(rs.W0+(e.clientY-rs.y0)/rs.sc,e.altKey);dr.W=Math.max(4000,mnW,Math.min(30000,raw));rs.minHit=raw<mnW}D.ui.measured=true;autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`${mm(dr.L)} × ${mm(dr.W)} mm${rs.a!=="L"&&rs.minHit?" · minst 2 000 mm stallgång":""}`};
+    else if(rs.t==="front"){const k=rs.k,raw=k==="N"?p.y:k==="S"?dr.W-p.y:k==="W"?p.x:dr.L-p.x;const oth=k==="N"?"S":k==="S"?"N":null,mxD=oth?Math.max(BOXD_MIN,gangDjup281(dr,k,GANG_MIN)):5000,raw2=rsSnap(raw,e.altKey),d=Math.max(2000,Math.min(5000,mxD,raw2));dr.cfg=dr.cfg||{};dr.cfg[k]=dr.cfg[k]||{n:0,mode:"lika",std:3500,auto:true};dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d});autoAll(dr);const ag=aisle(dr);S.dragTip={x:p.x,y:p.y,t:`djup ${mm(d)} mm${raw2>mxD&&d===mxD?` · minst ${mm(GANG_MIN)} mm stallgång`:oth&&ag<GANG_REK?` · stallgång ${mm(ag)} mm`:""}`}}
+    else{if(rs.a==="L")dr.L=Math.max(5000,Math.min(80000,rsSnap(rs.L0+(e.clientX-rs.x0)/rs.sc,e.altKey)));else{const mnW=depthMax(dr,"N")+depthMax(dr,"S")+GANG_MIN,raw=rsSnap(rs.W0+(e.clientY-rs.y0)/rs.sc,e.altKey);dr.W=Math.max(4000,mnW,Math.min(30000,raw));rs.minHit=raw<mnW}D.ui.measured=true;autoAll(dr);S.dragTip={x:p.x,y:p.y,t:`${mm(dr.L)} × ${mm(dr.W)} mm${rs.a!=="L"&&rs.minHit?` · minst ${mm(GANG_MIN)} mm stallgång`:""}`};
       try{const iL=document.getElementById("wm-L"),iW=document.getElementById("wm-W"),ao=document.getElementById("areaout");if(iL)iL.value=dr.L;if(iW)iW.value=dr.W;if(ao)ao.textContent=(dr.L*dr.W/1e6).toLocaleString("sv-SE",{maximumFractionDigits:1})+" m²";
         const live=rs.a==="L"?iL:iW;if(live){const mf=live.closest(".mf");if(mf&&!mf.classList.contains("rs-live"))mf.classList.add("rs-live")}}catch(_){}}
     onLive()};
@@ -5338,7 +5352,8 @@ function drwMaterials2(dr){
   if(+dr.fans)rows.push(["⊗",`Frånluftsfläkt ${dr.fanType==="vagg"?"på vägg":"i tak"}${dr.fanType==="vagg"?(dr.fanPlace==="egen"?", placerad i ritningen":": Myrby föreslår placering"):""}`,+dr.fans]);
   return {rows,boxes:boxes.length,b1d,midN:postN,corN:0,midAll:pl.length,corAll:0}}
 function drwWarnings(dr){const w=[];for(const k of ["N","S","W","E"]){const len=k==="N"||k==="S"?dr.L:gableSpan(dr,k).len,u=used(dr,k);if(u>len+1)w.push(`${WALL_NAMES[k]} är ${mm(u-len)} mm för lång.`)}
-  const a=aisle(dr);if(a<2500)w.push(a<=0?"Boxarna på långsidorna möts, minska djupet.":`Stallgången blir ${mm(a)} mm. Minst 2 500 till 3 000 mm rekommenderas.`);return w}
+  const a=aisle(dr);if(a<=0)w.push("Boxarna på långsidorna möts, minska djupet.");else if(gangText281(dr))w.push(gangText281(dr));return w}
+function gangText281(dr){const a=aisle(dr);return a>0&&a<GANG_REK?`Stallgången blir ${mm(a)} mm. Vi rekommenderar minst ${mm(GANG_REK)} mm.`:""}
 
 /* SVG, planen */
 function planSVG(dr,{interactive=false,sel=null,lvl=9}={}){
@@ -5519,7 +5534,9 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   allWins(dr).forEach(x=>{const [cx,cy]=fanXY(dr,x,WT),h=x.k==="N"||x.k==="S",a=h?[cx-x.w/2,cy]:[cx,cy-x.w/2],b=h?[cx+x.w/2,cy]:[cx,cy+x.w/2],i=wins(dr).indexOf(x);
     const pulse=S.winPulse&&(S.winPulse.id===x.id||(S.winPulse.ids||[]).includes(x.id))&&Date.now()-S.winPulse.t<3200?`<circle class="wpulse" cx="${(a[0]+b[0])/2}" cy="${(a[1]+b[1])/2}" r="${Math.max(700,x.w*.75)}" fill="none" stroke="#c9a24e" stroke-width="${70*F}"/><circle class="wpulse wp2" cx="${(a[0]+b[0])/2}" cy="${(a[1]+b[1])/2}" r="${Math.max(700,x.w*.75)}" fill="#c9a24e" fill-opacity=".18" stroke="none"/>`:"";
     late.push(`${pulse}<g data-wwin="${i}" style="cursor:grab"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.aisle}" stroke-width="${WT+20}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.glass}" stroke-width="${WT*.5}"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.line}" stroke-width="7"/><rect x="${Math.min(a[0],b[0])-200}" y="${Math.min(a[1],b[1])-200}" width="${Math.abs(b[0]-a[0])+400}" height="${Math.abs(b[1]-a[1])+400}" fill="transparent"/></g>`)});
-  if(lvl>=2&&A>800)g.push(T(L/2,ay+A*.05,`STALLGÅNG  ·  ${mm(A)} MM`,`text-anchor="middle" ${sans} font-size="${Math.min(A*.16,Math.max(L,W)*.02)}" fill="${C.ink}" opacity=".7" letter-spacing="${A*.04}" font-weight="700"`));
+  if(lvl>=2&&A>800){const smal=A<GANG_REK,fs=Math.min(A*.16,Math.max(L,W)*.02),gc="#9a6412";
+    g.push(T(L/2,ay+A*.05,`STALLGÅNG  ·  ${mm(A)} MM`,`text-anchor="middle" ${sans} font-size="${fs}" fill="${smal?gc:C.ink}" opacity="${smal?1:.7}" letter-spacing="${A*.04}" font-weight="700"`));
+    if(smal)g.push(T(L/2,ay+A*.05+fs*1.45,`REKOMMENDERAT MINST ${mm(GANG_REK)} MM`,`text-anchor="middle" ${sans} font-size="${fs*.78}" fill="${gc}" letter-spacing="${fs*.14}" font-weight="700"`))}
   // måttkedjor, mörka, tydliga och kant i kant över hela väggen
   const DC="#4f6f80",DT="#2f3b35",FS=Math.max(L,W)*.0215,TK=FS*.22,SW=FS*.028;
   const ext=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${DC}" stroke-width="${SW*.6}" opacity=".7"/>`;
@@ -6066,6 +6083,7 @@ document.addEventListener("click",async e=>{
   if(d.cornertg){const dr=D.drawing,c=cornerInfo(dr).find(c=>c.key===d.cornertg);if(c){if(c.on)cornerSet(dr,c.key,false);cornerSetG(dr,c.key,!c.gon)}saveD();wizRefresh();return}
   if(d.bopen){if(d.bopen==="S"&&abSame())D.ui.bsame=0;D.ui.bopen=d.bopen;saveD();wizRefresh();return}
   if(d.gclose!==undefined){const dr=D.drawing;["W","E"].forEach(g=>{const c=dr.cfg?.[g];if(c){c.n=0;c.auto=true;autoFill(dr,g)}});autoAll(dr);fitBoxes(dr);D.ui.bopen="N";saveD();wizRefresh();return}
+  if(d.gang281){const k=d.gang281,v=+d.v;setBoxD(k,v);try{toast(`Boxarna på ${GANG_RAD[k]} är nu ${mm(v)} mm djupa. Stallgången blir ${mm(aisle(D.drawing))} mm.`)}catch(_){}try{if(isPublic())ph252("Rita: stallgången 2 500",{rad:k,djup:v})}catch(_){}return}
   if(d.sn&&(d.sn==="W"||d.sn==="E")&&+d.v>0)D.ui.bsame=0;
   if(d.sn==="S"||d.smode==="S"||d.sd==="S"||d.salign==="S")D.ui.bsame=0;
   if(d.sn){D.ui.measured=true;const dr=D.drawing;dr.cfg=dr.cfg||{};dr.cfg[d.sn]=dr.cfg[d.sn]||{n:0,mode:"lika",std:3500,d:(dr.cfg.N||{}).d||3500,auto:true};const c=dr.cfg[d.sn],cur=(dr.walls[d.sn]||[]).filter(m=>m.t==="box").length;const pre171=(d.sn==="W"||d.sn==="E")&&+d.v>0?gableKeep171(dr):null;c.n=Math.max(0,Math.min(20,cur+ +d.v));c.auto=true;D.ui.touchedN=true;autoFill(dr,d.sn);if(d.sn==="W"||d.sn==="E"||abGable(dr).some(x=>x)){autoAll(dr);autoFill(dr,d.sn);autoAll(dr);fitBoxes(dr)}if(pre171)pre171();saveD();wizRefresh();return}
@@ -6585,13 +6603,37 @@ function winSync(dr,say){if(!dr||!dr.walls)return;const W=wins(dr);let moved=0,d
   sync("names");sync("fmix");if(!same){dr._nrMap=cur;out.forEach(o=>{if(o.m&&o.m.t==="box"&&o.nr)o.f=(dr.fmix||{})[o.nr]||dr.front})}else if(!dr._nrMap)dr._nrMap=cur}catch(_){}return out}}
 
 /* v170: grundplattan (Carl 12/11).
-   1) Minst 2 m stallgång: djupet stannar där (knappar och blått handtag), ytterväggen likaså. Skrivs ett för smalt mått tas långsida B bort (Ångra finns).
-   3) Det som inte får plats ritas inne i stallet, tätt intill och över raden, rött och halvgenomskinligt – aldrig utanför väggen. */
-{const _sbd170=setBoxD;setBoxD=function(k,v){const dr=D.drawing;if(dr&&(k==="N"||k==="S")){const oth=k==="N"?"S":"N",od=depthMax(dr,oth);if(od>0){const mx=Math.max(2000,dr.W-od-2000);if(+v>mx){v=mx;setTimeout(()=>{try{toast(`Djupet blir ${mm(mx)} mm så att stallgången blir minst 2 000 mm`)}catch(_){}},50)}}}return _sbd170(k,v)}}
-{const _af170=autoFill;autoFill=function(dr,k){_af170(dr,k);try{if((k==="N"||k==="S")&&!S.aisleFix&&aisle(dr)<2000&&(dr.walls.S||[]).some(m=>m.t==="box")&&(dr.walls.N||[]).some(m=>m.t==="box"||m.t==="room")){S.aisleFix=1;dr.cfg.S.n=0;dr.cfg.S.auto=true;_af170(dr,"S");S.aisleFix=0;
-    clearTimeout(S.afT);S.afT=setTimeout(()=>{try{toast("Stallet är för smalt för boxar på båda långsidorna. Gör stallet bredare för att få boxar på långsida B")}catch(_){}},80)}}catch(_){S.aisleFix=0}}}
-{const _aa170=autoAll;autoAll=function(dr){_aa170(dr);try{if(!dr||S.aisleFix)return;const hasS=(dr.walls.S||[]).some(m=>m.t==="box");if(aisle(dr)<2000&&hasS&&(dr.walls.N||[]).some(m=>m.t==="box"||m.t==="room")){S.aisleFix=1;dr.cfg=dr.cfg||{};dr.cfg.S=dr.cfg.S||{mode:"lika",std:3500,d:3500};dr.cfg.S.n=0;dr.cfg.S.auto=true;_aa170(dr);S.aisleFix=0;
-    clearTimeout(S.afT);S.afT=setTimeout(()=>{try{toast("Stallet är för smalt för två rader med stallgång. Boxarna på långsida B togs bort – Ångra finns uppe till höger")}catch(_){}},80)}}catch(_){S.aisleFix=0}}}
+   1) Stallgången (v281, Nikki 9/12): rekommenderat minst 2 500 mm, men kunden får rita smalare, till exempel med ponnyboxar
+      på ena sidan. Under 2 500 mm visas en informationsruta på Boxar-steget (gangInfo281) och stallgången i ritningen blir
+      guldfärgad. Gränsen som inte går att passera är 1 500 mm: knappar, skrivna djup, blått handtag och ytterväggen stannar där.
+      Första boxarna på en långsida som inte får plats med sitt djup får det djupaste som ger 2 500 mm stallgång, minst 2 000 mm.
+      Går stallgången ändå under 1 500 mm (smalare stall, djupare rum) blir boxarna på långsida B grundare, och räcker inte det
+      tas de bort (Ångra finns).
+   3) Det som inte får plats ritas inne i stallet, tätt intill och över raden, rött och halvgenomskinligt, aldrig utanför väggen. */
+const GANG_REK=2500,GANG_MIN=1500,BOXD_MIN=2000,GANG_RAD={N:"långsida A",S:"långsida B"};
+/* Djupaste boxdjup på rad k, i hela 100 mm, som lämnar minst gang mm stallgång mot den andra raden. Fronten (50 mm) räknas med. */
+function gangDjup281(dr,k,gang){return Math.floor((dr.W-depthMax(dr,k==="N"?"S":"N")-50-gang)/100)*100}
+function gangRad281(dr,k){return (dr.walls[k]||[]).some(m=>m.t==="box")}
+/* Som setBoxD gör med raden, men utan att rita om (används mitt i autoFill). */
+function gangSatt281(dr,k,d){dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d})}
+function gangToast281(t){clearTimeout(S.afT);S.afT=setTimeout(()=>{try{toast(t)}catch(_){}},80)}
+/* Kunden ändrar djupet: stannar vid gränsen, och blir stallgången smalare än rekommenderat säger rutan det direkt
+   (informationsrutan i panelen kan ligga under kanten). */
+{const _sbd170=setBoxD;setBoxD=function(k,v){const dr=D.drawing;let stopp=0;if(dr&&dr.walls&&(k==="N"||k==="S")){const mx=Math.max(BOXD_MIN,gangDjup281(dr,k,GANG_MIN));if(+v>mx){v=mx;stopp=1;setTimeout(()=>{try{toast(`Djupet blir ${mm(mx)} mm. Djupare går inte, stallgången behöver vara minst ${mm(GANG_MIN)} mm.`)}catch(_){}},50)}}
+  const r=_sbd170(k,v);try{const t=!stopp&&D.drawing&&gangText281(D.drawing);if(t)gangToast281(t)}catch(_){}return r}}
+{const _af170=autoFill;
+  const passa=(dr,k)=>{const c=(dr.cfg||{})[k];if(!c||!c.auto||!(+c.n>0)||gangRad281(dr,k)||!(depthMax(dr,k==="N"?"S":"N")>0))return 0;
+    const vill=+c.d||3500;let d=gangDjup281(dr,k,GANG_REK);if(d>=vill)return 0;
+    if(d<BOXD_MIN)d=gangDjup281(dr,k,GANG_MIN)>=BOXD_MIN?BOXD_MIN:0;if(d)c.d=d;return d};
+  const vakt=dr=>{if(S.aisleFix||!dr||!dr.walls||aisle(dr)>=GANG_MIN||!gangRad281(dr,"S")||!(dr.walls.N||[]).some(m=>m.t==="box"||m.t==="room"))return;
+    dr.cfg=dr.cfg||{};dr.cfg.S=dr.cfg.S||{n:0,mode:"lika",std:3500,d:3500,auto:true};const d=gangDjup281(dr,"S",GANG_MIN);
+    if(d>=BOXD_MIN){gangSatt281(dr,"S",d);gangToast281(`Boxarna på långsida B är nu ${mm(d)} mm djupa, så att stallgången blir minst ${mm(GANG_MIN)} mm.`);return}
+    S.aisleFix=1;try{dr.cfg.S.n=0;dr.cfg.S.auto=true;_af170(dr,"S")}finally{S.aisleFix=0}
+    gangToast281("Stallet är för smalt för boxar på båda långsidorna. Gör stallet bredare för att få boxar på långsida B.")};
+  autoFill=function(dr,k){const lng=k==="N"||k==="S";let d=0;if(lng&&!S.aisleFix)try{d=passa(dr,k)}catch(_){}
+    _af170(dr,k);if(!lng)return;try{vakt(dr)}catch(_){S.aisleFix=0}
+    if(d&&gangRad281(dr,k)){const a=aisle(dr);gangToast281(`Boxarna på ${GANG_RAD[k]} blir ${mm(d)} mm djupa${a>=GANG_REK?`, så att stallgången blir ${mm(a)} mm`:`. Stallgången blir ${mm(a)} mm, vi rekommenderar minst ${mm(GANG_REK)} mm`}. Du kan ändra djupet.`)}};
+  const _aa170=autoAll;autoAll=function(dr){_aa170(dr);try{vakt(dr)}catch(_){S.aisleFix=0}}}
 {const _lay170=layout;layout=function(dr){const out=_lay170(dr);try{if(!dr||!dr.walls)return out;const T={N:x0=>(x,y)=>[x0+x,y],S:x0=>(x,y)=>[x0+x,dr.W-y],W:y0=>(x,y)=>[y,y0+x],E:y0=>(x,y)=>[dr.L-y,y0+x]};
   ["N","S","W","E"].forEach(k=>{const base=wallBase(dr,k),len=wallLen2(dr,k);out.filter(o=>o.k===k&&!o.door&&o.m&&o.m.t!=="gap").forEach(o=>{const w=+o.m.w||0;if(o.start+w>base+len+1){o.start=Math.max(base,base+len-w);o.tf=T[k](o.start);o.ovf=true}})})}catch(_){}return out}}
 
@@ -6637,8 +6679,8 @@ function gableKeep171(dr){const ws=k=>(dr.walls[k]||[]).filter(m=>m.t==="box").m
 /* 4–6) Måttfälten: mm inom gränser direkt; tal under 100 tolkas som meter; tydlig text under fältet. Smalt stall: djupet anpassas så att stallgången blir minst 2 m. Låg takhöjd varnas. */
 const WM174={L:[3000,100000,"Längden"],W:[5000,40000,"Bredden"],ceil:[1800,6000,"Takhöjden"]};
 function wmOk174(k,v){const g=WM174[k];return !!g&&isFinite(v)&&v>=g[0]&&v<=g[1]}
-function rowDepthFit174(dr,say){if(!dr||!dr.cfg)return;const msg=[];["N","S"].forEach(k=>{const o=k==="N"?"S":"N";if(!(dr.walls[k]||[]).some(m=>m.t==="box"))return;if(depthMax(dr,o)>0)return;const mx=Math.max(3000,Math.floor((dr.W-2000)/100)*100);if(depthMax(dr,k)>mx){dr.cfg[k]=dr.cfg[k]||{};dr.cfg[k].d=mx;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"&&+m.d>mx)m.d=mx});msg.push(mx)}});
-  if(msg.length&&say!==false&&typeof toast==="function"){const go=()=>toast(`Boxarna är nu ${mm(msg[0])} mm djupa så att stallgången blir minst 2 meter.`);setTimeout(()=>{const t=document.getElementById("toast");if(t&&t.classList.contains("on"))setTimeout(go,2600);else go()},150)}}
+function rowDepthFit174(dr,say){if(!dr||!dr.cfg)return;const msg=[];["N","S"].forEach(k=>{const o=k==="N"?"S":"N";if(!(dr.walls[k]||[]).some(m=>m.t==="box"))return;if(depthMax(dr,o)>0)return;const mx=Math.max(BOXD_MIN,gangDjup281(dr,k,GANG_MIN));if(depthMax(dr,k)>mx){dr.cfg[k]=dr.cfg[k]||{};dr.cfg[k].d=mx;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"&&+m.d>mx)m.d=mx});msg.push(mx)}});
+  if(msg.length&&say!==false&&typeof toast==="function"){const go=()=>toast(`Boxarna är nu ${mm(msg[0])} mm djupa, så att stallgången blir minst ${mm(GANG_MIN)} mm.`);setTimeout(()=>{const t=document.getElementById("toast");if(t&&t.classList.contains("on"))setTimeout(go,2600);else go()},150)}}
 function wmApply174(k,v){const dr=D.drawing;if(!dr)return;D.ui.measured=true;dr[k]=v;if(k!=="ceil"){if(k==="W")rowDepthFit174(dr);autoAll(dr);suggestCounts(dr);if(k==="W")rowDepthFit174(dr);autoAll(dr)}ls.set("myrby.draft2",D);cfgPanelRefresh();const a=document.getElementById("areaout");if(a)a.textContent=(dr.L*dr.W/1e6).toLocaleString("sv-SE",{maximumFractionDigits:1})+" m²";if(k==="ceil")wmHint174("ceil",v<2400?"Boxarna är 2 320 mm höga. Kontrollera takhöjden, vi hjälper gärna till.":"","warn")}
 function wmHint174(k,txt,kind){const inp=document.querySelector(`#wiz input[data-wm="${k}"]`);if(!inp)return;const host=k==="ceil"?inp.closest(".ceilrow"):inp.closest(".dimin");if(!host)return;let p=host.parentElement.querySelector(`.wmhint[data-for="${k}"]`);
   if(!txt){if(p)p.remove();inp.closest(".mf,.ceilin")?.classList.remove("bad");return}if(!p){p=document.createElement("p");p.className="wmhint";p.dataset.for=k;host.insertAdjacentElement("afterend",p)}p.className="wmhint "+(kind||"");p.textContent=txt;inp.closest(".mf,.ceilin")?.classList.toggle("bad",kind==="bad")}
@@ -6647,7 +6689,6 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||!t.da
   if(v>0&&v<100){v=Math.round(v*1000);meter=true}v=Math.round(v);
   if(v<g[0]||v>g[1]){wmHint174(k,k==="W"&&v<g[0]?"Ett stall med boxar behöver vara minst 5 000 mm brett.":`${g[2]} behöver vara mellan ${mm(g[0])} och ${mm(g[1])} mm.`,"bad");return}
   t.value=v;wmApply174(k,v);if(meter)wmHint174(k,`${g[2]} tolkad som ${mm(v)} mm.`,"ok");else if(k!=="ceil")wmHint174(k,"")},true);
-{const _sbd174=setBoxD;setBoxD=function(k,v){const dr=D.drawing;if(dr&&(k==="N"||k==="S")){const o=k==="N"?"S":"N";if(depthMax(dr,o)===0){const mx=Math.max(3000,Math.floor((dr.W-2000)/100)*100);if(+v>mx){v=mx;setTimeout(()=>{try{toast(`Djupet blir ${mm(mx)} mm så att stallgången blir minst 2 meter.`)}catch(_){}},60)}}}return _sbd174.call(this,k,v)}}
 {const _dw174=drwWarnings;drwWarnings=function(dr){const w=_dw174.apply(this,arguments);try{const one=["N","S"].filter(k=>depthMax(dr,k)>0).length<2;if(one){const i=w.findIndex(x=>/möts/.test(x));if(i>=0)w[i]="Boxarna går ut i stallgången, minska djupet."}if(+dr.ceil&&+dr.ceil<2400)w.push("Boxarna är 2 320 mm höga. Kontrollera takhöjden, vi hjälper gärna till.")}catch(_){}return w}}
 
 /* 1–3) Kundsteget: namn + telefon eller e-post krävs. Telefonen skickas som siffror. Webbedits svar sparas för kontroll. */
