@@ -4034,6 +4034,9 @@ function frontSVG(S,P,kAt,o){
   /* stolpar med modellens lock */
   posts.forEach(p=>{if(p.x<xmin)return;const k=kAt(p.x),outer=p.x===0||p.x===S.len,pt=outer?o.post:null,PW={s50:50,s80:80,stal:114,tra:90},wd=pt&&PW[pt]?PW[pt]:pt==="ingen"?55:p.w,r=pt?pt==="stal":p.r,col=pt==="tra"?{a:"#b8925a",b:"#7d5e34",c:"#d9bb8a"}:fr;
     let cap=p.cap;if(!r&&(cap==="lid"||cap==="ring"||cap==="ringD"))cap="flat";if(pt==="tra")cap="flat";
+    /* v282 (Nikki 9/12): vald Ø114-stolpe där frontens egna ytterstolpar inte är runda: samma rundade lock som frontens runda
+       stolpar (Fågelbro), annars ett rundat lock. Inte en platt, avkapad topp. */
+    if(pt==="stal"&&cap!=="ball"&&!(M.outer&&M.outer.r))cap=M.inner&&M.inner.r&&["lid","ring","ringD"].includes(M.inner.cap)?M.inner.cap:"lid";
     if(k>=.035)out.push(ln(p.x,0,p.x,p.h,`stroke="${col.b}" stroke-width="${w(wd+6,k)}" opacity=".8"`));
     out.push(ln(p.x,0,p.x,p.h,`stroke="${col.a}" stroke-width="${w(wd,k)}"`));
     if(r)out.push(ln(p.x-wd*.22,0,p.x-wd*.22,p.h,`stroke="${col.c}" stroke-width="${w(wd*.2,k)}" opacity=".6"`),ln(p.x+wd*.38,0,p.x+wd*.38,p.h,`stroke="${col.b}" stroke-width="${w(wd*.14,k)}" opacity=".4"`));
@@ -7365,7 +7368,7 @@ function doorsInView218(){try{const sc=document.getElementById("wizscroll"),bx=d
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;sc.scrollTo({top:sc.scrollTop+d,behavior:calm?"auto":"smooth"})}catch(_){}}
 
 /* 4) Etiketten "Stallgången · Baryard" ligger i rutans övre vänstra hörn, oavsett rutans form. */
-function walkLabel218(){try{const sv=document.querySelector("#cfgcanvas svg.vwalk");if(!sv)return;const t=[...sv.querySelectorAll("text")].find(x=>/^STALLGÅNGEN/.test(x.textContent||""));if(!t)return;
+function walkLabel218(){try{const sv=document.querySelector("#cfgcanvas svg.vwalk");if(!sv||sv.classList.contains("zoomed244"))return;const t=[...sv.querySelectorAll("text")].find(x=>/^STALLGÅNGEN/.test(x.textContent||""));if(!t)return;
   const r=sv.getBoundingClientRect();if(!r.width||!r.height)return;const sc=Math.min(r.width/1000,r.height/560),ox=(r.width/sc-1000)/2,oy=(r.height/sc-560)/2;
   t.setAttribute("x",(20-ox).toFixed(1));t.setAttribute("y",(34-oy).toFixed(1));
   /* ljus platta bakom texten, så att taklampor och linjer bakom inte ser ut som överstrykningar */
@@ -8166,7 +8169,8 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
    F (18) Hängning på ytterdörren. v246 (Nikki 30/11): kunden väljer sett utifrån, från den sida dörren öppnas mot. Lagras sett inifrån: tryck på dörren i ritningen (som boxdörrarna) eller välj Vänster/Höger i dörrens ruta.
           Enkeldörr: bladets gångjärnssida. Pardörr med olika breda blad: sidan där det breda (aktiva) bladet sitter. Pardörr med lika blad: inget val.
    G (19) Dörrens mått räknas från valt hörn: vänstra/högra på långsidan, övre/nedre på gaveln. Rubriken över måttet följer valet.
-   K (30) Zoom i planritningen: knappar, Ctrl/Cmd + mushjul och nyp på styrplattan. Inzoomad ritning panoreras med drag på tom yta eller mellanslag + drag. */
+   K (30) Zoom i planritningen: knappar, Ctrl/Cmd + mushjul och nyp på styrplattan. Inzoomad ritning panoreras med drag på tom yta eller mellanslag + drag.
+          v282 (Nikki 9/12): samma zoom i 3D och Stallgången, för att se detaljerna i fronterna. */
 
 /* ---------- F: hängning ---------- */
 /* d.hinge = "V" | "H", sett inifrån stallet. Utan val gäller det som alltid ritats: (aktiva) bladet vid väggens början,
@@ -8256,7 +8260,8 @@ function doorDesc244(dr,d){const w=+d.w||0,p=+d.p||0,end=doorFromEnd244(d),dist=
 /* ---------- K: zoom i planritningen ---------- */
 const Z244={z:1,cx:0,cy:0,ctx:"",space:false,pan:null};
 const zCtx244=()=>{try{return (cfgPgKey()||"")+"|"+viewMode()}catch(_){return ""}};
-function zSvg244(){const c=document.getElementById("cfgcanvas");return c&&c.classList.contains("v-plan")?c.querySelector(":scope>svg.pretty"):null}
+function zSvg244(){const c=document.getElementById("cfgcanvas");if(!c)return null;
+  return c.classList.contains("v-plan")?c.querySelector(":scope>svg.pretty"):c.classList.contains("v-iso")?c.querySelector(":scope>svg.v3d"):c.classList.contains("v-walk")?c.querySelector(":scope>svg.vwalk"):null}
 function zBase244(svg){if(!svg.dataset.vb244)svg.dataset.vb244=svg.getAttribute("viewBox")||"";return svg.dataset.vb244.split(/[\s,]+/).map(Number)}
 function zApply244(svg){svg=svg||zSvg244();if(!svg)return;const b=zBase244(svg);if(b.length!==4||!(b[2]>0))return;
   if(Z244.z<=1.001){Z244.z=1;svg.setAttribute("viewBox",b.join(" "))}
@@ -8270,8 +8275,8 @@ function zSet244(z,at){const svg=zSvg244();if(!svg)return;const b=zBase244(svg);
 function zReset244(){Z244.z=1;zApply244()}
 function zUi244(){const c=document.getElementById("cfgcanvas");if(!c)return;let u=c.querySelector(":scope>.zoom244");const svg=zSvg244();
   if(!svg){if(u)u.remove();return}
-  if(!u){u=document.createElement("div");u.className="zoom244";u.setAttribute("role","group");u.setAttribute("aria-label","Zooma ritningen");
-    u.innerHTML=`<button type="button" data-z244="in" aria-label="Förstora ritningen" title="Förstora (Ctrl + mushjul)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z244="out" aria-label="Förminska ritningen" title="Förminska"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-z244="fit" aria-label="Visa hela ritningen" title="Passa in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;c.appendChild(u)}
+  if(!u){u=document.createElement("div");u.className="zoom244";u.setAttribute("role","group");u.setAttribute("aria-label","Zooma bilden");
+    u.innerHTML=`<button type="button" data-z244="in" aria-label="Förstora bilden" title="Förstora (Ctrl + mushjul)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z244="out" aria-label="Förminska bilden" title="Förminska"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-z244="fit" aria-label="Visa hela bilden" title="Passa in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;c.appendChild(u)}
   u.querySelector('[data-z244="out"]').disabled=Z244.z<=1;u.querySelector('[data-z244="fit"]').disabled=Z244.z<=1;u.querySelector('[data-z244="in"]').disabled=Z244.z>=8;
   c.classList.toggle("zpan244",Z244.z>1)}
 /* varje omritning byter svg:n; zoomen läggs på igen innan något ritas på skärmen. Byter man steg eller vy börjar ritningen hel. */
@@ -8283,7 +8288,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;const svg=e.target.closest&&e.target.closest("#cfgcanvas")?zSvg244():null;if(!svg)return;e.preventDefault();
   zSet244(Z244.z*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.012),zPt244(svg,e))},{passive:false});
 /* panorering: drag på tom yta, eller mellanslag + drag var som helst, när ritningen är inzoomad */
-const Z_HIT244="[data-drag],[data-door],[data-mod],[data-bmove],[data-rsedge],[data-rsfront],[data-rsouter],[data-corner],[data-cornerg],[data-wwin],[data-wfan],[data-delx],[data-fdoor],[data-wpart],[data-wside],[data-fpart],button,a,input,.zoom244";
+const Z_HIT244="[data-fbox],[data-fside],.wslide,[data-drag],[data-door],[data-mod],[data-bmove],[data-rsedge],[data-rsfront],[data-rsouter],[data-corner],[data-cornerg],[data-wwin],[data-wfan],[data-delx],[data-fdoor],[data-wpart],[data-wside],[data-fpart],button,a,input,.zoom244";
 document.addEventListener("pointerdown",e=>{if(Z244.z<=1||e.button>0)return;const svg=e.target.closest&&e.target.closest("#cfgcanvas")?zSvg244():null;if(!svg||e.target.closest(".zoom244"))return;
   if(!Z244.space&&e.target.closest(Z_HIT244))return;const m=svg.getScreenCTM();if(!m)return;
   Z244.pan={x:e.clientX,y:e.clientY,cx:Z244.cx,cy:Z244.cy,k:m.a,id:e.pointerId};document.getElementById("cfgcanvas").classList.add("zgrab244");e.preventDefault();e.stopPropagation()},true);
@@ -8412,16 +8417,20 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
 
 /* ================= v247 (Nikki 30/11): var mässingskulorna sitter =================
    Med kulor: På både frontstolpar och hörnstolpar (standard), Endast hörnstolpar, Endast frontstolpar. Sparas i drawing.ballsOn.
-   Hörnstolpe: där fronten slutar, ingen box bredvid. Frontstolpe: mellan två boxar. Samma regel som hörnstolparna i ritningen (planSVG). */
+   v282 (Nikki 9/12): hörnstolparna sitter i boxarnas hörn, i frontens båda ändar (vid mellanväggen eller där raden slutar).
+   Frontstolparna sitter i fronten, vid dörren. Har ingen front i ritningen stolpar i fronten (Optimal, Rotbrunna) finns inget val. */
 var BALLS247={alla:{t:"På både frontstolpar och hörnstolpar",txt:"Med kulor på både frontstolpar och hörnstolpar"},horn:{t:"Endast hörnstolpar",txt:"Med kulor endast på hörnstolparna"},front:{t:"Endast frontstolpar",txt:"Med kulor endast på frontstolparna"}};
-function ballsOn247(dr){const v=dr&&dr.ballsOn;return v==="horn"||v==="front"?v:"alla"}
+function ballsOn247(dr){const v=dr&&dr.ballsOn;return (v==="horn"||v==="front")&&mid282(dr)?v:"alla"}
+/* finns det stolpar inne i fronten (vid dörren) på någon front i ritningen? */
+function mid282(dr){try{const fs=new Set([dr.front,...layout(dr).filter(o=>!o.door&&o.m&&o.m.t==="box").map(o=>o.f||dr.front)].filter(Boolean));
+  return [...fs].some(f=>frontProfile(f,3500,"V").posts.some(p=>p.x>60&&p.x<3440))}catch(_){return true}}
 /* stolpen vid boxens början (x=0) eller slut (x=w) är en hörnstolpe när grannen inte är en box */
 function corAt247(dr,o,x){const ms=dr.walls[o.k]||[],nb=x<=0?ms[o.i-1]:ms[o.i+1];return !nb||nb.t!=="box"}
-/* samma koordinater som np244: profilens x=0 och x=len är boxens början och slut (omvänt när profilen ritas baklänges) */
-function ba247(dr,o,w,flip){const on=ballsOn247(dr);if(on==="alla"||!o||!o.m)return null;const a=flip?+w:0,b=flip?0:+w;
-  return (x,len)=>{const at=x<=60?a:x>=len-60?b:null;if(at==null)return on==="front";const c=corAt247(dr,o,at>0?+o.m.w:0);return on==="horn"?c:!c}}
-function ballsOnUI247(){const dr=D.drawing;if(!dr||dr.balls!=="med")return "";const on=ballsOn247(dr);
-  return `<div class="balls247"><p class="hint3">Var ska kulorna sitta?</p><div class="seg seg3">${Object.entries(BALLS247).map(([v,x])=>`<button type="button" class="opt" data-ballson247="${v}" aria-pressed="${on===v}">${x.t}</button>`).join("")}</div></div>`}
+/* profilens x=0 och x=len är frontens ändar (hörnstolparna), stolparna däremellan sitter i fronten */
+function ba247(dr,o,w,flip){const on=ballsOn247(dr);if(on==="alla"||!o||!o.m)return null;
+  return (x,len)=>{const horn=x<=60||x>=len-60;return on==="horn"?horn:!horn}}
+function ballsOnUI247(){const dr=D.drawing;if(!dr||dr.balls!=="med"||!mid282(dr))return "";const on=ballsOn247(dr);
+  return `<div class="balls247"><p class="hint3">Var ska kulorna sitta? Hörnstolparna sitter i boxarnas hörn, vid mellanväggarna. Frontstolparna sitter i fronten, vid dörren.</p><div class="seg seg3">${Object.entries(BALLS247).map(([v,x])=>`<button type="button" class="opt" data-ballson247="${v}" aria-pressed="${on===v}">${x.t}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ballson247]");if(!b||!D.drawing)return;e.preventDefault();D.drawing.ballsOn=b.dataset.ballson247;saveD();wizRefresh()});
 
 /* ================= v248 (Nikki 30/11): en front mäts alltid mellan fästpunkterna, stolpen ingår aldrig =================
