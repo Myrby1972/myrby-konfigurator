@@ -1713,6 +1713,8 @@ body.pub #wiz .cfg-steps{margin-left:28px;margin-right:auto}
 #wiz .wslide .vrange::-moz-range-progress{height:6px;background:#d8bd7a}
 #wiz .wslide .vrange::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px;border:3px solid #1f3328;box-shadow:0 0 0 1.5px #d8bd7a,0 2px 6px rgba(0,0,0,.35)}
 #wiz .wslide .vrange::-moz-range-thumb{width:16px;height:16px;border:3px solid #1f3328;box-shadow:0 0 0 1.5px #d8bd7a}
+/* v284: zoomreglaget (3D och Stallgången). I Stallgången ligger det ovanför Gå i stallgången. */
+#wiz #cfgcanvas.v-walk .zslide244{bottom:64px}
 /* v114: topraden i Myrby-grönt #3b7248 (Carl) */
 #wiz .wiz-top{background:#2a402c!important}
 /* v116: ingen logga i topraden (Carl) */
@@ -8171,7 +8173,9 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
           Enkeldörr: bladets gångjärnssida. Pardörr med olika breda blad: sidan där det breda (aktiva) bladet sitter. Pardörr med lika blad: inget val.
    G (19) Dörrens mått räknas från valt hörn: vänstra/högra på långsidan, övre/nedre på gaveln. Rubriken över måttet följer valet.
    K (30) Zoom i planritningen: knappar, Ctrl/Cmd + mushjul och nyp på styrplattan. Inzoomad ritning panoreras med drag på tom yta eller mellanslag + drag.
-          v282 (Nikki 9/12): samma zoom i 3D och Stallgången, för att se detaljerna i fronterna. */
+          v282 (Nikki 9/12): samma zoom i 3D och Stallgången, för att se detaljerna i fronterna.
+          v284 (Carl 9/12): i 3D och Stallgången zoomar man med ett reglage som ser ut exakt som Gå i stallgången
+          (.wslide, 1× till 8× i jämna steg). Planritningen har kvar knapparna. */
 
 /* ---------- F: hängning ---------- */
 /* d.hinge = "V" | "H", sett inifrån stallet. Utan val gäller det som alltid ritats: (aktiva) bladet vid väggens början,
@@ -8274,8 +8278,15 @@ function zSet244(z,at){const svg=zSvg244();if(!svg)return;const b=zBase244(svg);
   if(at){const fx=(at.x-cur[0])/cur[2],fy=(at.y-cur[1])/cur[3],w=b[2]/z,h=b[3]/z;Z244.cx=at.x-fx*w+w/2;Z244.cy=at.y-fy*h+h/2}
   Z244.z=z;zApply244(svg)}
 function zReset244(){Z244.z=1;zApply244()}
-function zUi244(){const c=document.getElementById("cfgcanvas");if(!c)return;let u=c.querySelector(":scope>.zoom244");const svg=zSvg244();
-  if(!svg){if(u)u.remove();return}
+const Z_LN244=Math.log(8);
+function zUi244(){const c=document.getElementById("cfgcanvas");if(!c)return;let u=c.querySelector(":scope>.zoom244"),r=c.querySelector(":scope>.zslide244");const svg=zSvg244();
+  if(!svg){if(u)u.remove();if(r)r.remove();c.classList.remove("zpan244");return}
+  if(!c.classList.contains("v-plan")){if(u)u.remove();
+    if(!r){r=document.createElement("label");r.className="wslide zslide244";
+      r.innerHTML=`<span class="ws-t">Zooma</span><span class="ws-l">Hela bilden</span><input type="range" class="vrange" id="zoompos" min="0" max="100" step="1" value="0" style="--p:0%" aria-label="Zooma in i bilden"><span class="ws-l">Nära</span>`;c.appendChild(r)}
+    const i=r.querySelector("input"),v=Math.round(100*Math.log(Z244.z)/Z_LN244);if(+i.value!==v)i.value=v;i.style.setProperty("--p",v+"%");
+    c.classList.toggle("zpan244",Z244.z>1);return}
+  if(r)r.remove();
   if(!u){u=document.createElement("div");u.className="zoom244";u.setAttribute("role","group");u.setAttribute("aria-label","Zooma bilden");
     u.innerHTML=`<button type="button" data-z244="in" aria-label="Förstora bilden" title="Förstora (Ctrl + mushjul)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z244="out" aria-label="Förminska bilden" title="Förminska"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-z244="fit" aria-label="Visa hela bilden" title="Passa in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`;c.appendChild(u)}
   u.querySelector('[data-z244="out"]').disabled=Z244.z<=1;u.querySelector('[data-z244="fit"]').disabled=Z244.z<=1;u.querySelector('[data-z244="in"]').disabled=Z244.z>=8;
@@ -8286,6 +8297,7 @@ try{new MutationObserver(()=>zSync244()).observe(document.body,{childList:true,s
 const zPt244=(svg,e)=>{const m=svg.getScreenCTM();if(!m)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(m.inverse())};
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#cfgcanvas .zoom244 button[data-z244]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.z244;
   if(a==="fit")zReset244();else zSet244(Z244.z*(a==="in"?1.5:1/1.5))},true);
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="zoompos")zSet244(Math.exp(+e.target.value/100*Z_LN244))});
 document.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey))return;const svg=e.target.closest&&e.target.closest("#cfgcanvas")?zSvg244():null;if(!svg)return;e.preventDefault();
   zSet244(Z244.z*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.012),zPt244(svg,e))},{passive:false});
 /* panorering: drag på tom yta, eller mellanslag + drag var som helst, när ritningen är inzoomad */
