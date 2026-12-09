@@ -1713,8 +1713,7 @@ body.pub #wiz .cfg-steps{margin-left:28px;margin-right:auto}
 #wiz .wslide .vrange::-moz-range-progress{height:6px;background:#d8bd7a}
 #wiz .wslide .vrange::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px;border:3px solid #1f3328;box-shadow:0 0 0 1.5px #d8bd7a,0 2px 6px rgba(0,0,0,.35)}
 #wiz .wslide .vrange::-moz-range-thumb{width:16px;height:16px;border:3px solid #1f3328;box-shadow:0 0 0 1.5px #d8bd7a}
-/* v284: zoomreglaget (3D och Stallgången). I Stallgången ligger det ovanför Gå i stallgången. */
-#wiz #cfgcanvas.v-walk .zslide244{bottom:64px}
+/* v284: zoomreglaget i 3D ligger där Gå i stallgången ligger (.wslide) */
 /* v114: topraden i Myrby-grönt #3b7248 (Carl) */
 #wiz .wiz-top{background:#2a402c!important}
 /* v116: ingen logga i topraden (Carl) */
@@ -7371,7 +7370,7 @@ function doorsInView218(){try{const sc=document.getElementById("wizscroll"),bx=d
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;sc.scrollTo({top:sc.scrollTop+d,behavior:calm?"auto":"smooth"})}catch(_){}}
 
 /* 4) Etiketten "Stallgången · Baryard" ligger i rutans övre vänstra hörn, oavsett rutans form. */
-function walkLabel218(){try{const sv=document.querySelector("#cfgcanvas svg.vwalk");if(!sv||sv.classList.contains("zoomed244"))return;const t=[...sv.querySelectorAll("text")].find(x=>/^STALLGÅNGEN/.test(x.textContent||""));if(!t)return;
+function walkLabel218(){try{const sv=document.querySelector("#cfgcanvas svg.vwalk");if(!sv)return;const t=[...sv.querySelectorAll("text")].find(x=>/^STALLGÅNGEN/.test(x.textContent||""));if(!t)return;
   const r=sv.getBoundingClientRect();if(!r.width||!r.height)return;const sc=Math.min(r.width/1000,r.height/560),ox=(r.width/sc-1000)/2,oy=(r.height/sc-560)/2;
   t.setAttribute("x",(20-ox).toFixed(1));t.setAttribute("y",(34-oy).toFixed(1));
   /* ljus platta bakom texten, så att taklampor och linjer bakom inte ser ut som överstrykningar */
@@ -8174,8 +8173,9 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
    G (19) Dörrens mått räknas från valt hörn: vänstra/högra på långsidan, övre/nedre på gaveln. Rubriken över måttet följer valet.
    K (30) Zoom i planritningen: knappar, Ctrl/Cmd + mushjul och nyp på styrplattan. Inzoomad ritning panoreras med drag på tom yta eller mellanslag + drag.
           v282 (Nikki 9/12): samma zoom i 3D och Stallgången, för att se detaljerna i fronterna.
-          v284 (Carl 9/12): i 3D och Stallgången zoomar man med ett reglage som ser ut exakt som Gå i stallgången
-          (.wslide, 1× till 8× i jämna steg). Planritningen har kvar knapparna. */
+          v284 (Carl 9/12): i 3D zoomar man med ett reglage som ser ut exakt som Gå i stallgången
+          (.wslide, 1× till 8× i jämna steg). Planritningen har kvar knapparna.
+          v285 (Carl 9/12): ingen zoom i Stallgången, där finns bara Gå i stallgången. */
 
 /* ---------- F: hängning ---------- */
 /* d.hinge = "V" | "H", sett inifrån stallet. Utan val gäller det som alltid ritats: (aktiva) bladet vid väggens början,
@@ -8266,7 +8266,7 @@ function doorDesc244(dr,d){const w=+d.w||0,p=+d.p||0,end=doorFromEnd244(d),dist=
 const Z244={z:1,cx:0,cy:0,ctx:"",space:false,pan:null};
 const zCtx244=()=>{try{return (cfgPgKey()||"")+"|"+viewMode()}catch(_){return ""}};
 function zSvg244(){const c=document.getElementById("cfgcanvas");if(!c)return null;
-  return c.classList.contains("v-plan")?c.querySelector(":scope>svg.pretty"):c.classList.contains("v-iso")?c.querySelector(":scope>svg.v3d"):c.classList.contains("v-walk")?c.querySelector(":scope>svg.vwalk"):null}
+  return c.classList.contains("v-plan")?c.querySelector(":scope>svg.pretty"):c.classList.contains("v-iso")?c.querySelector(":scope>svg.v3d"):null}
 function zBase244(svg){if(!svg.dataset.vb244)svg.dataset.vb244=svg.getAttribute("viewBox")||"";return svg.dataset.vb244.split(/[\s,]+/).map(Number)}
 function zApply244(svg){svg=svg||zSvg244();if(!svg)return;const b=zBase244(svg);if(b.length!==4||!(b[2]>0))return;
   if(Z244.z<=1.001){Z244.z=1;svg.setAttribute("viewBox",b.join(" "))}
