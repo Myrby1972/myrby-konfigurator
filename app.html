@@ -3155,6 +3155,25 @@ body.q255-open{overflow:hidden}
 #lapp260 .lapp260-del{border:0;background:none;padding:6px 0;font:inherit;font-weight:700;color:#a8442f;text-decoration:underline;cursor:pointer}
 #lapp260 .lapp260-f{margin:0;font-size:.82rem;color:#6b7268}
 
+/* v286: förslag när en box inte får plats (kortet) */
+#wiz #card273 .c273-msg.c286-msg{background:#fff6df;border-color:#ecd9a4;color:#5b4a1c}
+.c286-opts{display:flex;flex-direction:column;gap:8px;width:100%}
+.c286-o{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid #23412a;background:#fff;color:#23412a;font:700 15px/1.3 Lato,system-ui,sans-serif;text-align:left;cursor:pointer}
+.c286-o small{font-weight:400;font-size:13.5px;line-height:1.4;color:#4d5f56}
+.c286-o:hover{background:#f6efe0}
+.c286-o.pri{background:#23412a;color:#fff}
+.c286-o.pri small{color:#dde7da}
+.c286-o.pri:hover{background:#1b3321}
+/* v286: välkomstrutan och vägen tillbaka till den sparade ritningen */
+.pubmodal .w286{display:flex;flex-direction:column;gap:2px;background:#f1ebde;border-radius:14px;padding:12px 16px}
+.pubmodal .w286 small{font-size:.78rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#8a6d2f}
+.pubmodal .w286 b{font-size:1.05rem;color:#1f3328;line-height:1.4}
+.pubmodal .w286-ny{justify-self:center;min-height:44px;padding:8px 12px;border:0;background:none;font:700 1rem Lato,system-ui,sans-serif;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pubmodal .w286-ny:hover{color:#8a6a1f}
+.q255-forra286{margin:0}
+.q255-forra286 button{min-height:44px;padding:8px 0;border:0;background:none;font:700 14.5px Lato,system-ui,sans-serif;color:#23412a;text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer}
+.q255-forra286 button:hover{color:#8a6a1f}
+
 
 </style>
 
@@ -6298,11 +6317,8 @@ function pubModal(html){const old=$("#pubmodal");if(old)old.remove();const m=doc
   m.innerHTML=`<div class="pm-card" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
   m.addEventListener("click",e=>{if(e.target===m||e.target.closest("[data-pmclose]"))pubModalClose()});return m}
 function pubModalClose(){const m=$("#pubmodal");if(!m)return;m.classList.remove("on");setTimeout(()=>m.remove(),250)}
-function pubWelcome(o){const when=new Date(o.t||Date.now()).toLocaleDateString("sv-SE",{day:"numeric",month:"long"});
-  const m=pubModal(`<div class="pm-ic">${PUB_SAVE_IC}</div><h2>Välkommen tillbaka!</h2><p>Du har en påbörjad stallritning från ${esc(when)}. Vill du fortsätta där du slutade?</p>
-   <div class="pm-btns"><button type="button" class="btn gold lg" data-pmgo>Fortsätt där jag slutade ${svg("chev",18)}</button><button type="button" class="btn ghost lg" data-pmnew>Börja om</button></div>`);
-  m.querySelector("[data-pmgo]").onclick=()=>{pubModalClose();pubRestore(o)};
-  m.querySelector("[data-pmnew]").onclick=()=>{pubModalClose();try{localStorage.removeItem(PUB_KEY)}catch(e){}}}
+/* v286: välkomstrutan visar vad som är sparat, och "Börja på en ny ritning" sparar undan den gamla (welcome286) */
+function pubWelcome(o){welcome286(o)}
 async function pubSaveOpen(){if(isPublic()&&D&&D.ui&&D.ui.kind==="stall"&&D.drawing&&typeof KONTAKT276==="object"&&!kontakt276()){kontaktModal276("lank");return}pubStore();let link="";try{link=pubBaseUrl()+"#rita="+await pubEncode()}catch(e){}
   const share=!!navigator.share&&matchMedia("(max-width:900px)").matches;
   const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${PUB_SAVE_IC}</div><h2>Din ritning är sparad</h2>
@@ -8793,7 +8809,7 @@ function q255Render(){const el=document.getElementById("q255"),st=window.__q255S
   const top=`<header class="q255-top">${n>1?`<button type="button" class="q255-back" data-q255="bak">${Q255_IC.back}${n===4?"Ändra svaren":"Föregående fråga"}</button>`:`<span class="q255-brand">Rita din stallinredning</span>`}<div class="q255-dots" aria-hidden="true">${dots}</div><button type="button" class="q255-skip" data-q255="hoppa">Hoppa över och rita direkt</button></header>`;
   const T=q255Txt(st),lista=[["Hur många hästar?",T.h],["Vilka rum?",T.rum||"Inte valt"],["Finns stallet?",T.hus]].map((f,i)=>{const nu=n===i+1,klar=n>i+1;
     return `<div class="q255-li${nu?" nu":""}${klar?" klar":""}"><span class="q255-nr">${klar?Q255_IC.ok:i+1}</span><span><b>${f[0]}</b><small>${klar||nu?esc(f[1]):"Kommer snart"}</small></span></div>`}).join("");
-  const aside=`<aside class="q255-side"><b class="q255-st">Tre snabba frågor</b>${lista}<p class="q255-trust"><span>Ca 5 minuter</span><span>Inget är bindande</span><span>Måttanpassat</span></p><div class="q255-exakt"><b>Det behöver inte vara exakt</b>Ritningen ger oss en överblick av ditt stall. Vi går igenom den med dig och återkommer med ett skräddarsytt förslag.</div><p class="q255-ring">Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p></aside>`;
+  const aside=`<aside class="q255-side"><b class="q255-st">Tre snabba frågor</b>${lista}<p class="q255-trust"><span>Ca 5 minuter</span><span>Inget är bindande</span><span>Måttanpassat</span></p><div class="q255-exakt"><b>Det behöver inte vara exakt</b>Ritningen ger oss en överblick av ditt stall. Vi går igenom den med dig och återkommer med ett skräddarsytt förslag.</div><p class="q255-ring">Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p>${forraLank286()}</aside>`;
   let main="";
   if(n<=3){const Q=n===1?Q255.h:n===2?Q255.rum:Q255.hus,rub=["Hur många hästar ska stå i stallet?","Vilka rum vill du ha i stallet?","Finns stallet redan?"][n-1],
     und=["Välj det som ligger närmast. Du kan ändra allt sedan.","Välj alla som passar. Inget är bestämt än.","Då vet vi hur vi ska tänka kring mått och montering."][n-1],
@@ -9589,6 +9605,7 @@ function fraga265() {
 
 /* 3. Rensa med Ångra */
 function rensa265() {
+  try { if (D && D.drawing) forraSpara286({ d: D, step: S.wizStep || 0, t: Date.now() }); } catch (_) {} /* v286 */
   const kopia = { d: JSON.stringify(D), steg: S.wizStep || 0, filer: (window.__pubFiles || []).slice(), steg_namn: stegNamn265() };
   pubReset();
   try { ph252("Rita: börja om", { val: "raderad", steg: kopia.steg_namn }); } catch (_) {}
@@ -10729,7 +10746,7 @@ function setW273(id, v) {
   const cur = boxW273(dr, m), nr = nrOf270(dr, id); if (v === cur) { st273.msg = null; cfgPanelRefresh(); return; }
   const sz = sizes273(dr); if (!sz.fixed && (v < sz.min || v > sz.max)) { st273.msg = { id, t: `Boxen kan vara ${nb270(mm(sz.min))} till ${nb270(mm(sz.max))} mm bred med den här fronten.` }; cfgPanelRefresh(); return; }
   const mx = boxMax273(dr, k, m);
-  if (v > mx) { st273.msg = { id, max: mx, t: `Box ${nr} kan bli högst ${nb270(mm(mx))} mm här utan att något annat flyttas. Vill du ha den bredare behöver stallet bli längre, eller en annan box smalare.` }; cfgPanelRefresh(); ph273("Rita: kort bredd får inte plats", { bredd: v, max: mx }); return; }
+  if (v > mx) { const f286 = msg286(dr, k, id, nr, v, mx); st273.msg = f286 || { id, max: mx, t: `Box ${nr} kan bli högst ${nb270(mm(mx))} mm här utan att något annat flyttas. Vill du ha den bredare behöver stallet bli längre, eller en annan box smalare.` }; cfgPanelRefresh(); ph273("Rita: kort bredd får inte plats", { bredd: v, max: mx, forslag: f286 ? Object.keys(f286.opts).join(",") : "" }); return; }
   const d0 = D.drawing, before = JSON.stringify(d0), i = boxIdx273(d0, k, id), mode0 = (d0.cfg && d0.cfg[k] && d0.cfg[k].mode) || "lika";
   st273.msg = null;
   setBoxW(k, i, v);
@@ -10767,7 +10784,8 @@ function boxCard273(x) {
   let w = sz.list.map(v => chip273(`data-c273w="${v}"`, v === cur, nb270(mm(v)))).join("");
   if (!sz.fixed) w = `<div class="c273-cs">${w}</div><div class="c273-in"><label><input type="text" inputmode="numeric" data-c273win="${m.id}" value="${esc(mm(cur))}" aria-label="Box ${esc(String(nr))}, egen bredd i mm"><em>mm</em></label><span>Eget mått</span></div>`;
   else w = `<div class="c273-cs">${w}</div>`;
-  if (msg) w += `<div class="c273-msg" role="alert"><span>${msg.t}</span>${msg.max && msg.max > cur ? `<button type="button" class="c273-b" data-c273w="${msg.max}">Gör den ${nb270(mm(msg.max))} mm</button>` : ""}</div>`;
+  if (msg && msg.opts) w += msgHtml286(msg, cur);
+  else if (msg) w += `<div class="c273-msg" role="alert"><span>${msg.t}</span>${msg.max && msg.max > cur ? `<button type="button" class="c273-b" data-c273w="${msg.max}">Gör den ${nb270(mm(msg.max))} mm</button>` : ""}</div>`;
   else if (c.mode !== "per") w += `<div class="c273-info"><b>i</b><span>Ändrar du bredden går ${esc(ROWNAME270(k))} över till <b>Olika bredd</b>. De andra boxarna står kvar där de står. Det som blir över syns som ledig plats.</span></div>`;
   const d = `<div class="c273-cs">${deps.map(v => chip273(`data-sd="${k}" data-v="${v}"`, v === dep, nb270(mm(v)))).join("")}</div><div class="c273-in"><label><input type="text" inputmode="numeric" data-sdin="${k}" value="${deps.includes(dep) ? "" : esc(mm(dep))}" placeholder="t.ex. 3600" aria-label="Eget boxdjup i mm för ${esc(ROWNAME270(k))}"><em>mm</em></label><span>Eget djup</span></div>`;
   const dirLab = f === "optimal" ? "Boxdörren skjuts åt" : "Boxdörren är hängd åt";
@@ -10985,6 +11003,186 @@ function rowOff273() { try { clearTimeout(st273.rowT); st273.rowT = 0; if (!st27
 { const _t274 = tip256; tip256 = function () { if (document.getElementById("card273")) return; return _t274.apply(this, arguments); }; }
 { const _t274b = tip270; tip270 = function () { if (document.getElementById("card273")) return; return _t274b.apply(this, arguments); }; }
 { const _c274 = card273; card273 = function () { const r = _c274.apply(this, arguments); try { if (document.getElementById("card273") && document.getElementById("tip256")) tip256Close(); } catch (_) {} return r; }; }
+
+
+/* ==== v286 (Carl 9/12 2026): förslag när en box inte får plats, och den sparade ritningen går inte förlorad ====
+   PostHog 9/12:
+   - Uddevalla (15 min) fick "får inte plats" fyra gånger när en box skulle bli bredare och tog bort boxar nio gånger.
+   - Västerås ritade två gånger. Vid andra besöket tryckte besökaren "Börja om" i välkomstrutan och ritade samma stall igen.
+   1. Får en box inte plats med den bredd kunden vill ha visar kortet färdiga lösningar, med ett tryck och Ångra:
+      - "Gör de andra boxarna smalare" (bara fronter med fritt mått)
+      - "Gör den X mm" (så bred den kan bli utan att något annat ändras, som förut)
+      - "Gör stallet X mm längre" (alla andra boxar behåller sina mått)
+      Varje lösning provas först i en kopia av ritningen och visas bara om den håller: boxen får exakt den bredd kunden
+      skrev, de andra boxarna håller minsta bredd, raderna ryms och inget rum eller dörr försvinner.
+   2. Välkomstrutan visar vad som är sparat (boxar, front, mått) och har "Fortsätt med min ritning" som enda stora knapp.
+      "Börja på en ny ritning" raderar inte längre den sparade ritningen. Den sparas undan, och på frågorna och i
+      Ångra-raden finns "Öppna din sparade ritning". Samma sak när ritningen rensas med Börja om (v265).
+   PostHog: "Rita: kort bredd förslag" {val: andra | langre, bredd}, "Rita: välkommen tillbaka" {val: visad | fortsatt | ny},
+   "Rita: förra ritningen" {val: oppnad, fran: fragor | angra}. */
+
+/* ---------- 1. Lösningar när en box inte får plats ---------- */
+function boxar286(dr) { const o = {}; ROWS244.forEach(k => (dr.walls[k] || []).forEach(m => { if (m.t === "box") o[m.id] = { k, w: boxW273(dr, m) }; })); return o; }
+function ovrigt286(dr) { return ROWS244.map(k => (dr.walls[k] || []).filter(m => m.t !== "box" && m.t !== "gap").map(m => m.id).join(",")).join("|") + "#" + ((dr.doors || []).length); }
+/* Gäller lösningen? Boxen har exakt den nya bredden, alla andra boxar på andra väggar är orörda, raderna ryms, inga fel. */
+function haller286(d, fore, id, v, rad, minW, ovr) {
+  try {
+    if (ROWS244.some(k => rowEnd244(d, k) > rowLen244(d, k) + 0.5)) return false;
+    if (ROWS244.some(k => d.cfg && d.cfg[k] && d.cfg[k].err)) return false;
+    if (ovrigt286(d) !== ovr) return false;
+    const efter = boxar286(d), ids = Object.keys(fore);
+    if (Object.keys(efter).length !== ids.length) return false;
+    for (const b of ids) {
+      const e = efter[b]; if (!e || e.k !== fore[b].k) return false;
+      if (b === id) { if (Math.abs(e.w - v) >= 1) return false; continue; }
+      if (rad && e.k === rad) { if (e.w < minW - 0.5) return false; continue; }
+      if (Math.abs(e.w - fore[b].w) >= 1) return false;
+    }
+    return true;
+  } catch (_) { return false; }
+}
+function tyst286(fn) { const t0 = toast; toast = () => {}; try { return fn(); } finally { toast = t0; } }
+
+/* a) De andra boxarna i raden lika mycket smalare (men aldrig under minsta bredd) */
+function andra286(dr, k, id, v) {
+  const sz = sizes273(dr); if (sz.fixed) return null;
+  const snap = JSON.stringify(dr), fore = boxar286(dr), ovr = ovrigt286(dr);
+  const bx = (dr.walls[k] || []).filter(x => x.t === "box"), i = bx.findIndex(x => x.id === id); if (i < 0 || bx.length < 2) return null;
+  const ws = bx.map(x => boxW273(dr, x)), luft = Math.max(...ws.filter((_, j) => j !== i).map(w => w - sz.min)); if (!(luft > 0)) return null;
+  const prova = r => tyst286(() => {
+    const d = JSON.parse(snap); try { mig246(d); } catch (_) {}
+    const c = d.cfg[k]; c.mode = "per"; c.auto = true; c.ws = ws.map((w, j) => j === i ? v : Math.max(sz.min, Math.round(w - r))); autoFill(d, k);
+    try { sync270(d, k); restSync244(d); } catch (_) {}
+    return haller286(d, fore, id, v, k, sz.min, ovr) ? d : null;
+  });
+  if (!prova(luft)) return null;
+  let lo = 0, hi = Math.ceil(luft);
+  while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (prova(mid)) hi = mid; else lo = mid; }
+  const jamn = Math.min(Math.ceil(luft), Math.ceil(hi / 10) * 10), d = prova(jamn) || prova(hi); if (!d) return null;
+  const nya = (d.walls[k] || []).filter(x => x.t === "box" && x.id !== id).map(x => boxW273(d, x));
+  return { d, min: Math.min(...nya), max: Math.max(...nya) };
+}
+
+/* b) Stallet längre (långsidorna) eller bredare (gavlarna). De andra boxarna behåller sina mått och står kvar. */
+function langre286(dr, k, id, v, mx) {
+  const key = (k === "N" || k === "S") ? "L" : "W", snap = JSON.stringify(dr), fore = boxar286(dr), ovr = ovrigt286(dr);
+  let add = Math.max(10, Math.ceil((v - mx) / 10) * 10);
+  for (let t = 0; t < 6; t++) {
+    let over = 0;
+    const d = tyst286(() => {
+      const d = JSON.parse(snap); try { mig246(d); } catch (_) {}
+      lockRows244(d, ROWS244); const rows = rowsSnap244(d);
+      d[key] = (+d[key] || 0) + add; autoAll(d);
+      rowsBuild244(d, rows); restSync244(d);
+      const c = d.cfg[k], bx = (d.walls[k] || []).filter(x => x.t === "box"), i = bx.findIndex(x => x.id === id); if (!c || i < 0) return null;
+      c.mode = "per"; c.auto = true; c.ws = bx.map(x => boxW273(d, x)); c.ws[i] = v; autoFill(d, k);
+      try { ROWS244.forEach(r => sync270(d, r)); restSync244(d); } catch (_) {}
+      over = Math.max(0, ...ROWS244.map(r => rowEnd244(d, r) - rowLen244(d, r)));
+      return haller286(d, fore, id, v, null, 0, ovr) ? d : null;
+    });
+    if (d) return { d, add, key, total: d[key] };
+    add += over > 0 ? Math.ceil(over / 10) * 10 : 50; /* ledig plats i raden står kvar, så det som fattas läggs till */
+  }
+  return null;
+}
+
+/* Meddelandet i kortet: förslagen räknas fram en gång och sparas med ritningen de gäller för. */
+function msg286(dr, k, id, nr, v, mx) {
+  try {
+    const base = JSON.stringify(dr), opts = {};
+    const a = andra286(dr, k, id, v); if (a) opts.andra = { json: JSON.stringify(a.d), min: a.min, max: a.max };
+    const b = langre286(dr, k, id, v, mx); if (b) opts.langre = { json: JSON.stringify(b.d), add: b.add, key: b.key, total: b.total };
+    if (!opts.andra && !opts.langre) return null;
+    return { id, v, k, nr, max: mx, base, opts, t: `Box ${nr} får inte plats med ${nb270(mm(v) + " mm")}. Välj hur du vill lösa det:` };
+  } catch (_) { return null; }
+}
+function msgHtml286(msg, cur) {
+  const o = msg.opts || {}, rad = esc(ROWNAME270(msg.k)), ut = [], n = x => nb270(mm(x) + " mm");
+  let finns = false; try { finns = !!(D.ui && D.ui.q255 && D.ui.q255.hus === "finns"); } catch (_) {}
+  if (o.andra) {
+    const w = Math.round(o.andra.max) - Math.round(o.andra.min) <= 1 ? `${n(o.andra.min)}` : `${nb270(mm(o.andra.min))}–${n(o.andra.max)}`;
+    ut.push(`<button type="button" class="c286-o" data-c286="andra"><b>Gör de andra boxarna smalare</b><small>Box ${esc(String(msg.nr))} blir ${n(msg.v)}. De andra på ${rad} blir ${w}.</small></button>`);
+  }
+  if (msg.max && msg.max > cur) ut.push(`<button type="button" class="c286-o" data-c273w="${msg.max}"><b>Gör den ${n(msg.max)}</b><small>Så bred kan den bli utan att något annat ändras.</small></button>`);
+  if (o.langre) {
+    const ord = o.langre.key === "L" ? ["längre", "långt"] : ["bredare", "brett"];
+    ut.push(`<button type="button" class="c286-o" data-c286="langre"><b>Gör stallet ${n(o.langre.add)} ${ord[0]}</b><small>${finns ? "Om ditt stall egentligen är större än måtten du skrev. " : ""}Stallet blir ${n(o.langre.total)} ${ord[1]}. Alla andra boxar behåller sina mått.</small></button>`);
+  }
+  if (ut.length) ut[0] = ut[0].replace('class="c286-o"', 'class="c286-o pri"');
+  return `<div class="c273-msg c286-msg" role="alert"><span>${msg.t}</span><div class="c286-opts">${ut.join("")}</div></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#card273 [data-c286]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const msg = st273.msg, val = b.dataset.c286, o = msg && msg.opts && msg.opts[val]; if (!o) return;
+  if (JSON.stringify(D.drawing) !== msg.base) { setW273(msg.id, msg.v); return; } /* ritningen har ändrats sedan förslagen räknades */
+  const before = msg.base, nr = msg.nr, v = msg.v, rad = ROWNAME270(msg.k);
+  D.drawing = JSON.parse(o.json); st273.msg = null; S.sel177 = { t: "box", id: msg.id };
+  const klar = val === "andra" ? `Box ${nr} är ${mm(v)} mm. De andra på ${rad} är smalare nu.`
+    : `Stallet är ${mm(o.total)} mm ${o.key === "L" ? "långt" : "brett"} nu och box ${nr} är ${mm(v)} mm.`;
+  done270(before, klar, "Rita: kort bredd förslag", { val, bredd: v });
+}, true);
+
+/* ---------- 2. Den sparade ritningen går inte förlorad ---------- */
+/* Nyckeln skrivs ut i funktionerna: välkomstrutan kan visas innan resten av skriptet har körts. */
+function forraSpara286(o) { try { if (o && o.d && o.d.ui && o.d.ui.kind && o.d.drawing) localStorage.setItem("myrby.pub2.forra", JSON.stringify({ d: pubSlim(o.d), step: o.step || 0, t: o.t || Date.now() })); } catch (_) {} }
+function forraLas286() { try { const o = JSON.parse(localStorage.getItem("myrby.pub2.forra") || "null"); if (o && o.d && o.d.ui && o.d.ui.kind && o.d.drawing && Date.now() - (o.t || 0) < 180 * 864e5) return o; } catch (_) {} return null; }
+function datum286(t) { return new Date(t || Date.now()).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }); }
+/* "8 boxar · Fågelbro · 24 000 × 11 500 mm" */
+function sammanfattning286(d) {
+  try {
+    const dr = d && d.drawing; if (!dr) return "";
+    let n = 0; ["N", "S", "W", "E"].forEach(k => ((dr.walls || {})[k] || []).forEach(m => { if (m.t === "box") n++; }));
+    const f = (d.spec && d.spec.front) || dr.front, namn = (f && prod(f) && prod(f).name) || "";
+    return [n ? n + (n === 1 ? " box" : " boxar") : "", namn, dr.L && dr.W ? `${mm(dr.L)} × ${mm(dr.W)} mm` : ""].filter(Boolean).join(" · ");
+  } catch (_) { return ""; }
+}
+function welcome286(o) {
+  const sum = sammanfattning286(o.d);
+  const m = pubModal(`<div class="pm-ic">${PUB_SAVE_IC}</div><h2>Välkommen tillbaka!</h2><p>Din stallritning från ${esc(datum286(o.t))} är sparad. Fortsätt där du slutade.</p>
+   ${sum ? `<div class="w286"><small>Din sparade ritning</small><b>${esc(sum)}</b></div>` : ""}
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-pmgo>Fortsätt med min ritning ${svg("chev", 18)}</button></div>
+   <button type="button" class="w286-ny" data-pmnew>Börja på en ny ritning</button>`);
+  m.querySelector(".pm-card").classList.add("w286c");
+  try { ph252("Rita: välkommen tillbaka", { val: "visad" }); } catch (_) {}
+  m.querySelector("[data-pmgo]").onclick = () => { pubModalClose(); pubRestore(o); try { ph252("Rita: välkommen tillbaka", { val: "fortsatt" }); } catch (_) {} };
+  m.querySelector("[data-pmnew]").onclick = () => {
+    pubModalClose(); forraSpara286(o);
+    try { localStorage.removeItem(PUB_KEY); } catch (e) {}
+    try { ph252("Rita: välkommen tillbaka", { val: "ny" }); } catch (_) {}
+    /* frågorna öppnas även om kunden trycker innan v255:s lyssnare hunnit kopplas (välkomstrutan visas tidigt i starten) */
+    setTimeout(() => { try { if (q255On() && !((S.wizStep || 0) > 0) && !D.ui.q255 && !document.getElementById("q255")) q255Open(1); } catch (_) {} }, 90);
+    setTimeout(() => forraRad286("Du börjar på en ny ritning. Den förra är sparad."), 120);
+  };
+  setTimeout(() => { try { m.querySelector("[data-pmgo]").focus(); } catch (_) {} }, 60);
+}
+/* Raden längst ner (samma utseende som Ångra i v265) */
+function forraRad286(text) {
+  let bar = document.getElementById("undo265"); if (bar) bar.remove();
+  bar = document.createElement("div"); bar.id = "undo265"; bar.setAttribute("role", "status");
+  bar.innerHTML = `<span>${esc(text)}</span><button type="button" data-forra286="angra">Öppna den förra</button>`;
+  document.body.appendChild(bar);
+  requestAnimationFrame(() => bar.classList.add("on"));
+  setTimeout(() => { if (!bar.isConnected) return; bar.classList.remove("on"); setTimeout(() => bar.remove(), 250); }, 20000);
+}
+function forraLank286() {
+  try { if (!isPublic() || (S.wizStep || 0) > 0) return ""; const o = forraLas286(); if (!o) return "";
+    return `<p class="q255-forra286"><button type="button" data-forra286="fragor">Öppna din sparade ritning från ${esc(datum286(o.t))}</button></p>`;
+  } catch (_) { return ""; }
+}
+function forraOppna286(fran) {
+  const o = forraLas286(); if (!o) return;
+  try { const bar = document.getElementById("undo265"); if (bar) bar.remove(); } catch (_) {}
+  try { window.__q255S = null; if (typeof q255Close === "function") q255Close(); } catch (_) {}
+  try { localStorage.removeItem("myrby.pub2.forra"); } catch (_) {}
+  pubRestore(o);
+  toast("Din sparade ritning är öppnad");
+  try { ph252("Rita: förra ritningen", { val: "oppnad", fran }); } catch (_) {}
+}
+window.addEventListener("click", e => {
+  const b = e.target && e.target.closest && e.target.closest("[data-forra286]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); forraOppna286(b.dataset.forra286);
+}, true);
 
 </script>
 
