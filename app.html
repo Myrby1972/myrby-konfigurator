@@ -1733,6 +1733,14 @@ body.pub #wiz .cfg-steps{margin-left:28px;margin-right:auto}
 .pubmodal .pm-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#2a402c;display:grid;place-items:center;cursor:pointer}
 .pubmodal .pm-x:hover{background:#eee6d8}
 .pubmodal .pm-link{display:flex;gap:8px}
+.pdf276-eller{display:flex;align-items:center;gap:12px;margin:2px 0;font-size:.82rem;font-weight:700;color:#5d6b60}
+.pdf276-eller::before,.pdf276-eller::after{content:"";flex:1;height:1px;background:#ddd3c0}
+.pdf276{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;border:1.5px solid #2a402c;border-radius:16px;background:#fff;color:#1f3328;font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.pdf276:hover{background:#f4efe4}.pdf276:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
+.pdf276 i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#efe6d2;color:#2a402c}
+.pdf276>span{flex:1;display:grid;gap:2px}.pdf276 b{font-size:1rem}.pdf276 small{font-size:.84rem;color:#4b5a4f}
+.pubmodal .pdf276-ut{min-height:46px;box-shadow:none!important;color:#4b5a4f}
+.pubmodal .van276-t{height:auto;min-height:84px;padding:10px 12px;line-height:1.45;resize:vertical;font:inherit}
 .pubmodal .pm-link .input{flex:1;min-width:0;font-size:.92rem}
 .pubmodal .pm-link .btn{flex:none}
 .pubmodal .pm-lbl{font-weight:700;font-size:.92rem;margin-top:6px}
@@ -3397,6 +3405,8 @@ const I = {
   back:'<path d="m15 6-6 6 6 6"/>',
   close:'<path d="M6 6l12 12M18 6 6 18"/>',
   check:'<path d="M5 12l5 5 9-10"/>',
+  download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   move:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
   phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -7436,7 +7446,8 @@ function helpModal218(why){try{const c=D.customer||{},dr=D.drawing,sp=D.spec||{}
    ${rest.length?`<div class="sn-rest">Det här går vi igenom när vi hörs:<br>${rest.map(x=>`<i>${esc(x)}</i>`).join("")}</div>`:""}
    <p class="sn-c253">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${pol}" target="_blank" rel="noopener">integritetspolicy</a>.</p>
    <p class="sn-err" role="alert" hidden></p>
-   <div class="pm-btns"><button type="button" class="btn gold lg" data-sn218go>Skicka till Myrby ${svg("chev",18)}</button><button type="button" class="btn ghost lg" ${quit?"data-sn218quit":"data-pmclose"}>${quit?"Nej tack, stäng":"Fortsätt rita"}</button></div>
+   ${quit?`<div class="pm-btns"><button type="button" class="btn gold lg" data-sn218go>Skicka till Myrby ${svg("chev",18)}</button></div>${pdfRad276(true)}<button type="button" class="btn ghost lg block pdf276-ut" data-sn218quit>Nej tack, stäng</button>`
+     :`<div class="pm-btns"><button type="button" class="btn gold lg" data-sn218go>Skicka till Myrby ${svg("chev",18)}</button><button type="button" class="btn ghost lg" data-pmclose>Fortsätt rita</button></div>`}
    <p class="sn-fine">Ritningen sparas, så du kan fortsätta senare om du vill.</p>`);
   m.querySelector(".pm-card").classList.add("sn");
   try{const sv=[...document.querySelectorAll("#cfgcanvas svg")].sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(sv){const th=sv.cloneNode(true);th.removeAttribute("style");th.removeAttribute("id");th.setAttribute("aria-hidden","true");m.querySelector(".th").appendChild(th)}}catch(_){}
@@ -9220,7 +9231,7 @@ async function k259(a,btn,win,fri){if(!fri&&isPublic()&&KONTAKT276[a]&&!kontakt2
       else if(win)win.location.href=url;
       else{const x=document.createElement("a");x.href=url;x.target="_blank";x.rel="noopener";document.body.appendChild(x);x.click();x.remove();if(btn)toast("Skriv ut från fliken som öppnades")}
       setTimeout(()=>URL.revokeObjectURL(url),120000);try{ph252("Rita: klar verktyg",{val:a})}catch(_){}return true}
-    if(a==="dela"){busy("Skapar länk…");const link=await delaLank259();klar();dela259(link);try{ph252("Rita: klar verktyg",{val:"dela"})}catch(_){}return true}}catch(e){klar();if(win)try{win.close()}catch(_){}console.warn("k259",e);toast("Det gick inte just nu, försök igen")}
+    if(a==="dela"||a==="van"){busy("Skapar länk…");const link=await delaLank259();klar();(a==="van"?van276:dela259)(link);try{ph252("Rita: klar verktyg",{val:a})}catch(_){}return true}}catch(e){klar();if(win)try{win.close()}catch(_){}console.warn("k259",e);toast("Det gick inte just nu, försök igen")}
   return false}
 
 /* ==== v276 (Carl 8/12 2026): PDF, Skriv ut och Dela kräver förnamn, efternamn och e-post ====
@@ -9233,6 +9244,7 @@ const KONTAKT276={
   pdf:{h:"Spara din ritning som PDF",knapp:"Ladda ner PDF",busy:"Skapar din PDF…",klar:"Klart! Din PDF är sparad",klarP:"Den ligger bland dina hämtade filer."},
   skriv:{h:"Skriv ut din ritning",knapp:"Öppna för utskrift",busy:"Förbereder utskriften…",klar:"Klart! Ritningen öppnades i en ny flik",klarP:"Skriv ut den därifrån."},
   dela:{h:"Dela din ritning",knapp:"Visa länken",busy:"Skapar länken…"},
+  van:{h:"Skicka ritningen till en vän",knapp:"Fortsätt",busy:"Gör i ordning mejlet…",p:"Skriv ditt namn och din e-post, så gör vi ett färdigt mejl med en länk till ditt stall. Vi sparar en kopia hos Myrby. Inget är bindande."},
   lank:{h:"Spara din ritning",knapp:"Visa min länk",busy:"Sparar din ritning…",p:"Skriv ditt namn och din e-post så får du en personlig länk till ritningen. Då kan du fortsätta på en annan dator eller visa någon. Vi sparar en kopia hos Myrby. Inget är bindande."}};
 function kontakt276(){try{return !!(D.ui&&D.ui.kontakt276&&String((D.customer||{}).email||"").trim())}catch(_){return false}}
 function kontaktModal276(a){const t=KONTAKT276[a],c=D.customer||{},n=String(c.name||"").trim().split(/\s+/),pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
@@ -9263,7 +9275,7 @@ async function kontaktGo276(a,m){const t=KONTAKT276[a],card=m.querySelector(".k2
   m.classList.add("k276-las");go.disabled=true;go.innerHTML=`<span class="spin239" aria-hidden="true"></span><span>${esc(t.busy)}</span>`;
   D.customer=D.customer||{};D.customer.name=f+" "+e;D.customer.email=em;
   try{ph252("Rita: kontakt given",{typ:a})}catch(_){}
-  if(a==="dela"||a==="lank"){D.ui.kontakt276={at:Date.now(),typ:a};await kopia276(a);m.classList.remove("k276-las");pubModalClose();await new Promise(z=>setTimeout(z,260));if(a==="dela")k259("dela");else pubSaveOpen();return}
+  if(a==="dela"||a==="lank"||a==="van"){D.ui.kontakt276={at:Date.now(),typ:a};await kopia276(a);m.classList.remove("k276-las");pubModalClose();await new Promise(z=>setTimeout(z,260));if(a==="lank")pubSaveOpen();else k259(a);return}
   const ok=await k259(a,null,win,true);
   if(!ok){m.classList.remove("k276-las");go.disabled=false;go.innerHTML=`${esc(t.knapp)} ${svg("chev",18)}`;return fel(a==="pdf"?"PDF:en kunde inte skapas just nu. Försök igen.":"Det gick inte att öppna utskriften. Försök igen.")}
   D.ui.kontakt276={at:Date.now(),typ:a};
@@ -9295,6 +9307,30 @@ function dela259(link){const n=namn259(),amne=n?`Vår stallinredning: ${n}`:"Vå
   if(!link)return;
   const kp=m.querySelector('[data-d259="kopiera"]');kp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(_){try{const i=m.querySelector(".pm-link input");i.select();ok=document.execCommand("copy")}catch(__){}}kp.innerHTML=ok?`${svg("check",16)} Kopierad`:"Markera och kopiera";};
   const sh=m.querySelector('[data-d259="dela"]');if(sh)sh.onclick=async()=>{try{await navigator.share({title:amne,text,url:link})}catch(_){}}}
+/* Skicka till en vän (Carl 13/12): ett färdigt mejl med länken till stallet, som öppnas i kundens eget mejlprogram.
+   Kunden ser allt innan det skickas, och Myrby skickar aldrig mejl till adresser som någon annan har skrivit in. */
+function van276(link){const c=D.customer||{},fn=String(c.name||"").trim().split(/\s+/)[0]||"",amne=fn?`${fn} vill visa dig sitt nya stall`:"Titta på mitt nya stall";
+  const mejl=(till,txt)=>`mailto:${encodeURIComponent(till.trim())}?subject=${encodeURIComponent(amne)}&body=${encodeURIComponent((txt.trim()?txt.trim()+"\n\n":"")+"Så här ser mitt stall ut i Myrbys showroom:\n"+link+(fn?"\n\n"+fn:""))}`;
+  const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${svg("people",26)}</div><h2>Skicka till en vän</h2>
+   <p>Mejlet öppnas i ditt eget mejlprogram, så du ser allt innan du skickar. Din vän kan titta runt i stallet. Din ritning ändras inte.</p>
+   ${link?`<label class="k276-f"><span>Vännens e-post</span><input class="input" id="van276-m" type="email" inputmode="email" autocomplete="off" placeholder="namn@exempel.se"></label>
+   <label class="k276-f"><span>Meddelande</span><textarea class="input van276-t" id="van276-t" rows="3">Hej! Titta på mitt nya stall. Vad tycker du?</textarea></label>
+   <a class="btn gold lg block" data-van276="mejl" href="${esc(mejl("","Hej! Titta på mitt nya stall. Vad tycker du?"))}">${svg("send",18)} Skicka till min vän</a>
+   <div class="pm-link"><input class="input" readonly value="${esc(link)}" aria-label="Länk till ritningen"><button type="button" class="btn" data-van276="kopiera">${svg("copy",16)} Kopiera länken</button></div>`
+   :`<p class="faint">Länken kunde inte skapas i den här webbläsaren. Spara PDF:en och skicka den i stället.</p>`}
+   <button type="button" class="btn ghost lg block" data-pmclose>Klar</button>`);
+  m.querySelector(".pm-card").classList.add("van276");
+  if(!link)return;const mi=m.querySelector("#van276-m"),ti=m.querySelector("#van276-t"),go=m.querySelector('[data-van276="mejl"]');
+  const upd=()=>{go.href=mejl(mi.value,ti.value)};mi.addEventListener("input",upd);ti.addEventListener("input",upd);
+  go.addEventListener("click",()=>{upd();try{ph252("Rita: till en vän",{val:"mejl",adress:!!mi.value.trim()})}catch(_){}});
+  const kp=m.querySelector('[data-van276="kopiera"]');kp.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(link);ok=true}catch(_){try{const i=m.querySelector(".pm-link input");i.select();ok=document.execCommand("copy")}catch(__){}}kp.innerHTML=ok?`${svg("check",16)} Kopierad`:"Markera och kopiera";try{ph252("Rita: till en vän",{val:"kopiera"})}catch(_){}};
+  setTimeout(()=>{try{mi.focus()}catch(_){}},60)}
+/* Inte redo än? Ladda ner som PDF, i rutorna när kunden stänger (Carl 13/12). Namn och e-post först (v276).
+   I rutan från v218 står den direkt under raden Inte redo att skicka? (v269), utan en egen rubrik. */
+function pdfRad276(utanRubrik){return `${utanRubrik?"":`<div class="pdf276-eller"><span>Inte redo än?</span></div>`}<button type="button" class="pdf276" data-pdf276><i aria-hidden="true">${svg("download",20)}</i><span><b>Ladda ner som PDF</b><small>Ritningen och dina val</small></span>${svg("chev",18)}</button>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pdf276]");if(!b)return;e.preventDefault();e.stopPropagation();
+  try{ph252("Rita: stäng-rutan",{val:"pdf",steg:cfgPgKey()})}catch(_){}pubModalClose();setTimeout(async()=>{if(await k259("pdf",null))try{toast("PDF:en är sparad")}catch(_){}},260)},true);
+
 /* Frågan innan kunden skickar */
 const G259={ok:""};
 function gate259(fortsatt){try{if(!on259())return false;const L=saker259();if(!L.length)return false;const sig=sakerSig259(L);if(G259.ok===sig)return false;
@@ -9418,7 +9454,7 @@ function stangFraga263(){
    <div class="pm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></div>
    <h2>${klar?"Din ritning är klar att skicka":"Vill du skicka ritningen först?"}</h2>
    <p>${klar?"Du har fyllt i allt som behövs.":"Det räcker med ditt namn och telefon eller e-post."} Skicka den nu, så återkommer vi ${esc(sv233())} med ett kostnadsfritt förslag. Inget är bindande.</p>${sv233note()}
-   <div class="pm-btns"><button type="button" class="btn gold lg" data-s263go>${klar?"Skicka min ritning":"Fyll i och skicka"} ${svg("chev",18)}</button><button type="button" class="btn ghost lg" data-s263quit>Stäng utan att skicka</button></div>
+   <div class="pm-btns"><button type="button" class="btn gold lg" data-s263go>${klar?"Skicka min ritning":"Fyll i och skicka"} ${svg("chev",18)}</button></div>${pdfRad276()}<button type="button" class="btn ghost lg block pdf276-ut" data-s263quit>Stäng utan att skicka</button>
    <p class="sn-fine">Ritningen sparas i den här webbläsaren, så du kan fortsätta senare.</p>`);
   m.querySelector(".pm-card").classList.add("s263");
   try{ph252("Rita: stäng på kontaktsidan",{ifylld:klar})}catch(_){}
@@ -10003,7 +10039,7 @@ window.addEventListener("click", e => {
 }, true);
 
 /* Texten till Myrby: vad kunden gjorde (spara, eller tog med sig ritningen i v276) och länken att mejla */
-const TOG276 = { pdf: ["Laddat ner ritningen som PDF", "PDF"], skriv: ["Skrivit ut ritningen", "UTSKRIFT"], dela: ["Delat ritningen med en länk", "DELAD LÄNK"], lank: ["Sparat en länk till ritningen", "SPARAD LÄNK"] };
+const TOG276 = { pdf: ["Laddat ner ritningen som PDF", "PDF"], skriv: ["Skrivit ut ritningen", "UTSKRIFT"], dela: ["Delat ritningen med en länk", "DELAD LÄNK"], van: ["Skickat ritningen till en vän", "TILL EN VÄN"], lank: ["Sparat en länk till ritningen", "SPARAD LÄNK"] };
 { const _pl269 = publicLines; publicLines = function (d) {
   const L = _pl269.apply(this, arguments);
   try {
@@ -12510,6 +12546,47 @@ body.f2.f2-vis.f2railpg #cfgcanvas.v-plan{padding-bottom:62px!important}
 #cfgcanvas svg.pretty .f2-boxx:hover .f2-bx,#cfgcanvas svg.pretty .f2-boxx:focus-visible .f2-bx{fill:#9e1e16}
 #cfgcanvas svg.pretty .f2-boxx:focus-visible .f2-bx-ring{stroke:#23412a;stroke-width:3px;vector-effect:non-scaling-stroke}
 #cfgcanvas svg.pretty .f2-tabort{opacity:.42;transition:opacity .15s}
+
+/* ===== Inte redo än? PDF och Skicka till en vän i showroomets kort (Carl 13/12) =====
+   Kortet krymper när kunden öppnar Gör stallet ännu mer ditt: allt syns utan att panelen rullar. */
+#wiz .f2-cta .f2-inte{display:flex;align-items:center;gap:12px;margin-top:4px;font-size:.84rem;font-weight:700;color:#d9c49a}
+#wiz .f2-cta .f2-inte::before,#wiz .f2-cta .f2-inte::after{content:"";flex:1;height:1px;background:rgba(237,216,188,.25)}
+#wiz .f2-cta .f2-alt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#wiz .f2-showpg .f2-cta{container-type:inline-size}
+.f2-alt-b em{display:none;margin-left:auto;color:rgba(243,236,221,.7)}
+.f2-alt-b em svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* smalt kort: en knapp per rad, så att texten står på en rad */
+@container (max-width:360px){#wiz .f2-cta .f2-alt{grid-template-columns:minmax(0,1fr);gap:8px}#wiz .f2-cta .f2-alt-b{min-height:46px}#wiz .f2-cta .f2-alt-b em{display:block}#wiz .f2-showpg .f2-cta.liten .f2-alt-b{min-height:42px}}
+.f2-alt-b{display:flex;align-items:center;gap:9px;min-width:0;min-height:52px;padding:7px 12px 7px 9px;border:1.5px solid rgba(237,216,188,.35);border-radius:14px;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.f2-alt-b:hover{background:rgba(237,216,188,.08);border-color:rgba(237,216,188,.65)}
+.f2-alt-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.f2-alt-b:disabled{opacity:.7;cursor:progress}
+.f2-alt-b i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(216,178,87,.16);color:#e3c06a;flex:none}
+.f2-alt-b i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f2-alt-b span{font-size:.88rem;font-weight:900;line-height:1.2}
+.f2-alt-b small{display:none}
+#wiz .f2-showpg .f2-cta.liten .f2-inte{display:none}
+#wiz .f2-showpg .f2-cta.liten .f2-alt{gap:8px}
+#wiz .f2-showpg .f2-cta.liten .f2-alt-b{min-height:44px;padding:5px 10px 5px 7px;border-radius:12px}
+#wiz .f2-showpg .f2-cta.liten .f2-alt-b i{width:28px;height:28px}
+#wiz .f2-showpg .f2-cta.liten .f2-alt-b i svg{width:15px;height:15px}
+#wiz .f2-showpg .f2-cta.liten .f2-alt-b span{font-size:.82rem}
+/* f2CtaPassa: steg när panelen annars skulle rulla */
+#wiz .f2-showpg .f2-cta.p1 .f2-inte{display:none!important}
+#wiz .f2-showpg .f2-cta.p2 .f2-cta-k,#wiz .f2-showpg .f2-cta.p2 ul.f2-tryggt li:nth-child(3){display:none!important}
+#wiz .f2-showpg .f2-cta.p3{padding:16px 18px 14px!important;gap:9px!important}
+#wiz .f2-showpg .f2-cta.p3 .f2-cta-t{font-size:1.4rem!important}
+#wiz .f2-showpg .f2-cta.p3 p:not(.f2-cta-k){font-size:.88rem!important;line-height:1.4!important}
+#wiz .f2-showpg .f2-cta.p3 .f2-cta-b{min-height:50px!important}
+#wiz .f2-showpg .f2-cta.p4 p:not(.f2-cta-k){display:none!important}
+#wiz .f2-showpg .f2-cta.p5 ul.f2-tryggt{display:none!important}
+#wiz .f2-showpg .f2-cta.p5~.f2-eller{margin:8px 0 6px!important}
+#wiz .f2-showpg .f2-cta.p5~.f2-mer small{display:none!important}
+#wiz .f2-showpg .f2-cta.p6~.f2-nlist .f2-nr{min-height:32px!important;padding-top:3px!important;padding-bottom:3px!important}
+#wiz .f2-showpg .f2-cta.p6~.f2-mer{padding-top:6px!important;padding-bottom:6px!important}
+#wiz .f2-showpg .f2-cta.p7~.f2-eller{display:none!important}
+#wiz .f2-showpg .f2-cta.p7~.f2-mer{margin-top:10px!important}
+#wiz .f2-showpg .f2-cta.p8 .f2-cta-t{display:none!important}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -12650,11 +12727,25 @@ function f2Show() {
     <div class="f2-cta${st.merOpen ? " liten" : ""}"><p class="f2-cta-k">Nästa steg</p><b class="f2-cta-t">Känns det här som ditt stall?</b>
       <p>En stallplanerare ringer upp, tar fram exakta mått med dig och skickar ett förslag ${(() => { try { return f2Esc(sv233()) } catch (_) { return "inom 1 till 5 arbetsdagar" } })()}.</p>
       <button type="button" class="f2-cta-b" data-f2send>Skicka in ritningen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
-      <ul class="f2-tryggt"><li>${F2_OK}Kostnadsfritt</li><li>${F2_OK}Inget är bindande</li><li>${F2_OK}Personlig stallplanerare</li></ul></div>
+      <ul class="f2-tryggt"><li>${F2_OK}Kostnadsfritt</li><li>${F2_OK}Inget är bindande</li><li>${F2_OK}Personlig stallplanerare</li></ul>
+      <div class="f2-inte" aria-hidden="true">Inte redo än?</div>
+      <div class="f2-alt"><button type="button" class="f2-alt-b" data-f2alt="pdf"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i><span>Ladda ner som PDF</span><small>Spara ritningen och dina val</small><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></em></button>
+        <button type="button" class="f2-alt-b" data-f2alt="van"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 11.5h6M19 8.5v6"/></svg></i><span>Skicka till en vän</span><small>Fråga någon du litar på</small><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></em></button></div></div>
     <div class="f2-eller" aria-hidden="true"><span>eller</span></div>
     <button type="button" class="f2-mer" data-f2mer aria-expanded="${!!st.merOpen}" aria-controls="f2nlist"><span><b>Gör stallet ännu mer ditt</b><small>Stolpar, dekorbräda, kulor och mer till gården</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
     <div class="f2-nlist" id="f2nlist" ${st.merOpen ? "" : "hidden"}>${rows}</div>`;
 }
+/* Showroomets panel: allt syns utan att den rullar (Carl 13/12). Blir det för trångt tas det minst viktiga bort i steg:
+   först raden Inte redo än?, sedan Nästa steg och tredje löftet, mindre text, texten, löftena, tätare rader i listan,
+   ordet Eller och till sist rubriken i kortet (knapparna står alltid kvar). */
+const F2_PASSA = 8;
+function f2CtaPassa() { const ws = document.getElementById("wizscroll"), c = document.querySelector("#wiz .f2-showpg .f2-cta"); if (!ws || !c) return;
+  const satt = n => { for (let i = 1; i <= F2_PASSA; i++) c.classList.toggle("p" + i, i <= n) };
+  for (let n = 0; n <= F2_PASSA; n++) { satt(n); if (ws.scrollHeight <= ws.clientHeight + 1) return } }
+addEventListener("resize", () => { if (document.querySelector("#wiz .f2-showpg .f2-cta")) f2CtaPassa() });
+/* Inte redo än? Ladda ner som PDF eller skicka till en vän (Carl 13/12). Namn och e-post först, samma ruta som Spara PDF (v276). */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2alt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  const a = b.dataset.f2alt === "pdf" ? "pdf" : "van"; f2Track("Rita: showroom inte redo", { val: a }); try { k259(a, b) } catch (_) {} }, true);
 /* ---------- frågorna efter showroomet: en tydlig lista, ett val per rad (stolpar, dekorbräda, kulor, exakta mått) ---------- */
 /* en rad: rund markering, liten bild, namn och kort förklaring, Läs mer längst till höger */
 const f2V = ({ attr, on, ic = "", t, s = "", info = "", dis = "" }) => `<button type="button" class="f2v" ${attr} aria-pressed="${!!on}" ${dis}><span class="f2v-r" aria-hidden="true"></span>${ic ? `<span class="f2v-ic" aria-hidden="true">${ic}</span>` : ""}<span class="f2v-t"><b>${t}</b>${s ? `<small>${s}</small>` : ""}</span>${info ? ib(info, 1) : ""}</button>`;
@@ -12813,6 +12904,7 @@ function f2HusHtml() { const v = D.ui.q255 && D.ui.q255.hus, k = f2Kund();
     if (k === "f2exakt" && foot) { const nb = foot.querySelector("[data-wnext]"); if (nb) nb.hidden = true }
     /* nästa fråga efter showroomet är Stolpar */
     if (k === "f2show" && foot) f2ShowFoot();
+    if (k === "f2show") requestAnimationFrame(f2CtaPassa);
     f2Runda3(k);
     f2RailMount(k);
     f2Pulse();
@@ -12953,7 +13045,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest && e.target.closest("[data-f2mer],[data-f2spec],[data-f2form],[data-f2kula],[data-f2n],[data-f2set],[data-f2rum],[data-f2send],[data-f2exakt],[data-f2hoppa],[data-f2fragor],[data-f2dra],[data-f2hus],[data-f2railbtn],.f2-sek>summary"); if (!t || !f2On()) return;
   if (t.matches(".f2-sek>summary")) { const d = t.parentNode; setTimeout(() => { D.ui.f2open = d.open ? d.dataset.f2sek : ""; if (d.open) d.parentNode.querySelectorAll(".f2-sek").forEach(x => { if (x !== d) x.open = false }) }, 0); return }
   e.preventDefault(); e.stopPropagation();
-  if (t.matches("[data-f2mer]")) { const st = f2St(); st.merOpen = !st.merOpen; t.setAttribute("aria-expanded", st.merOpen); { const c = document.querySelector("#wiz .f2-cta"); if (c) c.classList.toggle("liten", st.merOpen) } const l = document.getElementById("f2nlist"); if (l) { l.hidden = !st.merOpen; if (st.merOpen) setTimeout(() => { try { l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }) } catch (_) {} }, 60) } f2ShowFoot(); f2Track("Rita: showroom mer", { oppen: st.merOpen }); return }
+  if (t.matches("[data-f2mer]")) { const st = f2St(); st.merOpen = !st.merOpen; t.setAttribute("aria-expanded", st.merOpen); { const c = document.querySelector("#wiz .f2-cta"); if (c) c.classList.toggle("liten", st.merOpen) } const l = document.getElementById("f2nlist"); if (l) { l.hidden = !st.merOpen; if (st.merOpen) setTimeout(() => { try { l.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }) } catch (_) {} }, 60) } f2ShowFoot(); f2CtaPassa(); f2Track("Rita: showroom mer", { oppen: st.merOpen }); return }
   if (t.matches("[data-f2kula]")) { const dr = D.drawing; if (!dr) return; const v = t.dataset.f2kula; if (v === "utan") dr.balls = "utan"; else { const [ty, co] = v.split("|"); dr.balls = "med"; dr.ballType = ty; dr.ballCol = co } try { saveD() } catch (_) {} wizRefresh(); return }
   if (t.matches("[data-f2railbtn]")) { const o = !document.body.classList.contains("f2rail-open"); document.body.classList.toggle("f2rail-open", o); t.setAttribute("aria-expanded", o); return }
   if (t.matches("[data-f2dra]")) { if (t.disabled || (t.__f2skip && Date.now() - t.__f2skip < 400)) return; f2Dra(t.dataset.f2dra, null); return }
