@@ -11152,18 +11152,8 @@ function welcome286(o) {
     try { ph252("Rita: välkommen tillbaka", { val: "ny" }); } catch (_) {}
     /* frågorna öppnas även om kunden trycker innan v255:s lyssnare hunnit kopplas (välkomstrutan visas tidigt i starten) */
     setTimeout(() => { try { if (q255On() && !((S.wizStep || 0) > 0) && !D.ui.q255 && !document.getElementById("q255")) q255Open(1); } catch (_) {} }, 90);
-    setTimeout(() => forraRad286("Du börjar på en ny ritning. Den förra är sparad."), 120);
   };
   setTimeout(() => { try { m.querySelector("[data-pmgo]").focus(); } catch (_) {} }, 60);
-}
-/* Raden längst ner (samma utseende som Ångra i v265) */
-function forraRad286(text) {
-  let bar = document.getElementById("undo265"); if (bar) bar.remove();
-  bar = document.createElement("div"); bar.id = "undo265"; bar.setAttribute("role", "status");
-  bar.innerHTML = `<span>${esc(text)}</span><button type="button" data-forra286="angra">Öppna den förra</button>`;
-  document.body.appendChild(bar);
-  requestAnimationFrame(() => bar.classList.add("on"));
-  setTimeout(() => { if (!bar.isConnected) return; bar.classList.remove("on"); setTimeout(() => bar.remove(), 250); }, 20000);
 }
 function forraLank286() {
   try { if (!isPublic() || (S.wizStep || 0) > 0) return ""; const o = forraLas286(); if (!o) return "";
