@@ -9173,7 +9173,8 @@ if(typeof sendStep239==="function"){const _ss258=sendStep239;sendStep239=functio
 /* v258 (Carl 2/12): ett tydligt X uppe till höger i frågorna. Det hoppar över frågorna, precis som "Hoppa över och rita direkt". */
 function qX258(){try{const sk=document.querySelector("#q255 .q255-top .q255-skip");if(!sk||sk.parentElement.classList.contains("q258-hr"))return;
   const w=document.createElement("span");w.className="q258-hr";sk.replaceWith(w);w.appendChild(sk);
-  w.insertAdjacentHTML("beforeend",`<button type="button" class="q258-x" data-q255="hoppa" aria-label="Stäng frågorna och rita direkt" title="Hoppa över frågorna">${svg("close",22)}</button>`)}catch(_){}}
+  const f2=typeof f2On==="function"&&f2On();   /* showroomet: krysset stänger, det hoppar inte till ritverktyget (Carl 13/12) */
+  w.insertAdjacentHTML("beforeend",`<button type="button" class="q258-x" data-q255="hoppa" aria-label="${f2?"Stäng":"Stäng frågorna och rita direkt"}" title="${f2?"Stäng":"Hoppa över frågorna"}">${svg("close",22)}</button>`)}catch(_){}}
 if(typeof q255Render==="function"){const _qr258=q255Render;q255Render=function(){const r=_qr258.apply(this,arguments);qX258();return r}}
 try{new MutationObserver(()=>{if(document.querySelector("#q255 .q255-skip")&&!document.querySelector("#q255 .q258-x"))qX258()}).observe(document.body,{childList:true,subtree:true})}catch(_){}
 qX258();
@@ -13177,8 +13178,17 @@ const el255Lbl = () => { const el = document.getElementById("q255"); if (el) el.
   const fo = el.querySelector(".q255-pri.gold,.q255-kort.on"); if (fo && !el.contains(document.activeElement)) try { fo.focus({ preventScroll: true }) } catch (_) {}
   try { if (typeof qX258 === "function") qX258() } catch (_) {}
 } }
+/* Krysset i frågorna (Carl 13/12): enda vägen in är Kliv in i showroomet. Krysset leder aldrig till det gamla verktyget.
+   Har kunden inget showroom än stängs verktyget och kunden kommer tillbaka till sidan på myrby.com. Har kunden ett showroom
+   (frågorna öppnade med Ändra) stängs bara frågorna. */
+function f2HarShowroom() { try { const q = D.ui.q255, f = D.ui.f2; return !!(D.drawing && f && f.gen && q && q.f2 && !q.skip) } catch (_) { return false } }
+function f2FragorStang() {
+  if (f2HarShowroom()) { window.__q255S = null; q255Close(); try { renderWiz() } catch (_) {} return }
+  const st = window.__q255S; f2Track("Rita: stäng frågorna", { steg: st ? st.steg : 0 });
+  try { publicClose() } catch (_) {} }
 { const _qc = q255Click; q255Click = function (e) {
   const st = window.__q255S; if (!f2On() || !st) return _qc.apply(this, arguments);
+  if (e.target.closest('[data-q255="hoppa"]')) { f2FragorStang(); return }
   if (e.target.closest("[data-info]")) return;   /* Läs mer: produktrutan öppnas, kortet väljs inte */
   if (f2VyKlick(e, st)) return;
   const n = st.steg, fq = e.target.closest("[data-f2qform]"); if (fq) { st.form = fq.dataset.f2qform; st.svar[1] = 1; q255Render(); return }
