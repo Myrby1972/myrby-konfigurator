@@ -13177,17 +13177,17 @@ if (typeof escBar252 === "function") { const _eb = escBar252; escBar252 = functi
   try { if (f2On()) { const b = ft && ft.querySelector(".esc252 .esc252-t b"); if (b && b.textContent === "Skicka ritningen som den är") { const o = ft.querySelector(".esc252"); b.textContent = "Skicka in ritningen nu"; } } } catch (_) {} return r } }
 
 /* Välkommen tillbaka (v286) gäller som förut (Carl 13/12, live). En ritning som sparades i det gamla verktyget, före showroomet,
-   öppnas i showroomet med kundens egen placering, i stället för på en sida som inte längre finns. */
+   öppnas i showroomet med kundens egen placering, i stället för på en sida som inte längre finns. Det avgörs innan ritningen läses in,
+   annars hinner sidan Utförande rita ett nytt förslag ovanpå kundens ritning. */
 { const _pr = pubRestore; pubRestore = function (o) {
-  const r = _pr.apply(this, arguments);
-  try { if (f2On() && D.drawing && !(D.ui.f2 && D.ui.f2.gen)) {
-    const rum = Object.values(D.drawing.walls || {}).flat().filter(m => m.t === "room").map(m => m.name).filter(Boolean);
-    D.ui.f2 = Object.assign({}, D.ui.f2, { n: f2Boxes(D.drawing), rum, gen: true, andrat: true, exakt: false, valt: true, seenShow: 0 });
-    D.ui.q255 = Object.assign({}, D.ui.q255, { f2: 1 }); D.ui.introX = true; D.ui.view = "iso";
-    const i = wizPages().findIndex(p => p.key === "f2show"); if (i >= 0) S.wizStep = i;
-    try { saveD() } catch (_) {} renderWiz.dir = 0; renderWiz(); try { pubStore() } catch (_) {}
-  } } catch (_) {}
-  return r } }
+  try { const d = o && o.d, ui = d && d.ui;
+    if (f2On() && ui && ui.kind === "stall" && d.drawing && !(ui.f2 && ui.f2.gen)) {
+      const ms = Object.values(d.drawing.walls || {}).flat();
+      ui.f2 = Object.assign({}, ui.f2, { n: ms.filter(m => m.t === "box").length, rum: ms.filter(m => m.t === "room").map(m => m.name).filter(Boolean), gen: true, andrat: true, exakt: false, valt: true, seenShow: 0 });
+      ui.q255 = Object.assign({}, ui.q255, { f2: 1 }); ui.introX = true; ui.view = "iso";
+      const i = wizPages().findIndex(p => p.key === "f2show"); if (i >= 0) o.step = i;
+    } } catch (_) {}
+  return _pr.apply(this, arguments) } }
 
 /* Fråga 1: den som hellre vill rita själv kan börja direkt (Carl 11/12). Ritningen börjar från början, som i verktyget utan frågor.
    Det kunden redan har svarat (front, mellanvägg och så vidare) följer med. */
