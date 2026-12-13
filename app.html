@@ -12571,22 +12571,22 @@ body.f2.f2-vis.f2railpg #cfgcanvas.v-plan{padding-bottom:62px!important}
 #wiz .f2-showpg .f2-cta.liten .f2-alt-b i{width:28px;height:28px}
 #wiz .f2-showpg .f2-cta.liten .f2-alt-b i svg{width:15px;height:15px}
 #wiz .f2-showpg .f2-cta.liten .f2-alt-b span{font-size:.82rem}
-/* f2CtaPassa: steg när panelen annars skulle rulla */
+/* f2CtaPassa: steg när panelen annars skulle rulla, minst först */
 #wiz .f2-showpg .f2-cta.p1 .f2-inte{display:none!important}
 #wiz .f2-showpg .f2-cta.p2 .f2-cta-k,#wiz .f2-showpg .f2-cta.p2 ul.f2-tryggt li:nth-child(3){display:none!important}
-#wiz .f2-showpg .f2-cta.p3{padding:16px 18px 14px!important;gap:9px!important}
-#wiz .f2-showpg .f2-cta.p3 .f2-cta-t{font-size:1.4rem!important}
-#wiz .f2-showpg .f2-cta.p3 p:not(.f2-cta-k){font-size:.88rem!important;line-height:1.4!important}
-#wiz .f2-showpg .f2-cta.p3 .f2-cta-b{min-height:50px!important}
-#wiz .f2-showpg .f2-cta.p4 p:not(.f2-cta-k){display:none!important}
-#wiz .f2-showpg .f2-cta.p5 ul.f2-tryggt{display:none!important}
-#wiz .f2-showpg .f2-cta.p5~.f2-eller{margin:8px 0 6px!important}
-#wiz .f2-showpg .f2-cta.p5~.f2-mer small{display:none!important}
-#wiz .f2-showpg .f2-cta.p6~.f2-nlist .f2-nr{min-height:32px!important;padding-top:3px!important;padding-bottom:3px!important}
-#wiz .f2-showpg .f2-cta.p6~.f2-mer{padding-top:6px!important;padding-bottom:6px!important}
-#wiz .f2-showpg .f2-cta.p7~.f2-eller{display:none!important}
-#wiz .f2-showpg .f2-cta.p7~.f2-mer{margin-top:10px!important}
-#wiz .f2-showpg .f2-cta.p8 .f2-cta-t{display:none!important}
+#wiz .f2-showpg .f2-cta.p3{padding:18px 20px 16px!important;gap:10px!important}
+#wiz .f2-showpg .f2-cta.p3 .f2-cta-b{min-height:52px!important}
+#wiz .f2-showpg .f2-cta.p4 .f2-cta-t{font-size:1.4rem!important}
+#wiz .f2-showpg .f2-cta.p4 p:not(.f2-cta-k){font-size:.88rem!important;line-height:1.4!important}
+#wiz .f2-showpg .f2-cta.p5 p:not(.f2-cta-k){display:none!important}
+#wiz .f2-showpg .f2-cta.p6 ul.f2-tryggt{display:none!important}
+#wiz .f2-showpg .f2-cta.p6~.f2-eller{margin:8px 0 6px!important}
+#wiz .f2-showpg .f2-cta.p6~.f2-mer small{display:none!important}
+#wiz .f2-showpg .f2-cta.p7~.f2-nlist .f2-nr{min-height:32px!important;padding-top:3px!important;padding-bottom:3px!important}
+#wiz .f2-showpg .f2-cta.p7~.f2-mer{padding-top:6px!important;padding-bottom:6px!important}
+#wiz .f2-showpg .f2-cta.p8~.f2-eller{display:none!important}
+#wiz .f2-showpg .f2-cta.p8~.f2-mer{margin-top:10px!important}
+#wiz .f2-showpg .f2-cta.p9 .f2-cta-t{display:none!important}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -12736,13 +12736,14 @@ function f2Show() {
     <div class="f2-nlist" id="f2nlist" ${st.merOpen ? "" : "hidden"}>${rows}</div>`;
 }
 /* Showroomets panel: allt syns utan att den rullar (Carl 13/12). Blir det för trångt tas det minst viktiga bort i steg:
-   först raden Inte redo än?, sedan Nästa steg och tredje löftet, mindre text, texten, löftena, tätare rader i listan,
-   ordet Eller och till sist rubriken i kortet (knapparna står alltid kvar). */
-const F2_PASSA = 8;
+   först raden Inte redo än?, sedan Nästa steg och tredje löftet, tätare kort, mindre text, texten, löftena, tätare rader i listan,
+   ordet Eller och till sist rubriken i kortet (knapparna står alltid kvar). Räknas om när typsnitten har laddats. */
+const F2_PASSA = 9;
 function f2CtaPassa() { const ws = document.getElementById("wizscroll"), c = document.querySelector("#wiz .f2-showpg .f2-cta"); if (!ws || !c) return;
   const satt = n => { for (let i = 1; i <= F2_PASSA; i++) c.classList.toggle("p" + i, i <= n) };
   for (let n = 0; n <= F2_PASSA; n++) { satt(n); if (ws.scrollHeight <= ws.clientHeight + 1) return } }
 addEventListener("resize", () => { if (document.querySelector("#wiz .f2-showpg .f2-cta")) f2CtaPassa() });
+try { document.fonts && document.fonts.ready.then(() => f2CtaPassa()) } catch (_) {}
 /* Inte redo än? Ladda ner som PDF eller skicka till en vän (Carl 13/12). Namn och e-post först, samma ruta som Spara PDF (v276). */
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2alt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
   const a = b.dataset.f2alt === "pdf" ? "pdf" : "van"; f2Track("Rita: showroom inte redo", { val: a }); try { k259(a, b) } catch (_) {} }, true);
@@ -12904,7 +12905,7 @@ function f2HusHtml() { const v = D.ui.q255 && D.ui.q255.hus, k = f2Kund();
     if (k === "f2exakt" && foot) { const nb = foot.querySelector("[data-wnext]"); if (nb) nb.hidden = true }
     /* nästa fråga efter showroomet är Stolpar */
     if (k === "f2show" && foot) f2ShowFoot();
-    if (k === "f2show") requestAnimationFrame(f2CtaPassa);
+    if (k === "f2show") { requestAnimationFrame(f2CtaPassa); setTimeout(f2CtaPassa, 400) }
     f2Runda3(k);
     f2RailMount(k);
     f2Pulse();
