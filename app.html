@@ -2471,7 +2471,14 @@ html body #wiz .fgal .fgi:has(>.ibtn){padding-bottom:46px!important}
 #wiz .t223-dots button.on::before{background:#23412a}
 #wiz .t223-dots button:not(.on):hover::before{background:#23412a}
 #wiz .t223-dots button:focus-visible{outline:2px solid #23412a;outline-offset:1px;border-radius:6px}
-#wiz .t223-skip{border:0;background:none;padding:6px 0;font:inherit;font-size:.88rem;font-weight:700;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#wiz .t223-hopp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:2px 0 4px}
+#wiz .t223-skip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 22px;border:0;border-radius:999px;background:#d8b257;color:#23412a;font:inherit;font-size:1rem;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 0 rgba(35,65,42,.18);transition:background .15s,transform .15s}
+#wiz .t223-skip svg{flex:none;transition:transform .15s}
+#wiz .t223-skip:hover{background:#e3c06a}
+#wiz .t223-skip:hover svg{transform:translateX(3px)}
+#wiz .t223-skip:active{transform:translateY(1px)}
+#wiz .t223-skip:focus-visible{outline:3px solid #23412a;outline-offset:3px}
+#wiz .t223-hopp>span{flex:1 1 180px;font-size:.88rem;line-height:1.35;color:#23412a}
 #wiz .t223-box{margin:0;padding:14px;gap:8px}
 #wiz .t223-box .fx-help{font-size:.95rem;line-height:1.4}
 #wiz .t223-box .mmgrid{margin-top:2px;gap:8px}
@@ -5339,6 +5346,13 @@ const hingeTxt=(k,dir,f)=>{const right=(k==="N"||k==="E")?dir==="H":dir!=="H";re
 function fanPos(dr){const n=+dr.fans||0;if(dr.fanPlace==="egen"&&Array.isArray(dr.wfans)&&dr.wfans.length===n)return dr.wfans;
   const out=[],g=gableSpan(dr,"W"),mid=(g.y0+g.y1)/2;for(let i=0;i<n;i++)out.push(i%2===0?{k:"W",p:mid}:{k:"E",p:mid});
   if(n>2){out.length=0;for(let i=0;i<n;i++)out.push({k:"N",p:dr.L*(i+1)/(n+1)})}return out}
+/* takfläktarnas plats längs stallgången (x i mm): jämnt fördelade, men aldrig över texten STALLGÅNG mitt i gången, som i ritningen. Samma platser i 3D. */
+function roofFans(dr){const n=+dr.fans||0,L=dr.L;if(!n)return [];const A=aisle(dr),fs=Math.min(A*.16,Math.max(L,dr.W)*.02),r=Math.min(340*Math.max(1,Math.max(L,dr.W)/11000),A*.2),
+    half=`STALLGÅNG  ·  ${mm(A)} MM`.length*(fs*.6+A*.04)/2+r+250,lo=L/2-half,hi=L/2+half;
+  const m=r+300,l1=lo-m,l2=L-m-hi,jamn=()=>Array.from({length:n},(_,i)=>Math.round(L*(i+1)/(n+1)));
+  if(l1<r*2||l2<r*2)return jamn();
+  const n1=Math.round(n*l1/(l1+l2)+1e-9),k=[[m,lo,n1],[hi,L-m,n-n1]];
+  return k.flatMap(([a,b,c])=>Array.from({length:c},(_,j)=>Math.round(a+(b-a)*(j+.5)/c)))}
 function fanXY(dr,fp,WT){return fp.k==="N"?[fp.p,-WT/2]:fp.k==="S"?[fp.p,dr.W+WT/2]:fp.k==="W"?[-WT/2,fp.p]:[dr.L+WT/2,fp.p]}
 /* Befintliga fönster: fria på ytterväggen. {id,k,p (mm från väggens början),w} */
 const WIN_W=1000,WALL_NAME={N:"Långsida A",S:"Långsida B",W:"Gaveln till vänster",E:"Gaveln till höger"};
@@ -5475,6 +5489,9 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   const C={ink:"#26352e",line:"#3a463f",aisle:"#efe8da",box:"#fffdf8",boxLine:"#bfae88",part:"#6f6249",front:"#2f5d3a",room:"#e8ede3",roomLine:"#a9b9a2",mute:"#857c6c",dim:"#6f93a6",grid:"#e9e2d3",glass:"#9fc1cf",fan:"#a4577c",air:"#4f8a5b"};
   const T=(x,y,s,o)=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
   const serif=`font-family="EB Garamond,Georgia,serif"`,sans=`font-family="Carlito,Calibri,Arial,sans-serif"`;
+  /* fläkt: vit rund ram med fyra blad i Myrbygrönt och ett guldnav, samma tecken som valet Stallventilation (Carl 13/12) */
+  const fanSym=(x,y,r,lbl)=>{const bl=[0,90,180,270].map(v=>`<path d="M0 0C0 ${-r*.42} ${r*.21} ${-r*.66} ${r*.48} ${-r*.6}C${r*.42} ${-r*.3} ${r*.21} ${-r*.04} 0 0Z" fill="#23412a" transform="rotate(${v})"/>`).join("");
+    return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#23412a" stroke-width="${r*.09}"/><g transform="translate(${x} ${y})">${bl}<circle r="${r*.14}" fill="#c9a24e"/></g>${lbl?T(x,y+r*1.62,lbl,`text-anchor="middle" ${sans} font-size="${r*.42}" font-weight="700" letter-spacing="${r*.06}" fill="#23412a"`):""}</g>`};
   const tag=(x,y,s)=>`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${150*F}" fill="${C.box}" stroke="${C.line}" stroke-width="${7*F}"/>`+T(x,y+50*F,s,`text-anchor="middle" ${sans} font-size="${140*F}" font-weight="700" fill="${C.line}" letter-spacing="${4*F}"`)+`</g>`;
   const pad=WT+Math.max(L,W)*.0215*6.3;
   // ritpapper: rutnät 500/2500 mm
@@ -5512,7 +5529,9 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
         const a1=tf(cen?(m.dir==="H"?Math.max(300*F,left-250*F):Math.min(w-300*F,right+250*F)):(m.dir==="H"?380*F:w-380*F),d+300*F);tags.push(tag(a1[0],a1[1],"A1"))}
       if(m.yd&&lvl>=3){const dw=Math.min(1200,w-600),x0=(w-dw)/2,x1=x0+dw;over.push(line(x0,-WT/2,x1,-WT/2,`stroke="${C.box}" stroke-width="${WT+20}"`)+line(x0,0,x0,-WT,`stroke="${C.line}" stroke-width="14"`)+line(x1,0,x1,-WT,`stroke="${C.line}" stroke-width="14"`)+line(x0,-WT,x0,-WT-dw*.92,`stroke="${C.ink}" stroke-width="40" stroke-linecap="round"`)+(()=>{const a=tf(x0,-WT-dw*.92),b=tf(x0+dw*.92,-WT);return `<path d="M ${a[0]} ${a[1]} A ${dw*.92} ${dw*.92} 0 0 ${(k==="N"||k==="E")?1:0} ${b[0]} ${b[1]}" fill="none" stroke="${C.ink}" stroke-width="14" stroke-dasharray="50 34" opacity=".8"/>`})())}
       if(m.win&&lvl>=5&&!isPublic())over.push(line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.glass}" stroke-width="${WT*.4}"`)+line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.line}" stroke-width="6"`));
-      if(dr.intag&&lvl>=5){const p=tf(w*.78,-WT/2),r=Math.min(48*F,WT*.42);g.push(`<rect x="${p[0]-r}" y="${p[1]-r}" width="${2*r}" height="${2*r}" fill="#fff" stroke="${C.air}" stroke-width="8"/><path d="M${p[0]-r} ${p[1]-r}L${p[0]+r} ${p[1]+r}M${p[0]+r} ${p[1]-r}L${p[0]-r} ${p[1]+r}" stroke="${C.air}" stroke-width="7"/>`)}
+      if(dr.intag&&lvl>=5){/* friskluftsintag i ytterväggen bakom boxen: grön ram med lameller, tydlig även i en liten ritning (Carl 13/12) */
+        const hl=Math.min(300*F,w*.16),c=w*.72,a=tf(c-hl,-WT/2),b=tf(c+hl,-WT/2),sl=[-.5,0,.5].map(t=>[tf(c+hl*t,-WT*.1),tf(c+hl*t,-WT*.9)]);
+        g.push(`<g pointer-events="none"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.air}" stroke-width="${WT+70}" stroke-linecap="round"/>${sl.map(([u,v])=>`<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}" stroke="#fff" stroke-width="${22*F}" stroke-linecap="round"/>`).join("")}</g>`)}
     }else if(m.t==="room"){
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="${C.room}" stroke="${C.roomLine}" stroke-width="12" ${hit} ${m.id&&m.id===D.ui?.snap?'class="snap"':""}`));
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="url(#pp-room)" pointer-events="none"`));g.push(roomFixtures(m,tf,w,d,F));
@@ -5539,8 +5558,8 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   g.push(...over);
   // fläktar i stallgången
   const aN=depthMax(dr,"N"),aS=depthMax(dr,"S"),A=aisle(dr),ay=aN+A/2;
-  if(lvl>=5&&+dr.fans){if(dr.fanType==="vagg"){fanPos(dr).forEach((fp,i)=>{const [x,y]=fanXY(dr,fp,WT),r=170*F;g.push(`<g ${interactive?`data-wfan="${i}" style="cursor:grab"`:""}><rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${30*F}" fill="#fff" stroke="${C.fan}" stroke-width="16"/><path d="M${x-r*.6} ${y-r*.6}L${x+r*.6} ${y+r*.6}M${x+r*.6} ${y-r*.6}L${x-r*.6} ${y+r*.6}" stroke="${C.fan}" stroke-width="12"/></g>`)})}
-    else for(let i=0;i<+dr.fans;i++){const x=L*(i+1)/((+dr.fans)+1),r=150*F,y=ay;g.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C.fan}" stroke-width="12"/><path d="M${x-r*.7} ${y-r*.7}L${x+r*.7} ${y+r*.7}M${x+r*.7} ${y-r*.7}L${x-r*.7} ${y+r*.7}" stroke="${C.fan}" stroke-width="10"/>`)}}
+  if(lvl>=5&&+dr.fans){if(dr.fanType==="vagg"){fanPos(dr).forEach((fp,i)=>{const [x,y]=fanXY(dr,fp,WT);g.push(`<g ${interactive?`data-wfan="${i}" style="cursor:grab"`:""}>${fanSym(x,y,300*F)}</g>`)})}
+    else roofFans(dr).forEach(x=>g.push(fanSym(x,ay,Math.min(340*F,A*.2),"TAKFLÄKT")))}
   g.push(...posts);if(false){const pk=new Map();posts.forEach(p=>{const key=Math.round(p[0])+":"+Math.round(p[1]);const e=pk.get(key);if(e)e.cor=e.cor&&p.cor;else pk.set(key,p)});
     const PR=Math.max(L,W)*.0175*.34;pk.forEach(p=>{const t=p.cor?(dr.cornerPost||dr.post):dr.post;if(!t||t==="ingen")return;const r=Math.max(t==="s50"?40:t==="s80"?56:t==="tra"?60:64,PR*(t==="s50"?.8:t==="stal"?1.1:1));
       const fillc=t==="tra"?"#b8925a":p.cor?"#c99a2e":C.ink,sw=PR*.22;
@@ -7549,7 +7568,7 @@ function tv223HTML(){const i=tv223Pg(),p=TV223P[i],val=v=>typeof v==="function"?
   if(p.tiles&&TV223.open){const t=p.tiles.find(x=>x.k===TV223.open)||p.tiles[0],dr=D.drawing;
     const yd=t.k==="hage"&&D.items.some(x=>YD_IDS.includes(x.product))?(()=>{const bx=layout(dr).filter(o=>o.m.t==="box"&&(o.k==="N"||o.k==="S")).sort((a,b)=>a.nr-b.nr);return bx.length?`<div class="dbox ydbox"><p class="mbox-h">${svg("check",16)} Vilka boxar ska ha en ytterdörr?</p><div class="ydchips">${bx.map(o=>`<button type="button" class="opt" data-ydbox="${o.nr}" aria-pressed="${!!o.m.yd}">Box ${o.nr}</button>`).join("")}</div></div>`:""})():"";
     return `<button type="button" class="t223-back" data-tv223back>${svg("back",16)} Något mer till gården</button><h2>${esc(t.t)}</h2>${box(t.star,`<p class="fx-help">${esc(t.txt)}</p>`,`<div class="mmgrid">${t.ids.map(id=>tvCard223(id)).join("")}</div>`)}${yd}`}
-  const top=`<div class="t223-top"><span class="t223-eye">Tillval ${i+1} av ${TV223P.length}<span class="t223-dots">${TV223P.map((x,j)=>`<button type="button" class="${j===i?"on":j<i?"done":""}" data-tv223dot="${j}" aria-label="${esc(x.nav)}"${j===i?` aria-current="step"`:""}></button>`).join("")}</span></span><button type="button" class="t223-skip" data-tv223skip>${D.ui.fromSum?"Tillbaka till summeringen":"Hoppa över tillvalen"}</button></div><h2>${esc(p.h)}</h2>`;
+  const top=`<div class="t223-top"><span class="t223-eye">Tillval ${i+1} av ${TV223P.length}<span class="t223-dots">${TV223P.map((x,j)=>`<button type="button" class="${j===i?"on":j<i?"done":""}" data-tv223dot="${j}" aria-label="${esc(x.nav)}"${j===i?` aria-current="step"`:""}></button>`).join("")}</span></span></div><h2>${esc(p.h)}</h2><div class="t223-hopp"><button type="button" class="t223-skip" data-tv223skip>${D.ui.fromSum?"Tillbaka till summeringen":"Hoppa över tillvalen"}${svg("chev",18)}</button>${D.ui.fromSum?"":`<span>Inget måste väljas. Du går direkt till Skicka in.</span>`}</div>`;
   if(p.tiles)return top+box(val(p.star),`<p class="fx-help">${esc(val(p.txt))}</p>`,`<div class="t223-tiles">${p.tiles.map(t=>{const n=D.items.filter(x=>t.ids.includes(x.product)).length;return `<button type="button" class="t223-tile" data-tv223tile="${t.k}"><span class="ph" ${ph(img(t.img))}></span>${n?`<span class="n">${svg("check",12)} ${n} ${n>1?"valda":"vald"}</span>`:""}<b>${esc(t.t)}</b><small>${esc(t.s)}</small><span class="go">Visa ${t.ids.length} produkter ${tv223Chev}</span></button>`}).join("")}</div>`);
   const a=TV223.ans[i],rec=TV223.help&&p.q&&a!=null?(p.q.o[a]||[0,[]])[1]:[],ids=[...p.ids].sort((x,y)=>rec.includes(y)-rec.includes(x));
   const qh=t=>`<div class="qh"><b>${svg("star",16)} ${esc(t)}</b><button type="button" class="qx" data-tv223x aria-label="Stäng hjälpen">${svg("close",14)}</button></div>`;
@@ -13497,10 +13516,19 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     let vidDorr = false; doors(dr).filter(d => d.k === k).forEach(d => { const a = +d.p - 60, b = +d.p + (+d.w || 0) + 60; if (Math.abs(s + w - a) < SNAP) { s = a - w; vidDorr = true } else if (Math.abs(s - b) < SNAP) { s = b; vidDorr = true } });
     /* nära väggen i radens slut (eller 2 m framför gavelboxarna): den hamnar tight mot väggen (Carl 12/12) */
     { const slutV = isFinite(gf.b) ? gf.b : dr.L - rowOff(dr).b; if (Math.abs(s + w - slutV) < SNAP && !its.some(it => it.s < slutV && it.s + it.w > slutV - w)) s = slutV - w }
-    const kr = its.find(it => s < it.s + it.w - 1 && s + w > it.s + 1);
+    /* släppt vänster om en ingång (Carl 13/12): får boxen plats före ingången fäster den mot öppningen. Är det för trångt lägger den sig
+       intill grannen, ingången flyttar till höger om den och det som stod efter ingången följer med. Väggen dras sedan in (f2Tight). */
+    let dorr = null;
+    for (const d of doors(dr).filter(d => d.k === k)) { const a = +d.p - 60, b = +d.p + (+d.w || 0) + 60;
+      if (!(s < b && s + w > a) || p.x >= (a + b) / 2) continue;
+      const fore0 = Math.max(base, gf.a, ...its.filter(it => it.s + it.w <= a + 1).map(it => it.s + it.w));
+      if (fore0 + w <= a) { s = Math.min(Math.max(s, fore0), a - w); vidDorr = true }
+      else { s = fore0; dorr = { id: d.id, a, b, p: s + w + 60 } }
+      break }
+    const kr = dorr ? null : its.find(it => s < it.s + it.w - 1 && s + w > it.s + 1);
     /* fäst vid en ingång: boxen står kvar vid öppningen och det som är i vägen flyttar åt höger */
     if (kr) { if (vidDorr) fore = kr.m.id; else if (p.x < kr.s + kr.w / 2) { s = kr.s; fore = kr.m.id } else s = kr.s + kr.w }
-    return { k, s, w, d: (dr.cfg[k] || {}).d || mod.d || 3500, its, fore, base, gb: gf.b } };
+    return { k, s, w, d: (dr.cfg[k] || {}).d || mod.d || 3500, its, fore, base, gb: gf.b, dorr } };
   /* raden byggs om efter platserna: ledig yta mellan delarna blir ett mellanrum, och det som krockar flyttas åt höger */
   const bygg = (dr, k, its, ny) => { const L = its.map(it => ({ m: it.m, s: it.s, w: it.w })); if (ny) L.push({ m: ny.m, s: ny.s, w: ny.w, nyf: ny.fore });
     L.sort((a, b) => a.s - b.s || (a.nyf === b.m.id ? -1 : b.nyf === a.m.id ? 1 : 0));
@@ -13519,7 +13547,7 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
       dr0.g = document.createElement("div"); dr0.g.className = "f2-ghost"; document.body.appendChild(dr0.g); elsOf(dr0.m.id).forEach(x => x.classList.add("f2-swapfran")) }
     dr0.g.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 14}px)`;
     dr0.t = mal(e.clientX, e.clientY, dr0.m); visa(dr0.t);
-    dr0.g.textContent = dr0.t ? `${namn(dr0.m)} hamnar här` : `${namn(dr0.m)}: släpp längs en långsida` }, { capture: true, passive: false });
+    dr0.g.textContent = dr0.t ? `${namn(dr0.m)} hamnar här${dr0.t.dorr ? ", ingången flyttar åt höger" : ""}` : `${namn(dr0.m)}: släpp längs en långsida` }, { capture: true, passive: false });
   const slut = e => { if (!dr0 || (e.pointerId != null && e.pointerId !== dr0.p)) return; const d = dr0; dr0 = null; visa(null); document.body.classList.remove("f2-swapdrag"); if (d.g) d.g.remove();
     document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran"));
     if (!d.on) return; const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m) : null;
@@ -13528,6 +13556,9 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     /* nuvarande platser innan något flyttas */
     const pos = {}; RAD.forEach(k => { pos[k] = layout(dr).filter(o => o.k === k && o.m && (o.m.t === "box" || o.m.t === "room") && o.m.id !== d.m.id).map(o => ({ m: o.m, s: +o.start, w: +o.m.w || 0 })) });
     if (t.k !== d.k) { d.m.d = t.d } else { const o = layout(dr).find(o => o.m && o.m.id === d.m.id); if (o && Math.abs(+o.start - t.s) < 20) return }
+    /* ingången flyttar till höger om boxen, och det som stod efter ingången följer med: det första hamnar direkt efter öppningen */
+    if (t.dorr) { const dd = doors(dr).find(x => x.id === t.dorr.id), ef = pos[t.k].filter(it => it.s >= t.dorr.b - 1).sort((a, b) => a.s - b.s);
+      if (dd) { dd.p = Math.round(t.dorr.p); const slutD = dd.p + (+dd.w || 0) + 60, fl = ef.length ? slutD - ef[0].s : 0; ef.forEach(it => { it.s += fl }) } }
     /* bara raderna som ändras byggs om: den raden den kom ifrån och den den hamnar i */
     const rader = [...new Set([d.k, t.k])], len = {};
     rader.forEach(k => { len[k] = bygg(dr, k, pos[k], k === t.k ? { m: d.m, s: t.s, w: t.w, fore: t.fore } : null) });
@@ -13543,7 +13574,7 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     const st = f2St(); st.andrat = true; st.ovfOk = f2Sig();
     try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() }
     setTimeout(f2PlanCoach, 500);
-    toastAct174(`${d.m.t === "box" ? "Boxen" : (d.m.name || "Rummet")} har flyttats`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
+    toastAct174(`${d.m.t === "box" ? "Boxen" : (d.m.name || "Rummet")} har flyttats${t.dorr ? ", ingången flyttade med" : ""}`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
     f2Track("Rita: flytta", { del: d.m.t === "box" ? "box" : d.m.name, rad: t.k }) };
   addEventListener("pointerup", slut, true); addEventListener("pointercancel", slut, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && dr0) slut({ type: "cancel" }) }, true);
