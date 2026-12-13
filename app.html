@@ -5346,13 +5346,6 @@ const hingeTxt=(k,dir,f)=>{const right=(k==="N"||k==="E")?dir==="H":dir!=="H";re
 function fanPos(dr){const n=+dr.fans||0;if(dr.fanPlace==="egen"&&Array.isArray(dr.wfans)&&dr.wfans.length===n)return dr.wfans;
   const out=[],g=gableSpan(dr,"W"),mid=(g.y0+g.y1)/2;for(let i=0;i<n;i++)out.push(i%2===0?{k:"W",p:mid}:{k:"E",p:mid});
   if(n>2){out.length=0;for(let i=0;i<n;i++)out.push({k:"N",p:dr.L*(i+1)/(n+1)})}return out}
-/* takfläktarnas plats längs stallgången (x i mm): jämnt fördelade, men aldrig över texten STALLGÅNG mitt i gången, som i ritningen. Samma platser i 3D. */
-function roofFans(dr){const n=+dr.fans||0,L=dr.L;if(!n)return [];const A=aisle(dr),fs=Math.min(A*.16,Math.max(L,dr.W)*.02),r=Math.min(340*Math.max(1,Math.max(L,dr.W)/11000),A*.2),
-    half=`STALLGÅNG  ·  ${mm(A)} MM`.length*(fs*.6+A*.04)/2+r+250,lo=L/2-half,hi=L/2+half;
-  const m=r+300,l1=lo-m,l2=L-m-hi,jamn=()=>Array.from({length:n},(_,i)=>Math.round(L*(i+1)/(n+1)));
-  if(l1<r*2||l2<r*2)return jamn();
-  const n1=Math.round(n*l1/(l1+l2)+1e-9),k=[[m,lo,n1],[hi,L-m,n-n1]];
-  return k.flatMap(([a,b,c])=>Array.from({length:c},(_,j)=>Math.round(a+(b-a)*(j+.5)/c)))}
 function fanXY(dr,fp,WT){return fp.k==="N"?[fp.p,-WT/2]:fp.k==="S"?[fp.p,dr.W+WT/2]:fp.k==="W"?[-WT/2,fp.p]:[dr.L+WT/2,fp.p]}
 /* Befintliga fönster: fria på ytterväggen. {id,k,p (mm från väggens början),w} */
 const WIN_W=1000,WALL_NAME={N:"Långsida A",S:"Långsida B",W:"Gaveln till vänster",E:"Gaveln till höger"};
@@ -5489,9 +5482,6 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   const C={ink:"#26352e",line:"#3a463f",aisle:"#efe8da",box:"#fffdf8",boxLine:"#bfae88",part:"#6f6249",front:"#2f5d3a",room:"#e8ede3",roomLine:"#a9b9a2",mute:"#857c6c",dim:"#6f93a6",grid:"#e9e2d3",glass:"#9fc1cf",fan:"#a4577c",air:"#4f8a5b"};
   const T=(x,y,s,o)=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
   const serif=`font-family="EB Garamond,Georgia,serif"`,sans=`font-family="Carlito,Calibri,Arial,sans-serif"`;
-  /* fläkt: vit rund ram med fyra blad i Myrbygrönt och ett guldnav, samma tecken som valet Stallventilation (Carl 13/12) */
-  const fanSym=(x,y,r,lbl)=>{const bl=[0,90,180,270].map(v=>`<path d="M0 0C0 ${-r*.42} ${r*.21} ${-r*.66} ${r*.48} ${-r*.6}C${r*.42} ${-r*.3} ${r*.21} ${-r*.04} 0 0Z" fill="#23412a" transform="rotate(${v})"/>`).join("");
-    return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#23412a" stroke-width="${r*.09}"/><g transform="translate(${x} ${y})">${bl}<circle r="${r*.14}" fill="#c9a24e"/></g>${lbl?T(x,y+r*1.62,lbl,`text-anchor="middle" ${sans} font-size="${r*.42}" font-weight="700" letter-spacing="${r*.06}" fill="#23412a"`):""}</g>`};
   const tag=(x,y,s)=>`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${150*F}" fill="${C.box}" stroke="${C.line}" stroke-width="${7*F}"/>`+T(x,y+50*F,s,`text-anchor="middle" ${sans} font-size="${140*F}" font-weight="700" fill="${C.line}" letter-spacing="${4*F}"`)+`</g>`;
   const pad=WT+Math.max(L,W)*.0215*6.3;
   // ritpapper: rutnät 500/2500 mm
@@ -5523,15 +5513,17 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
         if(doors)g.push(poly([[left-150,d],[right+150,d],[right+150,d+Math.min(900,dw*.75)],[left-150,d+Math.min(900,dw*.75)]],`fill="#e5cb7e" fill-opacity=".0" class="pdoor" data-fdoor="${o.nr}" style="cursor:pointer"`));
         if(ff==="optimal"){g.push(line(left,d,right,d,`stroke="${C.box}" stroke-width="22"`)+line(left,d+110,right,d+110,`stroke="${C.front}" stroke-width="22" stroke-linecap="round"`));
           const dx=m.dir==="H"?1:-1,ax=(left+right)/2,a=tf(ax-dx*220,d+300),b=tf(ax+dx*220,d+300);g.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.line}" stroke-width="12" marker-end="url(#pp-pil)" opacity=".7"/>`)}
+        /* stallventilationen (Optimal): smidesgallret i frontens fasta del, på samma plats som i 3D (Carl 13/12) */
+        if(ff==="optimal"&&dr.vent==="med"&&lvl>=3){try{const S=frontProfile(ff,w,m.dir),fx=S.segs.filter(s=>!s.door).sort((p,q)=>(q.x1-q.x0)-(p.x1-p.x0))[0];
+          if(fx){const a=fx.x0+(fx.in0||0),b=fx.x1-(fx.in1||0),L=b-a;if(L>700){const xc=S.door&&S.door[0]>=fx.x1-1?b-L*.235:a+L*.235,h=125,y0=d-215,y1=d-30,q=(x,y)=>tf(x,y).join(" ");
+            over.push(`<g pointer-events="none"><path d="M${q(xc-h,y0)}L${q(xc+h,y0)}L${q(xc+h,y1)}L${q(xc-h,y1)}Z" fill="#fff" stroke="${C.front}" stroke-width="16"/><path d="M${q(xc-h*.45,y0+25)}L${q(xc-h*.45,y1-25)}M${q(xc+h*.45,y0+25)}L${q(xc+h*.45,y1-25)}" stroke="${C.front}" stroke-width="12"/>${(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${34}" fill="#c9a24e"/>`)(tf(xc,(y0+y1)/2))}</g>`)}}}catch(_){}}
         else{const hx=m.dir==="H"?right:left,ex=m.dir==="H"?right-dw*Math.cos(.55):left+dw*Math.cos(.55),ey=d+dw*Math.sin(.55);
           g.push(line(left,d,right,d,`stroke="${C.aisle}" stroke-width="44"`)+line(left,d+60,right,d+60,`stroke="${C.aisle}" stroke-width="14"`)+line(hx,d,ex,ey,`stroke="${C.front}" stroke-width="18" stroke-linecap="round"`));
           const a=tf(ex,ey),b=tf(m.dir==="H"?left:right,d);g.push(`<path d="M ${a[0]} ${a[1]} A ${dw} ${dw} 0 0 ${(m.dir==="H")===(k==="N"||k==="E")?1:0} ${b[0]} ${b[1]}" fill="none" stroke="${C.line}" stroke-width="6" stroke-dasharray="28 22" opacity=".5"/>`)}
         const a1=tf(cen?(m.dir==="H"?Math.max(300*F,left-250*F):Math.min(w-300*F,right+250*F)):(m.dir==="H"?380*F:w-380*F),d+300*F);tags.push(tag(a1[0],a1[1],"A1"))}
       if(m.yd&&lvl>=3){const dw=Math.min(1200,w-600),x0=(w-dw)/2,x1=x0+dw;over.push(line(x0,-WT/2,x1,-WT/2,`stroke="${C.box}" stroke-width="${WT+20}"`)+line(x0,0,x0,-WT,`stroke="${C.line}" stroke-width="14"`)+line(x1,0,x1,-WT,`stroke="${C.line}" stroke-width="14"`)+line(x0,-WT,x0,-WT-dw*.92,`stroke="${C.ink}" stroke-width="40" stroke-linecap="round"`)+(()=>{const a=tf(x0,-WT-dw*.92),b=tf(x0+dw*.92,-WT);return `<path d="M ${a[0]} ${a[1]} A ${dw*.92} ${dw*.92} 0 0 ${(k==="N"||k==="E")?1:0} ${b[0]} ${b[1]}" fill="none" stroke="${C.ink}" stroke-width="14" stroke-dasharray="50 34" opacity=".8"/>`})())}
       if(m.win&&lvl>=5&&!isPublic())over.push(line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.glass}" stroke-width="${WT*.4}"`)+line(w*.3,-WT/2,w*.7,-WT/2,`stroke="${C.line}" stroke-width="6"`));
-      if(dr.intag&&lvl>=5){/* friskluftsintag i ytterväggen bakom boxen: grön ram med lameller, tydlig även i en liten ritning (Carl 13/12) */
-        const hl=Math.min(300*F,w*.16),c=w*.72,a=tf(c-hl,-WT/2),b=tf(c+hl,-WT/2),sl=[-.5,0,.5].map(t=>[tf(c+hl*t,-WT*.1),tf(c+hl*t,-WT*.9)]);
-        g.push(`<g pointer-events="none"><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${C.air}" stroke-width="${WT+70}" stroke-linecap="round"/>${sl.map(([u,v])=>`<line x1="${u[0]}" y1="${u[1]}" x2="${v[0]}" y2="${v[1]}" stroke="#fff" stroke-width="${22*F}" stroke-linecap="round"/>`).join("")}</g>`)}
+      if(dr.intag&&lvl>=5){const p=tf(w*.78,-WT/2),r=Math.min(48*F,WT*.42);g.push(`<rect x="${p[0]-r}" y="${p[1]-r}" width="${2*r}" height="${2*r}" fill="#fff" stroke="${C.air}" stroke-width="8"/><path d="M${p[0]-r} ${p[1]-r}L${p[0]+r} ${p[1]+r}M${p[0]+r} ${p[1]-r}L${p[0]-r} ${p[1]+r}" stroke="${C.air}" stroke-width="7"/>`)}
     }else if(m.t==="room"){
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="${C.room}" stroke="${C.roomLine}" stroke-width="12" ${hit} ${m.id&&m.id===D.ui?.snap?'class="snap"':""}`));
       g.push(poly([[0,0],[w,0],[w,d],[0,d]],`fill="url(#pp-room)" pointer-events="none"`));g.push(roomFixtures(m,tf,w,d,F));
@@ -5558,8 +5550,8 @@ function planPretty(dr,{interactive=false,lvl=9,hl=false,paint=false,doors=false
   g.push(...over);
   // fläktar i stallgången
   const aN=depthMax(dr,"N"),aS=depthMax(dr,"S"),A=aisle(dr),ay=aN+A/2;
-  if(lvl>=5&&+dr.fans){if(dr.fanType==="vagg"){fanPos(dr).forEach((fp,i)=>{const [x,y]=fanXY(dr,fp,WT);g.push(`<g ${interactive?`data-wfan="${i}" style="cursor:grab"`:""}>${fanSym(x,y,300*F)}</g>`)})}
-    else roofFans(dr).forEach(x=>g.push(fanSym(x,ay,Math.min(340*F,A*.2),"TAKFLÄKT")))}
+  if(lvl>=5&&+dr.fans){if(dr.fanType==="vagg"){fanPos(dr).forEach((fp,i)=>{const [x,y]=fanXY(dr,fp,WT),r=170*F;g.push(`<g ${interactive?`data-wfan="${i}" style="cursor:grab"`:""}><rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${30*F}" fill="#fff" stroke="${C.fan}" stroke-width="16"/><path d="M${x-r*.6} ${y-r*.6}L${x+r*.6} ${y+r*.6}M${x+r*.6} ${y-r*.6}L${x-r*.6} ${y+r*.6}" stroke="${C.fan}" stroke-width="12"/></g>`)})}
+    else for(let i=0;i<+dr.fans;i++){const x=L*(i+1)/((+dr.fans)+1),r=150*F,y=ay;g.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C.fan}" stroke-width="12"/><path d="M${x-r*.7} ${y-r*.7}L${x+r*.7} ${y+r*.7}M${x+r*.7} ${y-r*.7}L${x-r*.7} ${y+r*.7}" stroke="${C.fan}" stroke-width="10"/>`)}}
   g.push(...posts);if(false){const pk=new Map();posts.forEach(p=>{const key=Math.round(p[0])+":"+Math.round(p[1]);const e=pk.get(key);if(e)e.cor=e.cor&&p.cor;else pk.set(key,p)});
     const PR=Math.max(L,W)*.0175*.34;pk.forEach(p=>{const t=p.cor?(dr.cornerPost||dr.post):dr.post;if(!t||t==="ingen")return;const r=Math.max(t==="s50"?40:t==="s80"?56:t==="tra"?60:64,PR*(t==="s50"?.8:t==="stal"?1.1:1));
       const fillc=t==="tra"?"#b8925a":p.cor?"#c99a2e":C.ink,sw=PR*.22;
@@ -12692,7 +12684,7 @@ function f2StolpPage() {
 function f2DekorPage() {
   const sp = D.spec || {}, f = sp.front, lock = f === "stromsholm", med = lock || sp.decor === "med";
   const ic = band => f2Svg(`<rect x="5" y="9" width="30" height="24" rx="2" fill="#f6f2e8" stroke="#23412a" stroke-width="2"/><path d="M8 13v17M12 13v17M16 13v17M20 13v17M24 13v17M28 13v17M32 13v17" stroke="#8a5a32" stroke-width="2.4"/>${band ? '<rect x="5" y="20" width="30" height="4" fill="#c9a86a"/>' : ""}`);
-  return `${F2_KICK(3)}<h2>Dekorbräda och ventilation</h2><h3 class="f2-q2">Dekorbräda?</h3><p class="lead f2-lead">En list i mässingston längs fronten. Ett exklusivt avslut, men inget måste.</p>
+  return `${F2_KICK(3)}<h2>${f2Vent() ? "Dekorbräda och ventilation" : "Dekorbräda"}</h2>${f2Vent() ? `<h3 class="f2-q2">Dekorbräda?</h3>` : ""}<p class="lead f2-lead">En list i mässingston längs fronten. Ett exklusivt avslut, men inget måste.</p>
     <div class="f2vs">${f2V({ attr: `data-pick1="spec.decor" data-v="med"`, on: med, ic: ic(true), t: "Med dekorbräda", s: lock ? "Ingår alltid i Strömsholm" : "Ramar in boxarna", info: "decor" })}
     ${f2V({ attr: `data-pick1="spec.decor" data-v="utan"`, on: !med, ic: ic(false), t: "Utan dekorbräda", s: lock ? "Finns inte för Strömsholm" : "Ren och enkel front", dis: lock ? "disabled" : "" })}</div>${f2VentDel()}`;
 }
@@ -12857,7 +12849,6 @@ function f2RailHtml(k) {
   if (sett.dekor) { const lockD = f === "stromsholm";
     rader += f2Rad("dekor", "Dekorbräda", lockD || sp.decor === "med" ? "Med" : "Utan", lockD ? `<p class="f2-small">Strömsholm har alltid dekorbräda.</p>` : `<div class="seg">${[["med", "Med"], ["utan", "Utan"]].map(([v, t]) => `<button type="button" class="opt" data-pick1="spec.decor" data-v="${v}" aria-pressed="${(sp.decor || "utan") === v}">${t}</button>`).join("")}</div>`);
   }
-  if (sett.vent && !f2Vent()) rader += f2Rad("vent", "Stallventilation", f2FlOn() ? "Med" : "Utan", `<div class="seg">${[["med", "Med"], ["utan", "Utan"]].map(([v, t]) => `<button type="button" class="opt" data-f2fl="${v}" aria-pressed="${(f2FlOn() ? "med" : "utan") === v}">${t}</button>`).join("")}</div>`);
   if (sett.vent && f2Vent()) rader += f2Rad("vent", "Stallventilation", sp.vent === "med" ? "Med" : "Utan", `<div class="seg">${[["med", "Med"], ["utan", "Utan"]].map(([v, t]) => `<button type="button" class="opt" data-pick1="spec.vent" data-v="${v}" aria-pressed="${(sp.vent === "med" ? "med" : "utan") === v}">${t}</button>`).join("")}</div>`);
   if (sett.kulor) {
     const kv = dr.balls === "med" ? (dr.ballType === "sockel" ? "sockel" : "hals") + "|" + (dr.ballCol === "silver" ? "silver" : "guld") : "utan";
@@ -12892,7 +12883,7 @@ function f2RailMount(k) {
 }
 /* ritningen ritas om (även utan renderWiz): vänsterpanelen och krysset följer med */
 /* byter kunden vy eller ändras ritningen utan att sidan ritas om, ritas vänsterpanelen om */
-const f2RailSig = () => { try { const sp = D.spec || {}, dr = D.drawing || {}; return [sp.front, sp.wall, sp.fill, sp.finish, sp.ral, sp.post, sp.decor, dr.balls, dr.ballType, dr.ballCol, f2Boxes(dr), JSON.stringify(f2St().sett || {}), (() => { try { return layout(dr).filter(o => o.m.t === "box").map(o => o.m.dir).join("") } catch (_) { return "" } })(), JSON.stringify(dr.corner || {}), f2FlOn()].join("|") } catch (_) { return "" } };
+const f2RailSig = () => { try { const sp = D.spec || {}, dr = D.drawing || {}; return [sp.front, sp.wall, sp.fill, sp.finish, sp.ral, sp.post, sp.decor, dr.balls, dr.ballType, dr.ballCol, f2Boxes(dr), JSON.stringify(f2St().sett || {}), (() => { try { return layout(dr).filter(o => o.m.t === "box").map(o => o.m.dir).join("") } catch (_) { return "" } })(), JSON.stringify(dr.corner || {}), sp.vent].join("|") } catch (_) { return "" } };
 try { new MutationObserver(() => { if (!f2On()) return; const c = document.getElementById("cfgcanvas"); if (c) { f2DelX(c); f2Exempel(c) }
   const rail = document.querySelector(".cfg>.f2rail"); if (rail && (rail.dataset.vy !== (D.ui.view || "") || rail.dataset.sig !== f2RailSig())) f2RailMount((wizPages()[S.wizStep] || {}).key) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 /* krysset på en vald box: ett tydligt rött kryss inne i boxens hörn (Carl: bara krysset, ingen text) */
@@ -13424,13 +13415,10 @@ function f2AntCoachBort() { const st = D.ui && D.ui.f2; if (st && !st.antCoach) 
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-f2antok]")) { e.preventDefault(); e.stopPropagation(); f2AntCoachBort() } }, true);
 document.addEventListener("pointerdown", e => { if (!document.querySelector("#cfgcanvas>.f2-coach2")) return; const t = e.target.closest && e.target.closest("#cfgcanvas"); if (t && !e.target.closest("[data-f2antok]")) f2AntCoachBort() }, true);
 
-/* Stallventilation under frågan om dekorbräda (Carl 12/12). Gallret med smide i frontens fasta del finns för Optimal. */
+/* Stallventilation under frågan om dekorbräda: smidesgallret i frontens fasta del, bredvid dörren. Finns bara för Optimal (Carl 13/12). */
 function f2VentDel() {
-  const sp = D.spec || {}, opt = f2Vent(), ic = med => f2Svg(`<rect x="5" y="7" width="30" height="27" rx="2" fill="#f6f2e8" stroke="#23412a" stroke-width="2"/><path d="M5 18h30" stroke="#23412a" stroke-width="2"/>${med ? '<path d="M10 10v6M14 10v6M18 10v6M22 10v6M26 10v6M30 10v6" stroke="#23412a" stroke-width="1.8"/>' : '<rect x="7" y="9" width="26" height="8" fill="#8a5a32"/>'}<rect x="7" y="20" width="26" height="12" fill="#8a5a32"/>`);
-  if (!opt) { const on = f2FlOn(), fan = f2Svg('<circle cx="20" cy="20" r="14" fill="#f6f2e8" stroke="#23412a" stroke-width="2"/><path d="M20 20c0-6 3-9 7-8-1 4-3 7-7 8zM20 20c6 0 9 3 8 7-4-1-7-3-8-7zM20 20c0 6-3 9-7 8 1-4 3-7 7-8zM20 20c-6 0-9-3-8-7 4 1 7 3 8 7z" fill="#23412a"/><circle cx="20" cy="20" r="2.4" fill="#c9a86a"/>'), nej = f2Svg('<circle cx="20" cy="20" r="14" fill="#f6f2e8" stroke="#b9b09b" stroke-width="2" stroke-dasharray="4 3"/>');
-    return `<h3 class="f2-q2">Stallventilation?</h3>
-    <div class="f2vs">${f2V({ attr: `data-f2fl="med"`, on, ic: fan, t: "Ja, lägg till stallventilation", s: "Friskluftsintag och takfläktar. Vi räknar ut hur många ditt stall behöver." })}
-    ${f2V({ attr: `data-f2fl="utan"`, on: !on, ic: nej, t: "Utan stallventilation", s: "Du kan lägga till den senare" })}</div>` }
+  if (!f2Vent()) return "";
+  const sp = D.spec || {}, ic = med => f2Svg(`<rect x="5" y="7" width="30" height="27" rx="2" fill="#f6f2e8" stroke="#23412a" stroke-width="2"/><path d="M5 18h30" stroke="#23412a" stroke-width="2"/>${med ? '<path d="M10 10v6M14 10v6M18 10v6M22 10v6M26 10v6M30 10v6" stroke="#23412a" stroke-width="1.8"/>' : '<rect x="7" y="9" width="26" height="8" fill="#8a5a32"/>'}<rect x="7" y="20" width="26" height="12" fill="#8a5a32"/>`);
   return `<h3 class="f2-q2">Stallventilation?</h3>
     <div class="f2vs">${f2V({ attr: `data-pick1="spec.vent" data-v="med"`, on: sp.vent === "med", ic: ic(true), t: "Med stallventilation", s: "Galler med smide i fronten, luft och ljus in i boxen" })}
     ${f2V({ attr: `data-pick1="spec.vent" data-v="utan"`, on: sp.vent !== "med", ic: ic(false), t: "Utan", s: "Hel front utan galler" })}</div>`;
@@ -13451,16 +13439,6 @@ const F2_BESOK = "Vi mäter och ritar på plats. Vi återkopplar med ett kort sa
 try { if (typeof MOTE258 !== "undefined" && MOTE258.besok) MOTE258.besok.d = F2_BESOK } catch (_) {}
 function f2BesokText(root) { if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/Vi kontaktar dig om dag och kostnad\\./.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/Vi kontaktar dig om dag och kostnad\\./g, "Vi återkopplar med ett kort samtal för att hitta dag och tid.") }
 try { new MutationObserver(() => { const b = document.getElementById("bok258"); if (b) f2BesokText(b) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
-
-/* Stallventilation till alla fronter (Carl 12/12): verktygets eget ventilationspaket, friskluftsintag och takfläktar.
-   Antalet fläktar räknas fram av ventRec, som när kunden väljer \"Räkna ut åt mig\" bland tillvalen. */
-function f2FlOn() { try { const dr = D.drawing || {}; return !!(dr.intag || +dr.fans) && !!(D.ui.more && D.ui.more.vent) } catch (_) { return false } }
-function f2FlSet(med) { const dr = D.drawing; if (!dr) return;
-  D.ui.more = Object.assign({}, D.ui.more, { vent: !!med }); D.ui.ventSet = true;   /* kundens eget val: verktygets skydd (ventGuard209) nollar annars ventilationen */
-  if (med) { let r = { fans: 1 }; try { r = ventRec(dr) } catch (_) {} dr.intag = true; dr.fans = r.fans; dr.fanType = dr.fanType || "tak"; dr.fanPlace = dr.fanPlace || "auto"; try { dr.ventInfo = ventInfo() } catch (_) {} D.ui.vg = Object.assign({}, D.ui.vg, { mode: "self", done: true }) }
-  else { dr.intag = false; dr.fans = 0 }
-  try { saveD() } catch (_) {} wizRefresh(); f2Track("Rita: stallventilation", { med: !!med }) }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fl]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); f2FlSet(b.dataset.f2fl === "med") }, true);
 
 /* Dörrarna på designsidan Stolpar (Carl 12/12): åt vilket håll skjutdörren glider eller hur dörren hängs, för alla eller en box i taget.
    Samma val som raden i Dina val och som rutan under fronten i verktyget. */
