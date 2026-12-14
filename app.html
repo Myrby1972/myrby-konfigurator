@@ -12906,6 +12906,13 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 .f2rail .f2-dsb svg{flex:none;width:18px;height:18px}
 .f2rail .f2-dstips{margin:0;font-size:.68rem;line-height:1.35;color:rgba(243,236,221,.72)}
 @media (prefers-reduced-motion:reduce){.f2rail .f2-dsk,.f2rail .f2-dsb,.f2rail .f2-dslank svg{transition:none}}
+
+/* Avviker från standard: lugn ruta i ritningen (14/12) */
+#cfgcanvas>.f2-avvik{position:absolute;left:12px;top:58px;z-index:5;display:flex;gap:10px;align-items:flex-start;max-width:min(560px,calc(100% - 24px));margin:0;padding:10px 14px 10px 10px;border-radius:14px;background:#fbf3df;box-shadow:inset 0 0 0 1.5px #e6d09a,0 6px 16px rgba(30,57,50,.1);font-size:.86rem;line-height:1.4;color:#4d4433;pointer-events:none}
+#cfgcanvas>.f2-avvik b{color:#23412a;font-weight:700}
+#cfgcanvas>.f2-avvik em{font-style:normal;font-weight:600}
+#cfgcanvas>.f2-avvik .f2-avvik-i{flex:none;width:22px;height:22px;border-radius:50%;background:#b8862f;color:#fff;display:grid;place-items:center;font:italic 700 14px/1 Georgia,serif}
+#cfgcanvas.lapp260-lage>.f2-avvik{display:none}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13498,7 +13505,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
 
   let main = "", hint = "";
   if (n === 1) {
-    main = sid("Hur många hästar ska stå i stallet?", "Ungefär räcker. Stallet ritas upp till höger medan du svarar.",
+    main = sid("Hur många hästar ska stå i stallet?", innerWidth <= 900 ? "Ungefär räcker. Du kan ändra allt i showroomet." : "Ungefär räcker. Stallet ritas upp till höger medan du svarar.",
       `<div class="f2n-yta f2n-antal"><div class="f2n-tal"><div class="f2-step" role="group" aria-label="Antal boxar"><button type="button" class="f2-pm" data-f2qn="-1" aria-label="En box färre" ${st.n <= 1 ? "disabled" : ""}>${I.min}</button><output class="f2-num" aria-live="polite"><b>${st.n}</b><small>${st.n === 1 ? "häst" : "hästar"}</small></output><button type="button" class="f2-pm" data-f2qn="1" aria-label="En box till" ${st.n >= F2_MAX ? "disabled" : ""}>${I.plus}</button></div>
         <div class="f2-chips" role="group" aria-label="Vanliga antal">${[2, 4, 6, 8, 10, 12].map(v => `<button type="button" class="opt" data-f2qset="${v}" aria-pressed="${v === st.n}">${v}</button>`).join("")}</div></div>
         <div class="f2n-form"><b>Hur ska boxarna stå?</b>${f2FormVal(f2Form(st.n, st.form), "data-f2qform")}</div></div>`);
@@ -14124,7 +14131,10 @@ const f2PlanOn = () => { try { return document.body.classList.contains("f2railpg
 { const _re = rsEdges; rsEdges = function (dr) { if (!f2PlanOn() || !dr) return _re.apply(this, arguments); const satt = [];
   ["N", "S"].forEach(k => (dr.walls[k] || []).forEach(m => { if (m.t === "gap" && !m.gapBox && !m.autoRest && !m.doorGap && !m.doorFill) { m.gapBox = true; satt.push(m) } }));
   try { return _re.apply(this, arguments) } finally { satt.forEach(m => { delete m.gapBox }) } } }
-{ const _rl = rsLim; rsLim = function (dr, m) { const r = _rl.apply(this, arguments); try { if (f2PlanOn()) return { min: r.min, max: Math.max(+r.max || 0, 9000), list: null } } catch (_) {} return r } }
+/* Inget stoppar kunden (Nikki 11/12 och 14/12): en box kan bli mindre än frontens standard, till exempel en ponnybox på 2 270 mm.
+   Det som avviker från standard sägs lugnt i ritningen och i texten till Myrby (f2Avvik). */
+const F2_BOXMIN = 1600; /* platsen i raden; invändigt blir det cirka 1 500 mm */
+{ const _rl = rsLim; rsLim = function (dr, m) { const r = _rl.apply(this, arguments); try { if (f2PlanOn()) return { min: m && m.t === "box" ? Math.min(+r.min || F2_BOXMIN, F2_BOXMIN) : r.min, max: Math.max(+r.max || 0, 9000), list: null } } catch (_) {} return r } }
 addEventListener("pointermove", e => { window.__f2px = e.clientX }, { capture: true, passive: true });
 addEventListener("pointerdown", e => { window.__f2px = e.clientX }, { capture: true, passive: true });
 /* efter en dragning (kant, ingång): stallet växer om något inte får plats, och hjälprutan visas första gången */
@@ -14160,7 +14170,17 @@ try { new MutationObserver(() => f2IngKnapp()).observe(document.body, { childLis
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2ing]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
   const dr = D.drawing; if (!dr) return; const snap = JSON.stringify(dr); f2Las(dr);
   if (D.ui.view !== "plan") { D.ui.view = "plan" }
-  let key = null; for (const k of ["E", "W", "N", "S"]) { try { key = addDoor249(dr, k) } catch (_) { key = null } if (key) break }
+  const bredd = +((dr.doors || [])[0] || {}).w || 2000;
+  let key = null; for (const k of ["E", "W", "N", "S"]) { const fore = JSON.stringify(dr);
+    try { key = addDoor249(dr, k) } catch (_) { key = null } if (!key) continue;
+    const ny = (dr.doors || []).find(d => d.xk === key) || (dr.doors || [])[dr.doors.length - 1];
+    if (ny && +ny.w !== bredd) ny.w = bredd;
+    /* på gaveln: lika bred som förra ingången, och hamnar den i en box eller ett rum flyttar den till mitten av stallgången */
+    if (ny && (k === "W" || k === "E")) { const sp = f2Gang(dr);
+      if (sp && f2Gavelkrock(dr, ny)) { const p = Math.round((sp.a + sp.b - +ny.w) / 2), upptagen = (dr.doors || []).some(d => d !== ny && d.k === k && p < +d.p + +d.w && p + +ny.w > +d.p); if (!upptagen && p >= sp.a) ny.p = p } }
+    /* går den ändå in i en box eller ett rum prövas nästa vägg */
+    if (ny && f2Gavelkrock(dr, ny)) { const g = JSON.parse(fore); Object.keys(dr).forEach(x => delete dr[x]); Object.assign(dr, g); key = null; continue }
+    break }
   if (!key) { D.drawing = JSON.parse(snap); try { toast("Det finns ingen plats för en ingång till. Skriv en anteckning så tar vi det i samtalet.") } catch (_) {} return }
   try { autoAll(dr) } catch (_) {}
   try { f2Rymligt(dr) } catch (_) {}
@@ -14437,6 +14457,86 @@ document.addEventListener("click", e => { const g = e.target.closest && e.target
 document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest(".f2-boxx"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); f2KryssBort(g.dataset.f2x) } }, true);
 /* pekar kunden på krysset bleknar boxen, så att det syns vilken box som försvinner */
 document.addEventListener("pointerover", e => { const g = e.target.closest && e.target.closest(".f2-boxx"); if (!g) return; const el = document.querySelector(`#cfgcanvas [data-bmove$="|${g.dataset.f2x}"]`); if (el) { el.classList.add("f2-tabort"); g.addEventListener("pointerleave", () => el.classList.remove("f2-tabort"), { once: true }) } });
+
+
+/* ===== Inget stoppar kunden, men allt som avviker sägs (Carl och Nikki 14/12) =====
+   f2Gang: stallgångens läge på gavlarna. f2Gavelkrock: en ingång på gaveln som går in i en box eller ett rum.
+   f2Avvik: allt i ritningen som avviker från standard. Det visas lugnt i ritningen och följer med i texten till Myrby. */
+function f2Gang(dr) { try { const a = depthMax(dr, "N"), b = +dr.W - depthMax(dr, "S"); return b > a ? { a, b } : null } catch (_) { return null } }
+function f2Gavelkrock(dr, d) {
+  if (!dr || !d || (d.k !== "W" && d.k !== "E")) return null;
+  const a = +d.p, b = a + (+d.w || 0);
+  let lay; try { lay = layout(dr) } catch (_) { return null }
+  for (const o of lay) { const m = o.m; if (!m || o.door || (m.t !== "box" && m.t !== "room")) continue;
+    const s = +o.start, e = s + (+m.w || 0);
+    if (o.k === d.k) { if (a < e - 1 && b > s + 1) return o; continue }
+    if (o.k !== "N" && o.k !== "S") continue;
+    if (!(d.k === "W" ? s <= 60 : e >= +dr.L - 60)) continue;
+    const dep = +m.d || 0, y0 = o.k === "N" ? 0 : +dr.W - dep, y1 = o.k === "N" ? dep : +dr.W;
+    if (a < y1 - 1 && b > y0 + 1) return o }
+  return null }
+function f2Avvik(dr) {
+  const ut = []; if (!dr || !dr.walls) return ut;
+  const f = dr.front || (D.spec || {}).front, r = f ? sizeRule(f) : null, namn = (f && (prod(f) || {}).name) || "fronten";
+  let lay = []; try { lay = layout(dr) } catch (_) { return ut }
+  if (r) for (const o of lay) { const m = o.m; if (!m || o.door || m.t !== "box") continue;
+    let inner; try { inner = inW246(dr, m) } catch (_) { continue }
+    if (sizeOK(inner, f)) continue;
+    const std = r.type === "fixed" ? `görs i fasta storlekar, närmast ${mm(nearestSize(inner, f))} mm` : `görs ${mm(r.min)} till ${mm(r.max)} mm`;
+    ut.push({ t: "box", id: m.id, nr: o.nr || "", mm: inner,
+      kort: `Box ${o.nr || ""}, ${mm(inner)} mm: specialanpassas`,
+      text: `Box ${o.nr || ""} är ${mm(inner)} mm. ${namn} ${std}, så boxen specialanpassas.` }) }
+  /* ingång på långsidan som står framför en box eller ett rum */
+  for (const d of dr.doors || []) { if (d.k !== "N" && d.k !== "S") continue; const a = +d.p, b = a + (+d.w || 0);
+    const o = lay.find(o => o.k === d.k && o.m && !o.door && (o.m.t === "box" || o.m.t === "room") && a < +o.start + (+o.m.w || 0) - 1 && b > +o.start + 1); if (!o) continue;
+    const vad = o.m.t === "box" ? `box ${o.nr || ""}` : (o.m.name || "rummet").toLowerCase();
+    ut.push({ t: "dorr", id: d.id, kort: `Ingången står framför ${vad}`, text: `Ingången på långsidan står framför ${vad}. Det blir en egen ytterdörr dit, eller fri gång förbi.` }) }
+  for (const d of dr.doors || []) { const o = f2Gavelkrock(dr, d); if (!o) continue;
+    const vad = o.m.t === "box" ? `box ${o.nr || ""}` : (o.m.name || "rummet").toLowerCase();
+    ut.push({ t: "dorr", id: d.id, kort: `Ingången går in i ${vad}`, text: `Ingången på gaveln går in i ${vad}. Det blir en egen ytterdörr dit.` }) }
+  try { const a = aisle(dr); if (a > 0 && a < GANG_REK && (gangRad281(dr, "N") || gangRad281(dr, "S"))) ut.push({ t: "gang", kort: `Stallgången ${mm(a)} mm`, text: `Stallgången blir ${mm(a)} mm. Vi rekommenderar minst ${mm(GANG_REK)} mm.` }) } catch (_) {}
+  return ut }
+/* i ritningen: en lugn ruta under exemplet, aldrig röd och aldrig i vägen */
+function f2AvvikRuta(c) {
+  let p = c.querySelector(":scope>.f2-avvik"); const on = F2_VISNING && c.classList.contains("v-plan") && document.body.classList.contains("f2railpg");
+  const lista = on && D.drawing ? f2Avvik(D.drawing) : [];
+  if (!lista.length) { if (p) p.remove(); return }
+  const html = `<span class="f2-avvik-i" aria-hidden="true">i</span><span><b>${f2Esc(lista[0].text)}</b>${lista.length > 1 ? ` <em>Och ${lista.length - 1} sak${lista.length > 2 ? "er" : ""} till.</em>` : ""} En säljare hjälper dig vidare med önskad front och möjligheter.</span>`;
+  if (!p) { p = document.createElement("p"); p.className = "f2-avvik"; p.setAttribute("role", "status"); c.appendChild(p) }
+  if (p.innerHTML !== html) p.innerHTML = html }
+try { new MutationObserver(() => { if (!f2On()) return; const c = document.getElementById("cfgcanvas"); if (c) f2AvvikRuta(c) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+/* i texten till Myrby: samma saker, så att säljaren ser dem direkt */
+{ const _pl2 = publicLines; publicLines = function (d) {
+  const L = _pl2.apply(this, arguments);
+  try { if (!f2On() || !d || !d.drawing) return L; const a = f2Avvik(d.drawing); if (!a.length) return L;
+    return [...L, ["#", "Avviker från standard (säljaren hjälper kunden)"], ...a.map(x => [x.t === "box" ? "Specialanpassning" : x.t === "dorr" ? "Ingång" : "Stallgång", x.text])] } catch (_) { return L } } }
+
+/* Restbitar (14/12): stallet avrundas till hela 100 mm, och då kan det bli några centimeter mellan sista boxen och väggen.
+   Sista boxen står då fritt och får en stolpe till, så fronten blir kortare än standard. Under 300 mm tar vi bort biten:
+   stallet slutar där den längsta raden slutar, och i den andra raden tar sista rummet eller boxen med fri längd upp resten. */
+const F2_REST = 300;
+function f2Restbit(dr) {
+  try { if (!dr || !dr.walls || !f2PlanOn()) return false; const ro = rowOff(dr), f = dr.front;
+    const slut = k => { let e = 0; layout(dr).forEach(o => { if (o.k === k && o.m && !o.door && o.m.t !== "gap") e = Math.max(e, (+o.start || 0) + (+o.m.w || 0)) }); return e };
+    if ((doors(dr) || []).some(d => (d.k === "N" || d.k === "S") && +d.p + (+d.w || 0) > Math.max(slut("N"), slut("S")) - 1)) return false;
+    const fore = JSON.stringify(dr); let andrat = false;
+    /* 1. stallet slutar där den längsta raden slutar */
+    const e = Math.max(slut("N"), slut("S")); if (e && +dr.L - ro.b - e > 0 && +dr.L - ro.b - e < F2_REST) { dr.L = Math.round(e + ro.b); andrat = true; try { autoAll(dr) } catch (_) {} }
+    /* 2. i varje rad: rummet eller boxen med fri längd tar upp resten, och en box med fasta storlekar som står fritt får sin standardstorlek */
+    for (const k of ["N", "S"]) { const rad = dr.walls[k] || [], sista = [...rad].reverse().find(m => m.t !== "gap"); if (!sista) continue;
+      const tom = +dr.L - ro.b - slut(k); if (tom <= 0) continue;
+      if (tom < F2_REST && (sista.t === "room" || (sista.t === "box" && sizeRule(f).type !== "fixed"))) { while (rad.length && rad[rad.length - 1].t === "gap") rad.pop(); sista.w = +sista.w + tom; andrat = true; continue }
+      if (sista.t === "box" && sizeRule(f).type === "fixed" && !sizeOK(inW246(dr, sista), f)) { const nw = cc246(dr, sista, nearestSize(inW246(dr, sista), f));
+        if (nw - +sista.w <= tom + 1) { const gap = rad[rad.indexOf(sista) + 1]; sista.w = nw; if (gap && gap.t === "gap") gap.w = Math.max(0, +gap.w - (nw - +sista.w)); andrat = true } } }
+    for (const k of ["N", "S"]) { const rad = dr.walls[k] || [];
+      for (let i = rad.length - 2; i >= 1; i--) { const g = rad[i]; if (g.t !== "gap" || !(+g.w > 0) || +g.w >= F2_REST) continue;
+        const fri = m => m && (m.t === "room" || (m.t === "box" && sizeRule(f).type !== "fixed")), x = fri(rad[i - 1]) ? rad[i - 1] : fri(rad[i + 1]) ? rad[i + 1] : null;
+        if (x) { x.w = +x.w + +g.w; rad.splice(i, 1); andrat = true } } }
+    if (!andrat) return false;
+    if (ovfInfo(dr).length) { const b = JSON.parse(fore); Object.keys(dr).forEach(x => delete dr[x]); Object.assign(dr, b); return false }
+    return true } catch (_) { return false } }
+{ const _tg = f2Tight; f2Tight = function (dr) { const r = _tg.apply(this, arguments); return f2Restbit(dr) || r } }
+{ const _g = f2Gen; f2Gen = function () { const r = _g.apply(this, arguments); try { if (D.drawing && f2Restbit(D.drawing)) saveD() } catch (_) {} return r } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
