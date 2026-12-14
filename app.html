@@ -13121,6 +13121,7 @@ body.f2.f2railpg .f2v-top{display:flex}
 #f2g .f2g-lista>.f2g-l{align-self:flex-start;margin:4px 16px 0;font-size:14px}
 #f2g .f2g-toast{position:fixed;left:50%;top:82px;transform:translateX(-50%);z-index:2147483700;padding:12px 20px;border-radius:12px;background:#23412a;color:#fbf7f0;font-size:16px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
 #f2g .f2g-form .f2g-b{min-height:46px}
+#f2g.lista-pa .f2g-bar{right:min(400px,100vw)}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -15134,9 +15135,9 @@ function f2gRender() { if (!f2g.namn) return; const r = f2gRot(), n = f2g.lista.
     if (!n) h += `<li class="f2g-tom">Inga kommentarer än. Tryck på <b>Kommentera</b> och klicka på det du vill ändra.</li>`;
     f2g.lista.forEach((k, i) => { const t = new Date(k.tid); h += `<li data-f2g-id="${f2gEsc(k.id)}"><i class="${k.viktig ? "vik" : ""}">${i + 1}</i><div><p>${f2gEsc(k.kommentar)}</p><small>${f2gEsc((k.elementtext || "").split(" | ")[0].slice(0, 90))}${isNaN(t) ? "" : " · " + t.toLocaleString("sv-SE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>
       <button type="button" class="f2g-l f2g-tb" data-f2g-bort="${f2gEsc(k.id)}">${f2g.bortFraga === k.id ? "Säker? Ta bort" : "Ta bort"}</button></div></li>` });
-    h += `</ol><p class="f2g-not">${f2g.aldre ? `Dina ${f2g.aldre} kommentarer från november ligger kvar hos Carl. ` : ""}Allt du skriver sparas direkt hos Carl.</p><button type="button" class="f2g-l" data-f2g="sluta">Sluta granska på den här datorn</button></aside>` }
+    h += `</ol><p class="f2g-not">${f2g.aldre ? (f2g.aldre === 1 ? "Din kommentar från november ligger" : `Dina ${f2g.aldre} kommentarer från november ligger`) + " kvar hos Carl. " : ""}Allt du skriver sparas direkt hos Carl.</p><button type="button" class="f2g-l" data-f2g="sluta">Sluta granska på den här datorn</button></aside>` }
   const akt = document.activeElement, varTxt = akt && akt.id === "f2g-txt" ? [akt.value, akt.selectionStart] : null;
-  r.innerHTML = h;
+  r.innerHTML = h; r.classList.toggle("lista-pa", f2g.listaOppen);
   const ta = r.querySelector("#f2g-txt"); if (ta) { if (varTxt) { ta.value = varTxt[0]; ta.setSelectionRange(varTxt[1], varTxt[1]) } if (!f2g.skickar) ta.focus() } }
 function f2gLaege(pa) { f2g.laege = pa; if (pa) f2g.form = null; f2gRender() }
 function f2gOppnaForm(x, y) { let el = null, text = "Hela sidan", sel = "(hela sidan)";
