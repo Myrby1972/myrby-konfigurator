@@ -3688,7 +3688,9 @@ function renderSearch(q){
 const FINISH=["Varmförzinkad","Pulverlack (RAL)","Förzinkad + pulverlack"];
 const FILL=["Gran","Toffee","Ek","Plast Ash Grey","Plast Mineral Grey","Plast Canyon Brown","Plast Sand Beige","Plast svart"];
 function emptyDraft(){return{customer:{type:"",country:""},project:{mount:"",kind:"Nybygge"},ui:{},items:[],notes:"",prio:"Normal",attachments:[],leadId:"",extra:{}}}
-let D=ls.get("myrby.draft2",null)||emptyDraft();if(D.spec&&D.spec.fill==="Mörk bambu")D.spec.fill="Toffee";if(D.drawing&&D.drawing.fill==="Mörk bambu")D.drawing.fill="Toffee";
+/* En sparad ritning följer dagens sortiment när den läses in: Mörk bambu heter Toffee, och silverkulan finns bara med sockel (Nikki 14/12). */
+function draftFix(d){if(!d)return d;for(const o of [d.spec,d.drawing])if(o&&o.fill==="Mörk bambu")o.fill="Toffee";const dr=d.drawing;if(dr&&dr.ballCol==="silver"&&dr.ballType!=="sockel")dr.ballType="sockel";return d}
+let D=draftFix(ls.get("myrby.draft2",null)||emptyDraft());
 const saveD=()=>{ls.set("myrby.draft2",D);renderResume();if(typeof saveRemoteSoon==="function")saveRemoteSoon();if(typeof histPush==="function")histPush()};
 const draftHasContent=()=>D.items.length||D.customer.name||D.customer.company||D.notes;
 let wizCat="fronter";
@@ -4524,7 +4526,7 @@ function showSaved(){const code=D.ui.code,link=`${ART_URL}#fortsatt=${code}`,em=
    <p class="faint small">Tips: på startsidan i "Bygg din stallinredning" kan man också skriva in koden.</p></div>`,"")}
 async function loadCode(code){code=String(code||"").replace(/\s/g,"").toUpperCase();if(code.length<6){toast("Skriv in hela koden");return}
   try{const doc=await S.db.doc("drafts/"+code).get();const data=doc&&(doc.data?doc.data():doc);if(!data||!data.d){toast("Hittar ingen sparad förfrågan med koden "+code);return}
-    D=JSON.parse(data.d);D.ui=D.ui||{};D.ui.code=code;saveD();toast("Välkommen tillbaka, allt är som du lämnade det");S.wizStep=0;openWiz(Math.max(0,(D.ui.reach||0)))}catch(e){toast("Kunde inte hämta, försök igen")}}
+    D=draftFix(JSON.parse(data.d));D.ui=D.ui||{};D.ui.code=code;saveD();toast("Välkommen tillbaka, allt är som du lämnade det");S.wizStep=0;openWiz(Math.max(0,(D.ui.reach||0)))}catch(e){toast("Kunde inte hämta, försök igen")}}
 
 /* ===== Prismodell enligt Myrbys prislista 1 i Monitor (exkl. moms), hämtad 2026-11-04.
    Fronter/mellanväggar: pris per box resp. vägg vid 3 000 / 3 500 / 4 000 mm, linjärt däremellan. ===== */
@@ -6318,7 +6320,7 @@ function pubStore(){if(!isPublic())return;try{if(S.pubDone||!pubHasWork()){if(S.
   localStorage.setItem(PUB_KEY,JSON.stringify({d:pubSlim(D),step:S.wizStep||0,t:Date.now()}))}catch(e){}}
 function pubLoad(){try{const o=JSON.parse(localStorage.getItem(PUB_KEY)||"null");if(o&&o.d&&o.d.ui&&o.d.ui.kind&&o.step>0&&Date.now()-(o.t||0)<180*864e5)return o}catch(e){}return null}
 function pubSlim(d){return JSON.parse(JSON.stringify(d,(k,v)=>typeof v==="string"&&v.length>3000&&v.startsWith("data:")?undefined:v))}
-function pubRestore(o){D=o.d;D.ui=D.ui||{};D.extra=D.extra||{};D.items=D.items||[];D.customer=D.customer||{};D.project=D.project||{};
+function pubRestore(o){D=draftFix(o.d);D.ui=D.ui||{};D.extra=D.extra||{};D.items=D.items||[];D.customer=D.customer||{};D.project=D.project||{};
   ls.set("myrby.draft2",D);S.wizStep=o.step||0;renderWiz.dir=0;renderWiz();const ws=$("#wizscroll");if(ws)ws.scrollTop=0;pubStore()}
 function pubHashGet(){let h="";try{h=window.top.location.hash}catch(e){h=location.hash}if(!h)h=location.hash;const m=/[#&]rita=([A-Za-z0-9_\-]+)/.exec(h||"");return m?m[1]:""}
 function pubHashClear(){const f=w=>{try{const l=w.location;if(/rita=/.test(l.hash))w.history.replaceState(null,"",l.pathname+l.search)}catch(e){}};f(window.top);f(window)}
@@ -11226,7 +11228,7 @@ window.addEventListener("click", e => {
 
 <style>.balls288{margin:14px 0 4px}.balls288 .hint3{margin:14px 0 8px}.balls288 .hint3:last-child{margin:12px 0 0;color:var(--green,#1e3932)}</style>
 <script>
-/* Dekorationskulor (testsidan): modell och färg. Myrbys artiklar: med hals 41040 (mässing), med sockel Ø135 41078 (guld) och 41074 (silver). */
+/* Dekorationskulor (testsidan): modell och färg. Myrbys artiklar: med hals 41040 (mässing), med sockel Ø135 41078 (guld) och 41074 (silver). Silver finns bara med sockel. */
 var BALL288={hals:{t:"Med hals",s:"Kula på en smal hals"},sockel:{t:"Med sockel",s:"Kula på en rund sockel, Ø135"}};
 var BALLCOL288={guld:{t:"Mässing"},silver:{t:"Silver"}};
 var BALLART288={"hals|guld":"41040","sockel|guld":"41078","sockel|silver":"41074"};
@@ -11236,7 +11238,7 @@ function ballUI288(){const dr=D&&D.drawing;if(!dr||dr.balls!=="med")return "";co
   const seg=(k,obj,cur)=>`<div class="seg">${Object.entries(obj).map(([v,x])=>`<button type="button" class="opt" data-${k}="${v}" aria-pressed="${cur===v}">${x.t}</button>`).join("")}</div>`;
   return `<div class="balls288"><p class="hint3">Vilken kula?</p>${seg("balltype288",BALL288,t)}<p class="hint3">Vilken färg?</p>${seg("ballcol288",BALLCOL288,c)}<p class="hint3">${ballName288(dr)}.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-balltype288],[data-ballcol288]");if(!b||!D.drawing)return;e.preventDefault();
-  if(b.dataset.balltype288)D.drawing.ballType=b.dataset.balltype288;if(b.dataset.ballcol288)D.drawing.ballCol=b.dataset.ballcol288;saveD();wizRefresh()});
+  const dr=D.drawing;if(b.dataset.balltype288){dr.ballType=b.dataset.balltype288;if(dr.ballType==="hals")dr.ballCol="guld"}if(b.dataset.ballcol288){dr.ballCol=b.dataset.ballcol288;if(dr.ballCol==="silver")dr.ballType="sockel"}saveD();wizRefresh()});
 </script>
 <style>/* Nytt flöde: snabbt in i showrummet (testsidan) */
 .f2-kick{margin:0 0 6px;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green-2)}
@@ -13096,9 +13098,11 @@ function f2DekorPage() {
     <div class="f2vs">${f2V({ attr: `data-pick1="spec.decor" data-v="med"`, on: med, ic: ic(true), t: "Med dekorbräda", s: lock ? "Ingår alltid i Strömsholm" : "Ramar in boxarna", info: "decor" })}
     ${f2V({ attr: `data-pick1="spec.decor" data-v="utan"`, on: !med, ic: ic(false), t: "Utan dekorbräda", s: lock ? "Finns inte för Strömsholm" : "Ren och enkel front", dis: lock ? "disabled" : "" })}</div>${f2VentDel()}`;
 }
-const F2_KULOR = [["utan", "", "Utan kulor", "Stolparna utan kula"], ["hals|guld", "#d4a535", "Mässing med hals", "Kula på en smal hals"], ["hals|silver", "#c9cccc", "Silver med hals", "Kula på en smal hals"], ["sockel|guld", "#d4a535", "Mässing med sockel", "Kula på en rund sockel, Ø135"], ["sockel|silver", "#c9cccc", "Silver med sockel", "Kula på en rund sockel, Ø135"]];
+/* Dekorkulorna Myrby har: mässing med hals eller sockel, silver bara med sockel (Nikki 14/12). */
+const F2_KULOR = [["utan", "", "Utan kulor", "Stolparna utan kula"], ["hals|guld", "#d4a535", "Mässing med hals", "Kula på en smal hals"], ["sockel|guld", "#d4a535", "Mässing med sockel", "Kula på en rund sockel, Ø135"], ["sockel|silver", "#c9cccc", "Silver med sockel", "Kula på en rund sockel, Ø135"]];
+function f2KulaVal(dr) { return !dr || dr.balls !== "med" ? "utan" : dr.ballCol === "silver" ? "sockel|silver" : (dr.ballType === "sockel" ? "sockel" : "hals") + "|guld"; }
 function f2KulaPage() {
-  const dr = D.drawing || {}, cur = dr.balls === "med" ? (dr.ballType === "sockel" ? "sockel" : "hals") + "|" + (dr.ballCol === "silver" ? "silver" : "guld") : "utan";
+  const dr = D.drawing || {}, cur = f2KulaVal(dr);
   const ic = (v, c) => v === "utan" ? f2Svg('<rect x="15" y="18" width="10" height="18" fill="#23412a"/><rect x="13.5" y="16" width="13" height="3" rx="1" fill="#23412a"/>') :
     f2Svg(`<rect x="15" y="27" width="10" height="11" fill="#23412a"/>${v.startsWith("sockel") ? `<rect x="11" y="21" width="18" height="6" rx="1.5" fill="${c}"/><circle cx="20" cy="14" r="8" fill="${c}"/>` : `<rect x="18" y="21" width="4" height="6" fill="${c}"/><circle cx="20" cy="13" r="8.5" fill="${c}"/>`}<circle cx="17" cy="11" r="2.2" fill="#fff" opacity=".55"/>`);
   return `${F2_KICK(4)}<h2>Dekorkulor på stolparna?</h2><p class="lead f2-lead">En kula i mässing eller silver ovanpå stolparna.</p>
@@ -13259,7 +13263,7 @@ function f2RailHtml(k) {
   }
   if (sett.vent && f2Vent()) rader += f2Rad("vent", "Stallventilation", sp.vent === "med" ? "Med" : "Utan", `<div class="seg">${[["med", "Med"], ["utan", "Utan"]].map(([v, t]) => `<button type="button" class="opt" data-pick1="spec.vent" data-v="${v}" aria-pressed="${(sp.vent === "med" ? "med" : "utan") === v}">${t}</button>`).join("")}</div>`);
   if (sett.kulor) {
-    const kv = dr.balls === "med" ? (dr.ballType === "sockel" ? "sockel" : "hals") + "|" + (dr.ballCol === "silver" ? "silver" : "guld") : "utan";
+    const kv = f2KulaVal(dr);
     rader += f2Rad("kulor", "Dekorkulor", (F2_KULOR.find(x => x[0] === kv) || F2_KULOR[0])[2], `<div class="seg f2-segv">${F2_KULOR.map(([v, , t]) => `<button type="button" class="opt" data-f2kula="${v}" aria-pressed="${kv === v}">${t}</button>`).join("")}</div>${dr.balls === "med" && typeof ballsOnUI247 === "function" ? ballsOnUI247() : ""}`) }
   const DR = [["box", "Hästbox", `${f2Std() === 3500 ? "3 500" : mm(f2Std())} × 3 500`], ...EXTRAS.filter(e => e[1] === "room").map(e => ["rum:" + e[0], e[0], ""]), ["door", "Ingång", "Dörr i ytterväggen"], ["win", "Fönster", ""]];
   const GRIP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
