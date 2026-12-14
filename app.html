@@ -12874,6 +12874,35 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 }
 @media (max-width:1240px) and (min-width:901px){#q255.f2n .f2n-top .q255-brand{visibility:hidden}#q255.f2n .f2n-steg{font-size:13px}#q255.f2n .f2n-steg li{padding-right:10px}#q255.f2n .f2n-steg li+li::before{width:14px}}
 @media (max-width:1060px) and (min-width:901px){#q255.f2n .f2n-steg li:not(.nu) span{display:none}#q255.f2n .f2n-steg li:not(.nu){padding-right:6px}}
+
+/* ================= Dörrarna direkt i Front-kortet (Carl 14/12) =================
+   Kortet bär både Front-raden och dörrarnas håll. Valt håll är ljust (krämvitt), guld är bara för att gå vidare. */
+.f2rail .f2-frk{min-width:0;max-width:100%;border-radius:var(--r);background:rgba(243,236,221,.05);box-shadow:inset 0 0 0 1px rgba(243,236,221,.14)}
+.f2rail .f2-frk>.f2-sek{background:transparent!important;box-shadow:none!important}
+.f2rail .f2-frk:has(>.f2-sek[open]){background:rgba(243,236,221,.08);box-shadow:inset 0 0 0 1px rgba(212,180,121,.55)}
+.f2rail .f2-dsn{display:flex;flex-direction:column;gap:7px;margin:0 7px 8px 8px;padding:9px;border-radius:10px;background:rgba(0,0,0,.18)}
+.f2rail .f2-dsn-h{margin:0;font-size:.76rem;font-weight:700;line-height:1.2;color:#f3ecdd}
+.f2rail .f2-dsv{display:flex;gap:6px}
+.f2rail .f2-dsk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 5px;border-radius:9px;border:1.5px solid rgba(243,236,221,.3);background:transparent;color:#f3ecdd;font:700 .74rem/1.2 var(--f-body);cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.f2rail .f2-dsk:hover{border-color:#d4b479}
+.f2rail .f2-dsk[aria-pressed="true"]{background:#f3ecdd;border-color:#f3ecdd;color:#23412a;font-weight:900}
+.f2rail .f2-dsk:focus-visible,.f2rail .f2-dsb:focus-visible,.f2rail .f2-dslank:focus-visible{outline:2px solid #d4b479;outline-offset:2px}
+.f2rail .f2-dsn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f2rail .f2-dsk svg{width:20px;height:20px}
+.f2rail .f2-dsn svg .g{stroke-width:3.4}.f2rail .f2-dsn svg .k{stroke-width:2.6}
+.f2rail .f2-dsnu{margin:0;font-size:.7rem;line-height:1.3;color:rgba(243,236,221,.72)}
+.f2rail .f2-dslank{align-self:flex-start;display:inline-flex;align-items:center;gap:3px;padding:2px 0;border:0;background:none;color:#d4b479;font:900 .74rem var(--f-body);cursor:pointer}
+.f2rail .f2-dslank:hover{color:#e6cd98}
+.f2rail .f2-dslank svg{width:11px;height:11px;stroke-width:3;transition:transform .2s ease}
+.f2rail .f2-dslank[aria-expanded="true"] svg{transform:rotate(90deg)}
+.f2rail .f2-dsplan{display:flex;flex-direction:column;gap:5px;padding:7px;border-radius:9px;background:rgba(0,0,0,.18)}
+.f2rail .f2-dsrad{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:5px}
+.f2rail .f2-dsg{margin:0;text-align:center;font-size:.5rem;font-weight:900;letter-spacing:.28em;color:rgba(243,236,221,.45)}
+.f2rail .f2-dsb{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0;height:36px;padding:0 4px 0 7px;border-radius:7px;border:1.5px solid rgba(243,236,221,.35);background:rgba(243,236,221,.06);color:#f3ecdd;font:900 .78rem var(--f-body);cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.f2rail .f2-dsb:hover{border-color:#d4b479;background:rgba(243,236,221,.12)}
+.f2rail .f2-dsb svg{flex:none;width:18px;height:18px}
+.f2rail .f2-dstips{margin:0;font-size:.68rem;line-height:1.35;color:rgba(243,236,221,.72)}
+@media (prefers-reduced-motion:reduce){.f2rail .f2-dsk,.f2rail .f2-dsb,.f2rail .f2-dslank svg{transition:none}}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13220,8 +13249,7 @@ function f2RailHtml(k) {
   const ral = /ulverlack/.test(sp.finish || "") ? `<div class="f2-sws f2-ralr">${Object.entries(RALC).map(([id, [nm, c]]) => `<button type="button" class="f2-sw" data-pick1="spec.ral" data-v="${id}" aria-pressed="${(sp.ral || "RAL 9005") === id}"><span style="background:${c}"></span><b>${f2Esc(nm)}</b></button>`).join("")}</div>` : "";
   const tomt = st.exakt && (k === "matt" || k === "ing");
   let rader = `<div class="f2-stall"><span><small>Stallet</small><b>${tomt ? "Efter dina mått" : `${n} ${n === 1 ? "box" : "boxar"}${n > 1 && st.gen && !st.exakt ? `<i class="f2-fmnamn">${f2FormSmall(f2Form(st.n, st.form))}</i>` : ""}`}</b>${tomt ? `<em>Boxar och rum ritar du strax</em>` : rum.length ? `<em>${f2Esc(rum.join(", ").toLowerCase())}</em>` : ""}</span><button type="button" class="linkbtn" data-f2fragor>Ändra</button></div>`
-    + f2Rad("front", "Front", prod(f)?.name || "", `<div class="f2-frs">${fr}</div>`)
-    + f2DorrRad()
+    + `<div class="f2-frk">${f2Rad("front", "Front", prod(f)?.name || "", `<div class="f2-frs">${fr}</div>`)}${f2DorrSnabb()}</div>`
     + f2Rad("vagg", "Mellanvägg", sp.wall === "egen" ? "Egen vägg" : f2qName(sp.wall), `<div class="f2-frs">${wa}</div>`)
     + f2Rad("fyll", "Fyllning", String(sp.fill || "").replace("Plast ", ""), `<div class="f2-sws">${fy}</div>`)
     + f2Rad("yta", "Ytbehandling", f2Yta(sp.finish, sp.ral), `<div class="seg f2-segv">${yt}</div>${ral}`);
@@ -13703,18 +13731,37 @@ function f2BokaKort() {
    Från början tar box 1 hörnet. Dras väggen tillbaka blir hörnet tomt, och sedan kan gavelboxen dras upp i hörnet. */
 try { if (!/[?&]flode=gammalt/.test(location.search) && typeof RITSTEG278 !== "undefined" && Array.isArray(RITSTEG278)) F2_RAIL.forEach(k => { if (!RITSTEG278.includes(k)) RITSTEG278.push(k) }) } catch (_) {}
 
-/* Boxdörrarna i vänsterpanelen: åt vilket håll skjutdörren glider (Optimal) eller hur dörren är hängd (Carl 11/12: "viktigt!") */
-function f2DorrRad() {
-  try { const dr = D.drawing, bx = layout(dr).filter(o => o.m.t === "box"); if (!bx.length) return "";
-    const opt = bx.every(o => (o.f || dr.front) === "optimal"), c = {}; bx.forEach(o => { const t = hingeTxt(o.k, o.m.dir, o.f || dr.front); c[t] = (c[t] || 0) + 1 });
-    const keys = Object.keys(c), hog = t => /höger/.test(t), alla = keys.length === 1 ? (hog(keys[0]) ? "R" : "L") : "";
-    const val = alla ? (opt ? (alla === "R" ? "Glider åt höger" : "Glider åt vänster") : (alla === "R" ? "Högerhängda" : "Vänsterhängda")) : keys.map(t => `${c[t]} ${hog(t) ? "höger" : "vänster"}`).join(", ");
-    return f2Rad("dorr", opt ? "Skjutdörrarna" : "Boxdörrarna", val, `<p class="f2-small">${opt ? "Optimal har skjutdörr. Välj åt vilket håll den glider." : "Välj åt vilket håll dörrarna öppnas."}</p>
-      <div class="seg f2-segv">${[["L", opt ? "Alla glider åt vänster" : "Alla vänsterhängda"], ["R", opt ? "Alla glider åt höger" : "Alla högerhängda"]].map(([v, t]) => `<button type="button" class="opt" data-dirall="${v}" aria-pressed="${alla === v}">${t}</button>`).join("")}</div>
-      <p class="f2-small f2-dorr-h">Eller vänd en box i taget</p>
-      <div class="f2-dorrar">${bx.slice().sort((a, b) => a.nr - b.nr).map(o => { const h = hog(hingeTxt(o.k, o.m.dir, o.f || dr.front));
-        return `<button type="button" class="f2-dr1${h ? " h" : ""}" data-f2dorr="${o.nr}" aria-label="Box ${o.nr}: ${h ? (opt ? "glider åt höger" : "högerhängd") : (opt ? "glider åt vänster" : "vänsterhängd")}. Tryck för att vända."><b>${o.nr}</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${h ? "M5 12h13M13 6l6 6-6 6" : "M19 12H6M11 6l-6 6 6 6"}"/></svg></i></button>` }).join("")}</div>`) } catch (_) { return "" }
+/* Dörrarna direkt i Front-kortet (Carl 14/12): åt vilket håll skjutdörrarna glider (Optimal) eller hur dörrarna är hängda, för alla
+   med ett tryck utan att öppna något. "Vänd en box i taget" öppnar en liten plan där varje box vänds med ett tryck. */
+const f2DsIc = (opt, h) => opt
+  ? `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="${h ? "M8 11h9M14 8l3 3-3 3" : "M16 11H7M10 8l-3 3 3 3"}"/></svg>`
+  : `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path class="g" d="${h ? "M19 7v3M19 14v3" : "M5 7v3M5 14v3"}"/><path class="k" d="${h ? "M8.5 11.5v1" : "M15.5 11.5v1"}"/></svg>`;
+function f2DorrLage() { const dr = D.drawing, bx = layout(dr).filter(o => o.m.t === "box"), opt = bx.length > 0 && bx.every(o => (o.f || dr.front) === "optimal");
+  const hog = o => /höger/.test(hingeTxt(o.k, o.m.dir, o.f || dr.front)), nh = bx.filter(hog).length;
+  return { bx, opt, hog, nh, alla: !bx.length ? "" : nh === bx.length ? "R" : nh === 0 ? "L" : "" } }
+function f2DorrSnabb() {
+  try { const { bx, opt, hog, nh, alla } = f2DorrLage(); if (!bx.length) return "";
+    const oppen = !!D.ui.f2dsn, pil = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    const knapp = (v, t) => `<button type="button" class="f2-dsk" data-f2dall="${v}" aria-pressed="${alla === v}">${f2DsIc(opt, v === "R")}<span>${t}</span></button>`;
+    const nu = alla ? "" : `<p class="f2-dsnu">Nu: ${bx.length - nh} ${opt ? "åt vänster" : "vänsterhängda"}, ${nh} ${opt ? "åt höger" : "högerhängda"}</p>`;
+    let plan = "";
+    if (oppen) { const rad = k => bx.filter(o => o.k === k).sort((a, b) => a.nr - b.nr), rader = ["N", "W", "E", "S"].map(rad).filter(r => r.length);
+      const ruta = o => { const h = hog(o); return `<button type="button" class="f2-dsb" data-f2dorr="${o.nr}" aria-label="Box ${o.nr}: ${h ? (opt ? "glider åt höger" : "högerhängd") : (opt ? "glider åt vänster" : "vänsterhängd")}. Tryck för att vända.">${o.nr}${f2DsIc(opt, h)}</button>` };
+      plan = `<div class="f2-dsplan">${rader.map((r, i) => (i && rader.length > 1 && i === rader.length - 1 && rad("S").length ? `<p class="f2-dsg" aria-hidden="true">STALLGÅNG</p>` : "") + `<div class="f2-dsrad" style="--c:${Math.min(r.length, 4)}">${r.map(ruta).join("")}</div>`).join("")}</div>
+        <p class="f2-dstips">Tryck på en box för att vända dörren. Bilden ändras direkt.</p>` }
+    return `<div class="f2-dsn"><p class="f2-dsn-h">${opt ? "Skjutdörrarna glider åt" : "Dörrarna öppnas åt"}</p>
+      <div class="f2-dsv" role="group" aria-label="${opt ? "Skjutdörrarna glider åt" : "Dörrarna öppnas åt"}">${knapp("L", "Vänster")}${knapp("R", "Höger")}</div>${nu}${plan}
+      <button type="button" class="f2-dslank" data-f2dsn aria-expanded="${oppen}">${oppen ? "Klar" : "Vänd en box i taget"}${pil}</button></div>` } catch (_) { return "" }
 }
+/* alla dörrar åt ett håll, med Ångra. Samma regel som verktygets "Alla glider åt vänster/höger" (data-dirall). */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2dall], [data-f2dsn]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute("data-f2dsn")) { D.ui.f2dsn = !D.ui.f2dsn; saveD(); wizRefresh(); return }
+  try { const dr = D.drawing, snap = JSON.stringify(dr), right = b.dataset.f2dall === "R";
+    layout(dr).filter(o => o.m.t === "box").forEach(o => { o.m.dir = (o.k === "N" || o.k === "E") ? (right ? "H" : "V") : (right ? "V" : "H") });
+    ["N", "S", "W", "E"].forEach(k => { if (dr.cfg && dr.cfg[k]) dr.cfg[k].dir = null }); D.ui.doorTouched = true; saveD(); wizRefresh();
+    const { bx, opt } = f2DorrLage();
+    toastAct174(opt ? `Alla ${bx.length} skjutdörrar glider åt ${right ? "höger" : "vänster"}` : `Alla ${bx.length} dörrar är ${right ? "högerhängda" : "vänsterhängda"}`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); wizRefresh() });
+    try { f2Track("Rita: dörrar alla", { hall: right ? "hoger" : "vanster" }) } catch (_) {} } catch (_) {} }, true);
 
 /* ================= vyerna: Ritning, 3D och Stallgången, zoom, Hela stallet och Fotovinkel. Extremt tydligt (Carl 11/12) ================= */
 const F2_VIC = {
@@ -13893,7 +13940,9 @@ function f2VentDel() {
 
 /* en box i taget: vänd dörren (glider åt andra hållet eller hängs om) */
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2dorr]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
-  try { const nr = +b.dataset.f2dorr, o = layout(D.drawing).find(x => x.m.t === "box" && x.nr === nr); if (!o) return; o.m.dir = o.m.dir === "H" ? "V" : "H"; D.ui.f2open = "dorr"; saveD(); wizRefresh() } catch (_) {} }, true);
+  try { const nr = +b.dataset.f2dorr, o = layout(D.drawing).find(x => x.m.t === "box" && x.nr === nr); if (!o) return; const vand = () => { o.m.dir = o.m.dir === "H" ? "V" : "H"; D.ui.doorTouched = true; saveD(); wizRefresh() };
+    vand(); const n = layout(D.drawing).find(x => x.m.t === "box" && x.nr === nr), { opt } = f2DorrLage(), h = n && /höger/.test(hingeTxt(n.k, n.m.dir, n.f || D.drawing.front));
+    toastAct174(opt ? `Box ${nr} glider nu åt ${h ? "höger" : "vänster"}` : `Box ${nr} är nu ${h ? "högerhängd" : "vänsterhängd"}`, "Ångra", () => { const x = layout(D.drawing).find(y => y.m.t === "box" && y.nr === nr); if (x) { x.m.dir = x.m.dir === "H" ? "V" : "H"; saveD(); wizRefresh() } }) } catch (_) {} }, true);
 
 /* Anteckning i 3D eller stallgången: bilden byts först till Ritning, sedan kan kunden sätta anteckningen direkt (Carl 12/12) */
 addEventListener("click", e => { const b = e.target.closest && e.target.closest('.lapp260-btn[data-l260="ny"]'); if (!b || !f2On() || D.ui.view === "plan" || (typeof L260 !== "undefined" && L260.lage)) return;
