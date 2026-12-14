@@ -13071,6 +13071,56 @@ body.f2.f2railpg .f2v-top{display:flex}
   body.f2:has(#cfgplan.pg-f2show) .f2v-send{display:inline-flex}body.f2:has(#cfgplan.pg-f2show) .f2v-mer{display:block}
   body.f2:has(#cfgplan.pg-f2show) .cfg-top .cfg-count,body.f2:has(#cfgplan.pg-f2show) .cfg-top .bok258-tt,body.f2:has(#cfgplan.pg-f2show) .cfg-top .opt252{display:none!important}
 }
+
+/* ===== Granskning i verktyget (?granska=kod) ===== */
+#f2g{font-family:var(--f-body,system-ui,sans-serif);font-size:16px;line-height:1.4;color:#23412a}
+#f2g svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#f2g .f2g-bar{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:2147483600;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:76px;box-sizing:border-box;padding:10px 6px;background:#23412a;color:#fbf7f0;border-radius:16px 0 0 16px;border:2px solid #d8b257;border-right:0;box-shadow:-6px 8px 28px rgba(0,0,0,.28)}
+#f2g .f2g-who{font-size:13px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#f2g .f2g-bar .f2g-b{flex-direction:column;justify-content:center;gap:3px;min-height:60px;padding:6px 2px;border-radius:12px;font-size:12.5px;line-height:1.15;white-space:normal;text-align:center}
+#f2g .f2g-bar .f2g-b svg{width:22px;height:22px}
+#f2g .f2g-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;white-space:nowrap;border:0;border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;background:#fbf7f0;color:#23412a}
+#f2g .f2g-b i{font-style:normal;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#23412a;color:#fbf7f0;font-size:14px;display:inline-grid;place-items:center}
+#f2g .f2g-gold{background:#d8b257;color:#23412a}
+#f2g .f2g-b:disabled{opacity:.6;cursor:default}
+#f2g .f2g-b:focus-visible,#f2g .f2g-l:focus-visible,#f2g .f2g-nal:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+#f2g .f2g-lager{position:fixed;inset:0;z-index:2147483400;cursor:crosshair;background:rgba(35,65,42,.04)}
+#f2g .f2g-ram{position:fixed;z-index:2147483450;pointer-events:none;outline:3px solid #d8b257;outline-offset:2px;border-radius:4px;background:rgba(216,178,87,.12);transition:all .08s}
+#f2g .f2g-tips{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:2147483600;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:min(860px,calc(100vw - 24px));padding:12px 18px;background:#fbf7f0;border:2px solid #d8b257;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);font-size:16px}
+#f2g .f2g-l{border:0;background:none;padding:6px 2px;font-family:inherit;font-size:15px;font-weight:600;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#f2g .f2g-nal{position:fixed;z-index:2147483500;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 4px;border:2px solid #fff;background:#23412a;color:#fbf7f0;font-family:inherit;font-size:14px;font-weight:700;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;padding:0}
+#f2g .f2g-nal.vik{background:#b3261e}
+#f2g .f2g-nal.ny{background:#d8b257;color:#23412a;pointer-events:none}
+#f2g .f2g-form{position:fixed;z-index:2147483650;width:360px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:16px;background:#fff;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+#f2g .f2g-om{margin:0;font-size:15px}
+#f2g .f2g-om span{display:block;margin-top:3px;font-size:14px;color:#5b6b5e}
+#f2g textarea{width:100%;box-sizing:border-box;min-height:120px;padding:10px 12px;border:2px solid #cfc6b6;border-radius:10px;font-family:inherit;font-size:16px;line-height:1.4;color:#23412a;resize:vertical}
+#f2g textarea:focus{outline:none;border-color:#23412a}
+#f2g .f2g-vik{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+#f2g .f2g-vik input{width:20px;height:20px;accent-color:#23412a}
+#f2g .f2g-fel{margin:0;color:#b3261e;font-size:15px;font-weight:600}
+#f2g .f2g-knappar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#f2g .f2g-knappar .f2g-b:not(.f2g-gold){box-shadow:inset 0 0 0 2px #cfc6b6}
+#f2g .f2g-knappar small{font-size:13px;color:#5b6b5e;margin-left:auto}
+#f2g .f2g-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#f2g .f2g-lista{position:fixed;top:0;right:0;bottom:0;z-index:2147483550;width:min(400px,100vw);box-sizing:border-box;background:#fbf7f0;box-shadow:-10px 0 34px rgba(0,0,0,.2);display:flex;flex-direction:column;padding:0 0 16px}
+#f2g .f2g-lh{display:flex;align-items:baseline;gap:8px;padding:18px 18px 12px;border-bottom:1px solid #e4dccd}
+#f2g .f2g-lh b{font-size:19px}
+#f2g .f2g-lh span{font-size:14px;color:#5b6b5e;flex:1}
+#f2g .f2g-x{align-self:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#23412a;cursor:pointer;display:grid;place-items:center}
+#f2g .f2g-lista ol{list-style:none;margin:0;padding:8px 12px;overflow:auto;flex:1}
+#f2g .f2g-lista li{display:flex;gap:10px;padding:12px 8px;border-bottom:1px solid #e9e2d4;border-radius:8px;transition:background .3s}
+#f2g .f2g-lista li.blink{background:#f6e7bf}
+#f2g .f2g-lista li>i{flex:none;width:28px;height:28px;border-radius:50%;background:#23412a;color:#fbf7f0;font-style:normal;font-size:14px;font-weight:700;display:grid;place-items:center}
+#f2g .f2g-lista li>i.vik{background:#b3261e}
+#f2g .f2g-lista li p{margin:2px 0 4px;white-space:pre-wrap;font-size:16px}
+#f2g .f2g-lista li small{display:block;font-size:13px;color:#5b6b5e}
+#f2g .f2g-lista .f2g-tom{display:block;color:#5b6b5e}
+#f2g .f2g-tb{font-size:14px;color:#8a3a2a;padding:6px 0 0}
+#f2g .f2g-not{margin:8px 18px 0;font-size:14px;color:#5b6b5e}
+#f2g .f2g-lista>.f2g-l{align-self:flex-start;margin:4px 16px 0;font-size:14px}
+#f2g .f2g-toast{position:fixed;left:50%;top:82px;transform:translateX(-50%);z-index:2147483700;padding:12px 20px;border-radius:12px;background:#23412a;color:#fbf7f0;font-size:16px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#f2g .f2g-form .f2g-b{min-height:46px}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -15027,6 +15077,113 @@ function f2Hal(dr) { if (!dr || !F2_VISNING) return false;
       dr.walls[k] = (dr.walls[k] || []).filter(m => !(m.t === "gap" && +m.w < 1)) });
     dr.L = +dr.L - g; try { autoAll(dr) } catch (_) {} f2RestSist(dr); return true } catch (_) { return false } }
 { const _ti = f2Tight; f2Tight = function (dr) { const r = _ti.apply(this, arguments); let h = false; try { if (dr && f2PlanOn()) { h = f2Hal(dr); if (h) _ti.call(this, dr) } } catch (_) {} return r || h } }
+
+/* ===== Granskning i verktyget: ?granska=<kod> (14/12). Bara den som har en kod ser något. =====
+   Kommentarerna sparas i samma kalkylark som granskningen i november (Apps Script "Myrby granskning"). */
+const F2G_URL = "https://script.google.com/macros/s/AKfycbzS5049jo4CRoYChdBmgIi_LIrquDv_8NSzKTgDWDZSzz8JwMkC0izCHnjeVYSQkWCL/exec";
+const F2G_SIDA = "/sv/rita-ditt-stall/#showroom-1412", F2G_TITEL = "Rita din stallinredning (nya showroomet 14/12)";
+const f2g = { kod: "", namn: "", lista: [], aldre: 0, laege: false, listaOppen: false, form: null, skickar: false, bortFraga: "" };
+function f2gLasKod() { const fr = s => { const m = /[?&]granska=([a-z0-9-]{4,40})/i.exec(s || ""); return m ? m[1].toLowerCase() : "" };
+  let k = fr(location.search); try { if (!k && window.parent !== window) k = fr(parent.location.search) } catch (_) {}
+  try { if (k) localStorage.setItem("f2Granska", k); else k = localStorage.getItem("f2Granska") || "" } catch (_) {} return k }
+const f2gEsc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const f2gIk = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+async function f2gHamta() { const r = await fetch(F2G_URL + "?action=mina&kod=" + encodeURIComponent(f2g.kod), { cache: "no-store" }); return r.json() }
+async function f2gPost(b) { const r = await fetch(F2G_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ kod: f2g.kod }, b)) }); return r.json() }
+function f2gSkarm() { const w = innerWidth, touch = matchMedia("(pointer:coarse)").matches; return (touch ? "Surfplatta " : "Dator ") + w + " px" }
+/* var på sidan klicket hamnade: en kort väg till elementet och vad kunden ser där */
+function f2gSokvag(el) { const p = []; for (let e = el, i = 0; e && e.nodeType === 1 && e !== document.body && i < 4; e = e.parentElement, i++) {
+    if (e.id) { p.unshift("#" + e.id); break } const c = [...e.classList].filter(x => !/^(on|cur|hover|f2-kortvald)$/.test(x))[0]; p.unshift(e.tagName.toLowerCase() + (c ? "." + c : "")) } return p.join(" > ") }
+function f2gLage() { const t = []; try { t.push("Väg: " + (f2Vag() === "exakt" ? "Exakt" : "Enkelt")) } catch (_) {}
+  try { const q = document.getElementById("q255"); if (q && q.offsetParent !== null) { const h = q.querySelector("h1,h2,h3"); t.push("Fråga: " + ((h && h.innerText) || "introt").trim().slice(0, 80)) }
+    else { const s = document.querySelector(".cfg-steps .cstep.cur"); if (s) t.push("Steg: " + s.innerText.replace(/\s+/g, " ").trim().slice(0, 40)) } } catch (_) {}
+  try { const a = document.querySelector(".f2k-ny .f2k-ark"); if (a && a.offsetParent !== null) { const v = a.querySelector(".f2k-du + *, h3, h4"); t.push("Kort: " + (v ? v.innerText : a.innerText).replace(/\s+/g, " ").trim().slice(0, 60)) } } catch (_) {}
+  return t.join(" · ") }
+const F2G_MAL = "[data-bmove],[data-mod],[data-door],[data-wwin],[data-dmove],[data-f2x],[data-delx]";
+function f2gUnder(x, y) { const els = document.elementsFromPoint(x, y), el = els.find(e => !e.closest("#f2g")) || document.body;
+  if (el.closest && el.closest("svg")) { const c = el.closest("#cfgcanvas") || el.closest("svg"); let bast = null, yta = 1e12;
+    c.querySelectorAll(F2G_MAL).forEach(g => { const b = g.getBoundingClientRect(), a = b.width * b.height; if (a > 4 && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom && a < yta) { bast = g; yta = a } }); return bast || c }
+  return el }
+function f2gText(el) { let s = "";
+  if (el.id === "cfgcanvas" || el.tagName === "svg") return "Ritningen";
+  try { const bm = el.getAttribute("data-bmove"); if (bm) { const [k, id] = bm.split("|"), o = layout(D.drawing).find(o => o.m && o.m.id === id); const sida = { N: "Långsida A", S: "Långsida B" }[k] || k;
+      return "Ritningen: " + (o && o.m.t === "box" ? "Box " + o.nr : (o && o.m.t === "room" ? (o.m.name || "Rum") : "Del")) + ", " + sida }
+    if (el.hasAttribute("data-door") || el.hasAttribute("data-dmove")) return "Ritningen: Ingång"; if (el.hasAttribute("data-wwin")) return "Ritningen: Fönster";
+    if (el.hasAttribute("data-f2x") || el.hasAttribute("data-delx")) return "Ritningen: Krysset (ta bort)" } catch (_) {}
+  if (el.closest && el.closest("svg")) { const t = (el.textContent || "").replace(/\s+/g, " ").trim(); return (t ? "Ritningen: " + t : "Ritningen").slice(0, 140) } try { s = (el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("title"))) || el.innerText || el.textContent || "" } catch (_) {}
+  s = s.replace(/\s+/g, " ").trim(); if (!s && el.closest) { const g = el.closest("[data-f2v],[data-id],g"); if (g) s = (g.getAttribute("data-f2v") || g.getAttribute("data-id") || "") } return s.slice(0, 140) || el.tagName.toLowerCase() }
+
+function f2gRot() { let r = document.getElementById("f2g"); if (!r) { r = document.createElement("div"); r.id = "f2g"; r.setAttribute("data-f2g-rot", ""); document.documentElement.appendChild(r) } return r }
+function f2gRender() { if (!f2g.namn) return; const r = f2gRot(), n = f2g.lista.length;
+  document.documentElement.classList.toggle("f2g-pa", f2g.laege);
+  let h = `<div class="f2g-bar" role="region" aria-label="Granskning"><span class="f2g-who" title="Granskar som ${f2gEsc(f2g.namn)}">${f2gEsc(f2g.namn)}</span><button type="button" class="f2g-b f2g-gold" data-f2g="kom" aria-pressed="${f2g.laege}">${f2gIk("M12 5v14M5 12h14")}${f2g.laege ? "Välj plats" : "Kommen&shy;tera"}</button>
+    <button type="button" class="f2g-b" data-f2g="lista" aria-expanded="${f2g.listaOppen}" aria-label="Mina kommentarer, ${n}"><i>${n}</i>Mina</button></div>`;
+  if (f2g.laege) h += `<div class="f2g-lager" data-f2g-lager></div><div class="f2g-ram" hidden></div>
+    <div class="f2g-tips"><b>Klicka på det du vill kommentera.</b> Ritningen, en knapp, en text, vad som helst. <button type="button" class="f2g-l" data-f2g="hela">Kommentera hela sidan</button><button type="button" class="f2g-l" data-f2g="avbryt">Avbryt (Esc)</button></div>`;
+  const nalar = (f2g.laege || f2g.listaOppen) ? f2g.lista : []; nalar.forEach((k, i) => { if (k.fx == null || k.fy == null || k.element === "(hela sidan)") return;
+    h += `<button type="button" class="f2g-nal${k.viktig ? " vik" : ""}" data-f2g-nal="${f2gEsc(k.id)}" style="left:${(k.fx * 100).toFixed(2)}%;top:${(k.fy * 100).toFixed(2)}%" title="${f2gEsc(k.kommentar.slice(0, 80))}">${i + 1}</button>` });
+  if (f2g.form) { const f = f2g.form, W = 360, x = Math.max(12, Math.min(innerWidth - W - 12, f.x + 18)), y = Math.max(12, Math.min(innerHeight - 330, f.y - 40));
+    if (f.x != null) h += `<span class="f2g-nal ny" style="left:${f.x}px;top:${f.y}px">${n + 1}</span>`;
+    h += `<form class="f2g-form" data-f2g-form style="left:${f.x == null ? "50%" : x + "px"};top:${f.x == null ? "50%" : y + "px"}${f.x == null ? ";transform:translate(-50%,-50%)" : ""}">
+      <p class="f2g-om">${f.x == null ? "Hela sidan" : "Du klickade på: <b>" + f2gEsc(f.text.slice(0, 70)) + "</b>"}<span>${f2gEsc(f.lage)}</span></p>
+      <label class="f2g-sr" for="f2g-txt">Din kommentar</label><textarea id="f2g-txt" rows="5" placeholder="Vad ska ändras, och varför?">${f2gEsc(f.utkast || "")}</textarea>
+      <label class="f2g-vik"><input type="checkbox" data-f2g-vik${f.viktig ? " checked" : ""}> Viktigt, måste rättas</label>
+      ${f.fel ? `<p class="f2g-fel" role="alert">${f2gEsc(f.fel)}</p>` : ""}
+      <div class="f2g-knappar"><button type="submit" class="f2g-b f2g-gold"${f2g.skickar ? " disabled" : ""}>${f2g.skickar ? "Skickar…" : "Skicka"}</button><button type="button" class="f2g-b" data-f2g="stang">Avbryt</button><small>Ctrl + Enter skickar</small></div></form>` }
+  if (f2g.listaOppen) { h += `<aside class="f2g-lista" aria-label="Mina kommentarer"><div class="f2g-lh"><b>Mina kommentarer</b><span>på nya showroomet</span><button type="button" class="f2g-x" data-f2g="lista" aria-label="Stäng">${f2gIk("M6 6l12 12M18 6L6 18")}</button></div><ol>`;
+    if (!n) h += `<li class="f2g-tom">Inga kommentarer än. Tryck på <b>Kommentera</b> och klicka på det du vill ändra.</li>`;
+    f2g.lista.forEach((k, i) => { const t = new Date(k.tid); h += `<li data-f2g-id="${f2gEsc(k.id)}"><i class="${k.viktig ? "vik" : ""}">${i + 1}</i><div><p>${f2gEsc(k.kommentar)}</p><small>${f2gEsc((k.elementtext || "").split(" | ")[0].slice(0, 90))}${isNaN(t) ? "" : " · " + t.toLocaleString("sv-SE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>
+      <button type="button" class="f2g-l f2g-tb" data-f2g-bort="${f2gEsc(k.id)}">${f2g.bortFraga === k.id ? "Säker? Ta bort" : "Ta bort"}</button></div></li>` });
+    h += `</ol><p class="f2g-not">${f2g.aldre ? `Dina ${f2g.aldre} kommentarer från november ligger kvar hos Carl. ` : ""}Allt du skriver sparas direkt hos Carl.</p><button type="button" class="f2g-l" data-f2g="sluta">Sluta granska på den här datorn</button></aside>` }
+  const akt = document.activeElement, varTxt = akt && akt.id === "f2g-txt" ? [akt.value, akt.selectionStart] : null;
+  r.innerHTML = h;
+  const ta = r.querySelector("#f2g-txt"); if (ta) { if (varTxt) { ta.value = varTxt[0]; ta.setSelectionRange(varTxt[1], varTxt[1]) } if (!f2g.skickar) ta.focus() } }
+function f2gLaege(pa) { f2g.laege = pa; if (pa) f2g.form = null; f2gRender() }
+function f2gOppnaForm(x, y) { let el = null, text = "Hela sidan", sel = "(hela sidan)";
+  if (x != null) { el = f2gUnder(x, y); text = f2gText(el); sel = f2gSokvag(el) } f2g.form = { x, y, el: sel, text, lage: f2gLage(), utkast: "", viktig: false, fel: "" }; f2gRender() }
+async function f2gSkicka() { const f = f2g.form; if (!f || f2g.skickar) return; const ta = document.getElementById("f2g-txt"), v = ((ta && ta.value) || "").trim();
+  f.utkast = ta ? ta.value : ""; f.viktig = !!document.querySelector("[data-f2g-vik]:checked");
+  if (!v) { f.fel = "Skriv något först."; f2gRender(); return } f.fel = ""; f2g.skickar = true; f2gRender();
+  const k = { sida: F2G_SIDA, sidtitel: F2G_TITEL, element: f.el, elementtext: f.text + (f.lage ? " | " + f.lage : ""), fx: f.x == null ? null : +(f.x / innerWidth).toFixed(3), fy: f.y == null ? null : +(f.y / innerHeight).toFixed(3), skarm: f2gSkarm(), viktig: f.viktig, kommentar: v };
+  try { const r = await f2gPost(Object.assign({ action: "ny" }, k)); if (!r || !r.ok) throw new Error((r && r.fel) || "fel");
+    f2g.lista.push(Object.assign({ id: r.id, tid: new Date().toISOString() }, k)); f2g.skickar = false; f2g.form = null; f2g.laege = false; f2gRender(); f2gToast("Tack! Kommentar " + f2g.lista.length + " är skickad.") }
+  catch (e) { f2g.skickar = false; f.fel = "Det gick inte att skicka just nu. Texten finns kvar, försök igen om en stund."; f2gRender() } }
+function f2gToast(t) { const r = f2gRot(), d = document.createElement("div"); d.className = "f2g-toast"; d.setAttribute("role", "status"); d.textContent = t; r.appendChild(d); setTimeout(() => d.remove(), 3200) }
+async function f2gTaBort(id) { if (f2g.bortFraga !== id) { f2g.bortFraga = id; f2gRender(); return } f2g.bortFraga = "";
+  try { const r = await f2gPost({ action: "ta_bort", id }); if (!r || !r.ok) throw 0; f2g.lista = f2g.lista.filter(k => k.id !== id); f2gRender(); f2gToast("Kommentaren är borttagen.") }
+  catch (_) { f2gRender(); f2gToast("Det gick inte att ta bort just nu. Försök igen.") } }
+function f2gHover(x, y) { const ram = document.querySelector("#f2g .f2g-ram"); if (!ram) return; const el = f2gUnder(x, y); if (!el || el === document.body || el === document.documentElement) { ram.hidden = true; return }
+  const b = el.getBoundingClientRect(); Object.assign(ram.style, { left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px" }); ram.hidden = false }
+
+async function f2gStart() { const kod = f2gLasKod(); if (!kod) return; f2g.kod = kod;
+  /* granskarens klick ska inte räknas som besökare i statistiken */
+  try { ph252 = function () {} } catch (_) {}
+  let j; try { j = await f2gHamta() } catch (_) { return }
+  if (!j || !j.ok) { try { localStorage.removeItem("f2Granska") } catch (_) {} f2g.kod = ""; return }
+  f2g.namn = j.namn || "granskare"; const alla = j.kommentarer || []; f2g.lista = alla.filter(k => k.sida === F2G_SIDA); f2g.aldre = alla.length - f2g.lista.length;
+  f2gRender(); setInterval(() => { if (!document.getElementById("f2g")) f2gRender() }, 1500);
+  let sett = false; try { sett = sessionStorage.getItem("f2gHej") === "1"; sessionStorage.setItem("f2gHej", "1") } catch (_) {}
+  if (!sett) f2gToast("Hej " + f2g.namn + "! Tryck på Kommentera och klicka på det du vill ändra.") }
+/* klick i granskningen ska aldrig nå verktyget (annars avmarkeras boxen och kortet stängs) */
+["pointerdown", "mousedown", "mouseup", "pointerup", "dblclick", "touchstart", "contextmenu"].forEach(t => addEventListener(t, e => { if (f2g.namn && e.target.closest && e.target.closest("#f2g")) e.stopPropagation() }, true));
+addEventListener("click", e => { const t = e.target; if (!t.closest || !t.closest("#f2g")) return; e.stopPropagation();
+  const b = t.closest("[data-f2g]"), a = b && b.getAttribute("data-f2g");
+  if (t.closest("[data-f2g-lager]")) { e.preventDefault(); f2gOppnaForm(e.clientX, e.clientY); return }
+  const bort = t.closest("[data-f2g-bort]"); if (bort) { f2gTaBort(bort.getAttribute("data-f2g-bort")); return }
+  const nal = t.closest("[data-f2g-nal]"); if (nal) { f2g.listaOppen = true; f2gRender(); const li = document.querySelector(`#f2g [data-f2g-id="${CSS.escape(nal.getAttribute("data-f2g-nal"))}"]`); if (li) { li.scrollIntoView({ block: "nearest" }); li.classList.add("blink"); setTimeout(() => li.classList.remove("blink"), 1200) } return }
+  if (a === "kom") f2gLaege(!f2g.laege); else if (a === "avbryt") f2gLaege(false); else if (a === "hela") { f2gOppnaForm(null, null) }
+  else if (a === "stang") { f2g.form = null; f2gRender() } else if (a === "lista") { f2g.listaOppen = !f2g.listaOppen; f2g.bortFraga = ""; f2gRender() }
+  else if (a === "sluta") { try { localStorage.removeItem("f2Granska") } catch (_) {} f2g.namn = ""; f2g.laege = false; document.documentElement.classList.remove("f2g-pa"); const r = document.getElementById("f2g"); if (r) r.remove(); f2g.kod = "" } }, true);
+addEventListener("submit", e => { if (!e.target.closest || !e.target.closest("[data-f2g-form]")) return; e.preventDefault(); e.stopPropagation(); f2gSkicka() }, true);
+document.addEventListener("mousemove", e => { if (f2g.laege && !f2g.form && e.target.closest && e.target.closest("[data-f2g-lager]")) f2gHover(e.clientX, e.clientY) }, true);
+addEventListener("keydown", e => { if (!f2g.namn) return; const iForm = e.target.closest && e.target.closest("[data-f2g-form]");
+  if (e.key === "Escape" && (f2g.form || f2g.laege)) { e.preventDefault(); e.stopImmediatePropagation(); if (f2g.form) { f2g.form = null; f2g.laege = false } else f2g.laege = false; f2gRender(); return }
+  if (iForm) { e.stopImmediatePropagation(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f2gSkicka() } } }, true);
+addEventListener("resize", () => { if (f2g.namn && (f2g.laege || f2g.listaOppen)) { const t = document.getElementById("f2g-txt"); if (f2g.form && t) f2g.form.utkast = t.value; f2gRender() } });
+/* mejlet till Myrby: säg tydligt om förfrågan skickades i granskningsläge */
+{ const _pl3 = publicLines; publicLines = function (d) { const L = _pl3.apply(this, arguments);
+  try { if (f2g.namn) { const i = L.findIndex(x => x[0] === "#" && x[1] === "Kundens svar"); L.splice(i < 0 ? 0 : i + 1, 0, ["Obs", "Skickad i granskningsläge av " + f2g.namn + ", inte en riktig kund."]) } } catch (_) {} return L } }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(f2gStart, 300)); else setTimeout(f2gStart, 300);
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
