@@ -12664,7 +12664,8 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 #q255.f2n .f2n-bild{position:relative;display:grid;place-items:center;height:clamp(84px,13vh,120px);border-radius:14px;background:var(--sand);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 #q255.f2n .f2n-k.rum .f2n-bild{height:clamp(96px,15.5vh,148px)}
 #q255.f2n .f2n-k.rum.on .f2n-bild{background:#e2ebde}
-#q255.f2n .f2n-k.rum .f2n-bild svg{width:min(70%,132px);height:86%}
+#q255.f2n .f2n-k.rum .f2n-bild{color:#8a6d35}#q255.f2n .f2n-k.rum.on .f2n-bild{color:var(--g)}
+#q255.f2n .f2n-k.rum .f2n-bild svg{width:clamp(64px,11vh,100px);height:clamp(64px,11vh,100px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:color .18s ease}
 #q255.f2n .f2n-k.fyll .f2n-bild{height:clamp(70px,10.6vh,100px)}
 #q255.f2n .f2n-val.n5 .f2n-k.fyll .f2n-bild{height:clamp(52px,7.6vh,72px)}
 #q255.f2n .f2n-k.ytbeh .f2n-bild{height:clamp(84px,14vh,126px)}
@@ -12738,7 +12739,6 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 #q255.f2n .f2n-skiss .f2q-gang{height:14px}
 #q255.f2n .f2n-rumtag{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 #q255.f2n .f2n-rumtag i{padding:4px 10px;border-radius:999px;background:#f3e6c4;color:#6b5427;font-style:normal;font-size:12px;font-weight:900}
-#q255.f2n .f2n-foto{display:block;width:100%;height:clamp(104px,16vh,150px);object-fit:cover;border-radius:14px;background:#ebe4d4}
 #q255.f2n .f2n-forst{margin:0;font-size:15px;line-height:1.45;color:#3d4a40}
 #q255.f2n .f2n-forst b{color:var(--g)}
 #q255.f2n .f2n-svar{margin:0;padding:0;list-style:none;font-size:14px}
@@ -13423,23 +13423,9 @@ const F2N_IC = {
   min: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
   plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 };
-/* rummen som små illustrationer i Myrbys färger */
-const F2N_RUM = {
-  spol: `<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="9" y="5" width="54" height="47" rx="5" fill="#efe6d1"/><path d="M9 21h54M9 37h54M27 5v16M45 5v16M18 21v16M36 21v16M54 21v16M27 37v15M45 37v15" stroke="#e2d6bb" stroke-width="1.2"/>
-    <path d="M8 56h56" stroke="#cfc3a6" stroke-width="2.6" stroke-linecap="round"/><rect x="30" y="54.5" width="12" height="3" rx="1.5" fill="#9d9179"/>
-    <path d="M19 6v9h12" fill="none" stroke="#23412a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 11.5h15a3 3 0 0 1 3 3v3H25v-3a3 3 0 0 1 3-3z" fill="#23412a"/><path d="M27.5 17.5h17" stroke="#4d7a58" stroke-width="1.4" stroke-dasharray="1.6 2.4"/>
-    <g fill="#6f9db3"><path d="M29 23c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M36 27c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M43 23c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M32 37c-1.4 2.2-1.9 3.2-1.9 4a1.9 1.9 0 0 0 3.8 0c0-.8-.5-1.8-1.9-4z"/><path d="M40 39c-1.4 2.2-1.9 3.2-1.9 4a1.9 1.9 0 0 0 3.8 0c0-.8-.5-1.8-1.9-4z"/></g>
-    <circle cx="14.5" cy="31" r="3.2" fill="none" stroke="#c9a24e" stroke-width="2.4"/><circle cx="57.5" cy="31" r="3.2" fill="none" stroke="#c9a24e" stroke-width="2.4"/></svg>`,
-  sadel: `<svg viewBox="0 0 72 64" aria-hidden="true"><path d="M10 42h52" stroke="#b49a63" stroke-width="3.4" stroke-linecap="round"/><path d="M16 42v14M56 42v14" stroke="#b49a63" stroke-width="3" stroke-linecap="round"/>
-    <path d="M12 36c4-10 12-14 21-13 7 1 11 4 17 2 4-1.5 7-5 10-4 2 .8 1.4 3.8-.6 7-3.4 5.4-9.5 8.6-18.4 9.6-10.6 1.2-20.4.2-29-1.6z" fill="#23412a"/>
-    <path d="M23 35c-.6 9 1.6 15.4 7.4 17 5.4 1.4 8.8-2.8 8.8-16.4z" fill="#2f5d3a"/><path d="M33 36v13" stroke="#c9a24e" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M29 49h8l-1.6 6.2h-4.8z" fill="none" stroke="#c9a24e" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 27c4-2.6 9-3.4 13.6-2.6" stroke="#4d7a58" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`,
-  foder: `<svg viewBox="0 0 72 64" aria-hidden="true"><path d="M8 58h56" stroke="#cfc3a6" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M20 20c-3 7-4.6 17-3.4 27 .8 7 5 10 17.4 10s16.6-3 17.4-10c1.2-10-.4-20-3.4-27z" fill="#ecdcb4" stroke="#8a6d35" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M20 20c5-5.4 23-5.4 28 0" fill="#e1cc98" stroke="#8a6d35" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 17.6c3.4 2.4 18.6 2.4 22 0" stroke="#23412a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <rect x="22" y="33" width="24" height="10" rx="2" fill="#23412a"/><path d="M27 38h14" stroke="#d8b257" stroke-width="2" stroke-linecap="round"/>
-    <path d="M50 50l9-9" stroke="#8a6d35" stroke-width="3" stroke-linecap="round"/><path d="M54 56c-4 0-6-2-6-5l7-7c3 0 5 2 5 6-1 4-3 6-6 6z" fill="#c9a24e"/></svg>`
-};
+/* rummen som enkla linjeikoner (Carl 14/12: enklare känsla), sadeln ritad från sidan */
+const F2N_RUMIKON = { sadel: "M6 21c0-3 2-5 5-5 4 0 7 4 13 4 5 0 9-4 12-8 1.5-2 4-1 3.5 1.5C38 21 33 25 27 25H10c-2.5 0-4-1.5-4-4zM13 25v8a5 5 0 0 0 5 5h4a5 5 0 0 0 5-5v-8M20 25v12M16.5 37h7l1.5 5h-10z" };
+const f2nIkon = o => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${F2N_RUMIKON[o[0]] || o[3]}"/></svg>`;
 /* plankorna i fyllningen: varje kulör får spont och plank, som på fronten (Carl 14/12) */
 const F2N_PL = { Gran: ["#e7cb93", 1], Toffee: ["#6a4a2c", 1], Ek: ["#b98b56", 1], "Plast Ash Grey": ["#6c7173"], "Plast Mineral Grey": ["#8f9394"], "Plast Canyon Brown": ["#6f4c37"], "Plast Sand Beige": ["#cdb994"], "Plast svart": ["#2a2a2a"] };
 const F2N_FYLLT = { Gran: "Klassiskt, varmt och svenskt", Ek: "Exklusivt, håller i generationer", Toffee: "Bambu, hårdare än ek", "Plast Ash Grey": "Modernt i varmt grått", "Plast Mineral Grey": "Ljust och modernt", "Plast Canyon Brown": "Träkänsla utan underhåll", "Plast Sand Beige": "Ljust och luftigt", "Plast svart": "Stramt och tidlöst" };
@@ -13488,7 +13474,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
     const valda = Q255.rum.filter(o => o[0] !== "inga" && st.rum[o[0]]).length;
     main = sid("Vilka rum vill du ha i stallet?", "Rummen läggs in i raderna. Du flyttar dem fritt i showroomet.",
       `<div class="f2n-yta"><div class="f2n-rad1"><span class="f2n-chip">Välj ett eller flera</span><span class="f2n-n" aria-live="polite">${valda ? valda + (valda === 1 ? " valt" : " valda") : ""}</span></div>
-        <div class="f2n-val n3">${Q255.rum.filter(o => o[0] !== "inga").map(o => kort(o[0], !!st.rum[o[0]], F2N_RUM[o[0]] || "", o[1], o[2], { cls: "rum", info: "room:" + F2_RUMK[o[0]] })).join("")}</div>
+        <div class="f2n-val n3">${Q255.rum.filter(o => o[0] !== "inga").map(o => kort(o[0], !!st.rum[o[0]], f2nIkon(o), o[1], o[2], { cls: "rum", info: "room:" + F2_RUMK[o[0]] })).join("")}</div>
         <button type="button" class="f2n-inga${st.rum.inga ? " on" : ""}" data-q255v="inga" aria-pressed="${!!st.rum.inga}"><i aria-hidden="true">${I.ok}</i>Inga extra rum, bara boxar</button></div>`);
     hint = valda ? `<span><b>${valda} ${valda === 1 ? "rum valt" : "rum valda"}.</b> Tryck igen för att ta bort.</span>` : st.rum.inga ? `<span><b>Inga extra rum.</b> Bara boxar och stallgång.</span>` : `<span>Välj rummen du vill ha, eller inga.</span>`;
   } else if (n === 3) {
@@ -13503,7 +13489,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
     main = sid("Vilken fyllning föredrar du?", `Plankorna i fronten och mellanväggen. ${alla ? `Alla fungerar med ${fn}.` : `Här ser du vilka som finns för ${fn}.`}`,
       `<div class="f2n-yta"><p class="f2n-grupp"><b>Trä och bambu</b><span>Naturmaterial som åldras vackert</span></p><div class="f2n-val n3">${F2N_TRA.filter(x => FILL.includes(x)).concat(FILL.filter(x => !/^Plast/.test(x) && !F2N_TRA.includes(x))).map(fk).join("")}</div>
         <p class="f2n-grupp"><b>Plast</b><span>Underhållsfritt, tål fukt och slitage</span></p><div class="f2n-val n5">${FILL.filter(x => /^Plast/.test(x)).map(fk).join("")}</div></div>`);
-    hint = `<span><b>${e(T[4])} vald.</b> Ett klick räcker, sedan går vi vidare.</span>`;
+    hint = `<span><b>${e(T[4])} vald.</b> Byt fritt, tryck Nästa när du är nöjd.</span>`;
   } else if (n === 6) {
     const lack = /ulverlack/.test(st.finish);
     main = sid("Vilken ytbehandling föredrar du?", "Hur stålet i fronterna och mellanväggarna är behandlat.",
@@ -13531,9 +13517,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
     const nu = [["Du kliver in i ditt stall i 3D", "Gå runt och se det från alla håll."], ["Flytta och byt fritt", "Boxar, rum, front och kulör."], ["Skicka in när du vill", "Eller ladda ner som PDF och dela med en vän."]];
     aside = `<aside class="f2n-side f2n-nu" aria-label="Det här händer nu"><b class="f2n-st">Det här händer nu</b><ol>${nu.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>${hjalp}</aside>`;
   } else {
-    const rum = f2qRum(st.rum), bild = n >= 3
-      ? `<img class="f2n-foto" src="https://myrby1972.github.io/myrby-konfigurator/kort/stor/${e(st.front)}.jpg" alt="" decoding="async">`
-      : `<span class="f2n-skiss">${f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
+    const rum = f2qRum(st.rum), bild = `<span class="f2n-skiss">${f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
     const rader = n === 1 ? `<p class="f2n-forst"><b>${e(T[0].charAt(0).toUpperCase() + T[0].slice(1))}.</b> Efter fråga 6 ser du stallet i 3D.</p>`
       : `<ul class="f2n-svar">${F2N_STEG.slice(0, n).map((r, i) => `<li class="f2n-rad${i + 1 === n ? " nu" : ""}"><span>${r}</span><b>${e(T[i])}</b></li>`).join("")}</ul>`;
     aside = `<aside class="f2n-side" aria-label="Ditt stall"><p class="f2n-sh"><b class="f2n-st">Ditt stall</b><span>ritas medan du svarar</span></p>${bild}${rader}${hjalp}${forra}</aside>`;
@@ -13581,8 +13565,8 @@ function f2FragorStang() {
     /* byts fronten och fyllningen inte finns för den, väljs frontens första fyllning */
     if (n === 3) { const ok = fillsFor(k); if (!ok.includes(st.fill)) st.fill = ok[0] }
     st.svar[n] = 1;
-    if (n === 6 && /ulverlack/.test(k)) { q255Render(); return }   /* pulverlack: kulören väljs först */
-    st.vant = 1; q255Render(); setTimeout(() => { st.vant = 0; if (window.__q255S === st && st.steg === n && document.getElementById("q255")) q255Fram() }, 400); return }
+    /* kunden går alltid vidare själv med Nästa, även på fyllning och ytbehandling (Carl 14/12) */
+    q255Render(); return }
   if (e.target.closest("[data-f2rita]")) { f2RitaSjalv(); return }
   if (e.target.closest("[data-f2start]")) { st.introSett = 1; st.steg = 1; try { ph252("Rita: showroom intro", { val: "start" }) } catch (_) {} q255Render(); return }
   if (g) { st.steg = +g.dataset.q255g; st.fran = F2S; q255Render(); return }
@@ -14327,8 +14311,8 @@ function f2VyValj(st, id) {
   v.querySelector(".fx-nr").textContent = `${i + 1} / ${L.length}`;
   v.querySelector(".fx-las").innerHTML = ib(id, false);
   v.querySelectorAll(".fx-rad").forEach(r => r.setAttribute("aria-checked", r.dataset.fxid === id));
-  const q = document.getElementById("q255"), rad = q && q.querySelector(".f2n-rad.nu b"), vald = q && q.querySelector(".f2n-vald"), foto = n === 3 && q && q.querySelector(".f2n-foto");
-  if (rad) rad.textContent = x.namn; if (vald) vald.textContent = x.namn; if (foto) foto.src = `https://myrby1972.github.io/myrby-konfigurator/kort/stor/${id}.jpg`;
+  const q = document.getElementById("q255"), rad = q && q.querySelector(".f2n-rad.nu b"), vald = q && q.querySelector(".f2n-vald");
+  if (rad) rad.textContent = x.namn; if (vald) vald.textContent = x.namn;
   try { ph252("Rita: frågor visa", { fraga: n, val: id }) } catch (_) {}
 }
 function f2VyKlick(e, st) {
