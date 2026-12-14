@@ -14036,8 +14036,9 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     if (kr) { if (vidDorr) fore = kr.m.id; else if (p.x < kr.s + kr.w / 2) { s = kr.s; fore = kr.m.id } else s = kr.s + kr.w }
     return { k, s, w, d: (dr.cfg[k] || {}).d || mod.d || 3500, its, fore, base, gb: gf.b, dorr } };
   /* raden byggs om efter platserna: ledig yta mellan delarna blir ett mellanrum, och det som krockar flyttas åt höger */
-  const bygg = (dr, k, its, ny) => { const L = its.map(it => ({ m: it.m, s: it.s, w: it.w })); if (ny) L.push({ m: ny.m, s: ny.s, w: ny.w, nyf: ny.fore });
-    L.sort((a, b) => a.s - b.s || (a.nyf === b.m.id ? -1 : b.nyf === a.m.id ? 1 : 0));
+  const bygg = (dr, k, its, ny) => { const L = its.map(it => ({ m: it.m, s: it.s, w: it.w })); if (ny) L.push({ m: ny.m, s: ny.s, w: ny.w, nyf: ny.fore, ny: 1 });
+    /* på samma plats går den som släpps först, och det som stod där flyttar åt höger */
+    L.sort((a, b) => a.s - b.s || (a.ny ? -1 : b.ny ? 1 : 0));
     const base = wallBase(dr, k), out = []; let x = base;
     for (const it of L) { const st = Math.max(it.s, x); if (st - x >= 1) out.push({ id: uid2(), t: "gap", w: Math.round(st - x) }); out.push(it.m); x = st + it.w }
     dr.walls[k] = out; return x - base };
@@ -14059,9 +14060,18 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     if (!d.on) return; const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m) : null;
     if (!t) { try { toast("Släpp längs en långsida, så hamnar den där") } catch (_) {} return }
     const dr = D.drawing, snap = JSON.stringify(dr), ro = rowOff(dr); f2Las(dr);
+    /* boxar med standardmått före flytten ska ha det efter: en box som byter granne eller vägg får en stolpe mer eller mindre */
+    const varStd = new Set(); try { layout(dr).forEach(o => { if (o.m && o.m.t === "box" && sizeOK(inW246(dr, o.m), dr.front)) varStd.add(o.m.id) }) } catch (_) {}
     /* nuvarande platser innan något flyttas */
     const pos = {}; RAD.forEach(k => { pos[k] = layout(dr).filter(o => o.k === k && o.m && (o.m.t === "box" || o.m.t === "room") && o.m.id !== d.m.id).map(o => ({ m: o.m, s: +o.start, w: +o.m.w || 0 })) });
-    if (t.k !== d.k) { d.m.d = t.d } else { const o = layout(dr).find(o => o.m && o.m.id === d.m.id); if (o && Math.abs(+o.start - t.s) < 20) return }
+    const o0 = layout(dr).find(o => o.m && o.m.id === d.m.id), s0 = o0 ? +o0.start : null, w0 = +d.m.w || 0;
+    if (t.k !== d.k) { d.m.d = t.d } else if (o0 && Math.abs(s0 - t.s) < 20) return;
+    /* platsen den lämnar stängs (Carl 14/12: dra = flytta, inget hål kvar och stallet växer inte i onödan).
+       Det som stod efter den i samma rad flyttar in lika mycket, så mellanrum som kunden själv har lämnat står kvar.
+       Släpps den längre bort i samma rad flyttar landningen in lika mycket. */
+    if (s0 != null) { pos[d.k].forEach(it => { if (it.s >= s0 + w0 - 1) it.s -= w0 });
+      if (t.k === d.k && t.s >= s0 + w0 - 1) t.s -= w0;
+      if (t.fore) { const f = pos[t.k].find(it => it.m.id === t.fore); if (f && t.s > f.s) t.s = f.s } }
     /* ingången flyttar till höger om boxen, och det som stod efter ingången följer med: det första hamnar direkt efter öppningen */
     if (t.dorr) { const dd = doors(dr).find(x => x.id === t.dorr.id), ef = pos[t.k].filter(it => it.s >= t.dorr.b - 1).sort((a, b) => a.s - b.s);
       if (dd) { dd.p = Math.round(t.dorr.p); const slutD = dd.p + (+dd.w || 0) + 60, fl = ef.length ? slutD - ef[0].s : 0; ef.forEach(it => { it.s += fl }) } }
@@ -14075,6 +14085,7 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     f2Passage(dr);
     window.__f2tyst = Date.now();
     try { autoAll(dr) } catch (_) {}
+    try { Object.values(dr.walls).flat().forEach(m => { if (m.t === "box" && varStd.has(m.id) && !sizeOK(inW246(dr, m), dr.front)) m.w = cc246(dr, m, nearestSize(inW246(dr, m), dr.front)) }) } catch (_) {}
     try { f2Rymligt(dr) } catch (_) {}
     f2RestSist(dr); f2Tight(dr);
     const st = f2St(); st.andrat = true; st.ovfOk = f2Sig();
@@ -14529,9 +14540,12 @@ function f2Restbit(dr) {
       if (sista.t === "box" && sizeRule(f).type === "fixed" && !sizeOK(inW246(dr, sista), f)) { const nw = cc246(dr, sista, nearestSize(inW246(dr, sista), f));
         if (nw - +sista.w <= tom + 1) { const gap = rad[rad.indexOf(sista) + 1]; sista.w = nw; if (gap && gap.t === "gap") gap.w = Math.max(0, +gap.w - (nw - +sista.w)); andrat = true } } }
     for (const k of ["N", "S"]) { const rad = dr.walls[k] || [];
-      for (let i = rad.length - 2; i >= 1; i--) { const g = rad[i]; if (g.t !== "gap" || !(+g.w > 0) || +g.w >= F2_REST) continue;
+      for (let i = rad.length - 2; i >= 0; i--) { const g = rad[i]; if (g.t !== "gap" || g.doorGap || g.doorFill || !(+g.w > 0) || +g.w >= F2_REST) continue;
         const fri = m => m && (m.t === "room" || (m.t === "box" && sizeRule(f).type !== "fixed")), x = fri(rad[i - 1]) ? rad[i - 1] : fri(rad[i + 1]) ? rad[i + 1] : null;
-        if (x) { x.w = +x.w + +g.w; rad.splice(i, 1); andrat = true } } }
+        if (x) { x.w = +x.w + +g.w; rad.splice(i, 1); andrat = true; continue }
+        /* boxar med fasta storlekar: biten tas bort och allt som står efter flyttar in lika mycket, även ingångar och fönster på väggen */
+        const g0 = rad.slice(0, i).reduce((a, m) => a + (+m.w || 0), 0) + wallBase(dr, k), gw = +g.w;
+        rad.splice(i, 1); (doors(dr) || []).forEach(d => { if (d.k === k && +d.p >= g0 - 1) d.p = +d.p - gw }); try { wins(dr).forEach(x => { if (x.k === k && +x.p >= g0 - 1) x.p = +x.p - gw }) } catch (_) {} andrat = true } }
     if (!andrat) return false;
     if (ovfInfo(dr).length) { const b = JSON.parse(fore); Object.keys(dr).forEach(x => delete dr[x]); Object.assign(dr, b); return false }
     return true } catch (_) { return false } }
