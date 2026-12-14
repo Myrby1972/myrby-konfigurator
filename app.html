@@ -12913,6 +12913,31 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 #cfgcanvas>.f2-avvik em{font-style:normal;font-weight:600}
 #cfgcanvas>.f2-avvik .f2-avvik-i{flex:none;width:22px;height:22px;border-radius:50%;background:#b8862f;color:#fff;display:grid;place-items:center;font:italic 700 14px/1 Georgia,serif}
 #cfgcanvas.lapp260-lage>.f2-avvik{display:none}
+
+/* Boxkortet i vänsterpanelen (14/12) */
+.f2rail .f2k{display:flex;flex-direction:column;gap:8px}
+.f2k-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.f2k-bak{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:#f3ecdd;font:600 .82rem/1 inherit;cursor:pointer;padding:6px 0}
+.f2k-bak svg{transform:rotate(180deg)}
+.f2k-klar{background:#d8b257;color:#1d2e22;border:0;border-radius:999px;padding:8px 16px;font:700 .85rem/1 inherit;cursor:pointer}
+.f2k-ov{margin:0;font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d8b257}
+.f2k-h{margin:0;font-family:"EB Garamond",Georgia,serif;font-weight:400;font-size:1.9rem;color:#f3ecdd;line-height:1}
+.f2k-sub{margin:0 0 6px;font-size:.8rem;color:#c9c2a8}
+.f2k-l{margin:10px 0 2px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c9c2a8}
+.f2k-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.f2k-chips.f2k-2{grid-template-columns:1fr 1fr}
+.f2k-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:0;background:#2a4a32;color:#f3ecdd;box-shadow:inset 0 0 0 1px #3f5f47;cursor:pointer;font:inherit;padding:6px 4px}
+.f2k-chip b{font-size:.95rem}.f2k-chip small{font-size:.66rem;color:#d8b257;font-weight:700}
+.f2k-chip[aria-pressed="true"]{background:#f3ecdd;color:#1e3932;box-shadow:none}.f2k-chip[aria-pressed="true"] small{color:#8a6d2f}
+.f2k-chip:focus-visible,.f2k-in input:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+.f2k-egen{display:flex;align-items:center;gap:10px;font-size:.78rem;color:#c9c2a8}
+.f2k-in{display:flex;align-items:center;width:130px;height:40px;border-radius:10px;background:#fffdf8;padding:0 10px;box-sizing:border-box}
+.f2k-in input{width:100%;border:0;background:none;font:700 .95rem/1 inherit;color:#1e3932;outline:none}.f2k-in i{font-style:normal;font-size:.75rem;color:#6b746b}
+.f2k-tips{margin:0;font-size:.74rem;color:#aab3a5;line-height:1.35}
+.f2k-avvik{margin:2px 0 0;display:flex;gap:8px;padding:9px 10px;border-radius:12px;background:#fbf3df;color:#4d4433;font-size:.76rem;line-height:1.4}
+.f2k-avvik i{flex:none;width:20px;height:20px;border-radius:50%;background:#b8862f;color:#fff;display:grid;place-items:center;font:italic 700 12px/1 Georgia,serif}
+.f2k-bort{margin-top:14px;align-self:flex-start;background:none;border:0;color:#f0b9a8;font:600 .82rem/1 inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
+#cfgcanvas .f2-kortvald{filter:drop-shadow(0 0 5px rgba(216,178,87,.95)) drop-shadow(0 0 2px rgba(216,178,87,.95))}
+body.f2-kortpa #cfgcanvas>.f2-avvik{display:none}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -14057,7 +14082,7 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     dr0.g.textContent = dr0.t ? `${namn(dr0.m)} hamnar här${dr0.t.dorr ? ", ingången flyttar åt höger" : ""}` : `${namn(dr0.m)}: släpp längs en långsida` }, { capture: true, passive: false });
   const slut = e => { if (!dr0 || (e.pointerId != null && e.pointerId !== dr0.p)) return; const d = dr0; dr0 = null; visa(null); document.body.classList.remove("f2-swapdrag"); if (d.g) d.g.remove();
     document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran"));
-    if (!d.on) return; const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m) : null;
+    if (!d.on) { if (e.type === "pointerup" && d.m.t === "box") f2KortOppna(d.m.id); return } const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m) : null;
     if (!t) { try { toast("Släpp längs en långsida, så hamnar den där") } catch (_) {} return }
     const dr = D.drawing, snap = JSON.stringify(dr), ro = rowOff(dr); f2Las(dr);
     /* boxar med standardmått före flytten ska ha det efter: en box som byter granne eller vägg får en stolpe mer eller mindre */
@@ -14551,6 +14576,71 @@ function f2Restbit(dr) {
     return true } catch (_) { return false } }
 { const _tg = f2Tight; f2Tight = function (dr) { const r = _tg.apply(this, arguments); return f2Restbit(dr) || r } }
 { const _g = f2Gen; f2Gen = function () { const r = _g.apply(this, arguments); try { if (D.drawing && f2Restbit(D.drawing)) saveD() } catch (_) {} return r } }
+
+
+/* ================= Boxkortet (Carl 14/12, tavla 9 i designskissen) =================
+   Ett tryck på en box i Ritning öppnar kortet i vänsterpanelen, där Dina val annars står. Bredd och djup med tre vanliga mått och
+   Eget mått, dörrens håll och Ta bort. Inget stoppar: mått utanför frontens standard får samma lugna rad som i ritningen.
+   Allt går att ångra. Klar, Esc eller ett tryck på tom yta stänger kortet. */
+const F2_BOXMATT = [3000, 3500, 4000];
+function f2KortBox() { try { const id = D.ui && D.ui.f2kort; if (!id || !D.drawing || D.ui.view !== "plan") return null;
+  const o = layout(D.drawing).find(o => o.m && o.m.id === id && o.m.t === "box" && (o.k === "N" || o.k === "S")); return o || null } catch (_) { return null } }
+function f2KortOppna(id) { D.ui.f2kort = id; document.body.classList.add("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera();
+  f2Track("Rita: boxkort", {}) }
+function f2KortStang() { if (!D.ui.f2kort) return; D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera() }
+function f2KortMarkera() { const id = D.ui && D.ui.f2kort; document.querySelectorAll("#cfgcanvas .f2-kortvald").forEach(x => { if (!id || !x.matches(`[data-bmove$="|${id}"]`)) x.classList.remove("f2-kortvald") });
+  if (id) document.querySelectorAll(`#cfgcanvas [data-bmove$="|${id}"]`).forEach(x => x.classList.add("f2-kortvald")) }
+/* invändigt mått: bredden i raden räknas fram så att måttet innanför väggarna blir det kunden valde */
+function f2SattInre(dr, m, v) { for (let i = 0; i < 4; i++) { const d = v - inW246(dr, m); if (Math.abs(d) < 1) break; m.w = Math.round(+m.w + d) } }
+function f2KortHtml(o) {
+  const dr = D.drawing, f = dr.front, r = sizeRule(f), namn = (prod(f) || {}).name || "fronten", inner = inW246(dr, o.m), djup = +o.m.d || 3500, e = f2Esc;
+  const fast = r.type === "fixed", mattB = F2_BOXMATT.map(v => fast ? nearestSize(v, f) : v).filter((v, i, a) => a.indexOf(v) === i);
+  const chip = (attr, v, on, sub = "") => `<button type="button" class="f2k-chip" ${attr}="${v}" aria-pressed="${on}"><b>${mm(v)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+  const egen = (attr, v, ph) => `<label class="f2k-egen"><span class="f2k-in"><input type="text" inputmode="numeric" ${attr} value="${v ? mm(v) : ""}" placeholder="${ph}" aria-label="Eget mått i millimeter"><i>mm</i></span><span>Eget mått</span></label>`;
+  const iB = mattB.some(v => Math.abs(v - inner) < 30), iD = F2_BOXMATT.some(v => Math.abs(v - djup) < 30);
+  const { opt, hog } = f2DorrLage(), h = hog(o);
+  const av = f2Avvik(dr).find(a => a.id === o.m.id);
+  const rad = o.k === "N" ? "A" : "B";
+  return `<div class="f2rail-in f2k"><div class="f2k-top"><button type="button" class="f2k-bak" data-f2kort="stang">${svg("chev", 14)}Dina val</button><button type="button" class="f2k-klar" data-f2kort="stang">Klar</button></div>
+    <p class="f2k-ov">Vald i ritningen · Box</p><h3 class="f2k-h">Box ${o.nr || ""}</h3><p class="f2k-sub">Långsida ${rad} · invändigt ${mm(inner)} × ${mm(djup)} mm</p>
+    <p class="f2k-l">Bredd, invändigt</p><div class="f2k-chips">${mattB.map(v => chip("data-f2kb", v, Math.abs(v - inner) < 30, v === (fast ? nearestSize(3500, f) : 3500) ? "Vanligast" : "")).join("")}</div>
+    ${egen("data-f2kbw", iB ? 0 : inner, "t.ex. 2 270")}
+    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)} En säljare hjälper dig vidare med önskad front och möjligheter.</span></p>` : `<p class="f2k-tips">Mindre box, till exempel för ponny? Skriv måttet i Eget mått.</p>`}
+    <p class="f2k-l">Djup, hela långsida ${rad}</p><div class="f2k-chips">${F2_BOXMATT.map(v => chip("data-f2kd", v, Math.abs(v - djup) < 30)).join("")}</div>
+    ${egen("data-f2kdw", iD ? 0 : djup, "t.ex. 3 200")}<p class="f2k-tips">Djupet gäller alla boxar på långsidan, så att fronten blir rak.</p>
+    <p class="f2k-l">${opt ? "Skjutdörren glider åt" : "Dörren öppnas åt"}</p><div class="f2k-chips f2k-2">${[["L", "Vänster"], ["R", "Höger"]].map(([v, t]) => `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${(v === "R") === h}"><b>${t}</b></button>`).join("")}</div>
+    <button type="button" class="f2k-bort" data-f2kort="bort">Ta bort boxen</button></div>`;
+}
+{ const _rh = f2RailHtml; f2RailHtml = function (k) { const o = f2KortBox(); if (o) { try { return f2KortHtml(o) } catch (_) {} } return _rh.apply(this, arguments) } }
+/* ändringar från kortet: samma städning som efter en flytt, och Ångra */
+function f2KortAndra(fn, kvitto) { const dr = D.drawing, o = f2KortBox(); if (!dr || !o) return; const snap = JSON.stringify(dr); f2Las(dr);
+  fn(dr, o);
+  try { autoAll(dr) } catch (_) {} try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
+  const st = f2St(); st.andrat = true; st.n = f2Boxes(dr); st.ovfOk = f2Sig();
+  try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita();
+  toastAct174(kvitto, "Ångra", () => { D.drawing = JSON.parse(snap); f2St().n = f2Boxes(D.drawing); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita() }) }
+/* kortet visar alltid det som gäller nu: vänsterpanelen ritas om efter varje ändring */
+function f2KortOmrita() { try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera() }
+const f2Tal = s => { let v = +String(s || "").replace(/[^0-9]/g, ""); if (v > 0 && v < 100) v *= 1000; return v };
+function f2KortBredd(v) { v = Math.round(v); if (!(v >= F2_BOXMIN - 100)) { try { toast(`Skriv bredden i millimeter, minst ${mm(F2_BOXMIN - 100)}`) } catch (_) {} return }
+  v = Math.min(v, 9000); f2KortAndra((dr, o) => f2SattInre(dr, o.m, v), `Box ${f2KortBox().nr || ""} är nu ${mm(v)} mm bred`) }
+function f2KortDjup(v) { v = Math.round(v); if (!(v >= 1500 && v <= 6000)) { try { toast("Skriv djupet i millimeter, mellan 1 500 och 6 000") } catch (_) {} return }
+  f2KortAndra((dr, o) => { (dr.walls[o.k] || []).forEach(m => { if (m.t === "box") m.d = v }); dr.cfg[o.k] = Object.assign(dr.cfg[o.k] || {}, { d: v }) }, `Boxarna på långsida ${f2KortBox().k === "N" ? "A" : "B"} är nu ${mm(v)} mm djupa`) }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2kort],[data-f2kb],[data-f2kd],[data-f2kdir]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.dataset.f2kort === "stang") { f2KortStang(); return }
+  if (b.dataset.f2kort === "bort") { const o = f2KortBox(); if (!o) return; const nr = o.nr; f2KortAndra((dr, o) => { const ms = dr.walls[o.k], i = ms.findIndex(m => m.id === o.m.id); if (i >= 0) ms.splice(i, 1); const c = dr.cfg[o.k]; if (c) c.n = ms.filter(m => m.t === "box").length }, `Box ${nr || ""} är borttagen`); D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} return }
+  if (b.dataset.f2kb) { f2KortBredd(+b.dataset.f2kb); return }
+  if (b.dataset.f2kd) { f2KortDjup(+b.dataset.f2kd); return }
+  if (b.dataset.f2kdir) { const o = f2KortBox(); if (!o) return; const { hog } = f2DorrLage(); if ((b.dataset.f2kdir === "R") === hog(o)) return;
+    f2KortAndra((dr, o) => { o.m.dir = o.m.dir === "H" ? "V" : "H"; D.ui.doorTouched = true }, `Box ${o.nr || ""}: dörren är vänd`) } }, true);
+/* Eget mått: Enter eller när rutan lämnas */
+const f2KortInput = el => { const v = f2Tal(el.value); if (!v) return; if (el.hasAttribute("data-f2kbw")) f2KortBredd(v); else f2KortDjup(v) };
+document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-f2kbw],[data-f2kdw]"); if (el && e.key === "Enter") { e.preventDefault(); f2KortInput(el) }
+  else if (e.key === "Escape" && D.ui && D.ui.f2kort && !(e.target.closest && e.target.closest("input,textarea"))) f2KortStang() }, true);
+document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2kbw],[data-f2kdw]"); if (el) f2KortInput(el) }, true);
+/* ett tryck på tom yta i ritningen, eller byte av vy, stänger kortet */
+addEventListener("pointerdown", e => { if (!D.ui || !D.ui.f2kort) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (c && !e.target.closest("[data-bmove],[data-mod],[data-rsedge],.f2-boxx,.f2-dhand,[data-drag],button")) f2KortStang() }, true);
+try { new MutationObserver(() => { if (!D.ui || !D.ui.f2kort) return; if (D.ui.view !== "plan" || !f2KortBox()) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } else f2KortMarkera() }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
