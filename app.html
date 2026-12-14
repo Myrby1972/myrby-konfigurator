@@ -12593,6 +12593,287 @@ body.f2.f2-vis.f2railpg #cfgcanvas.v-plan{padding-bottom:62px!important}
 body.f2 .gl3d-top .gl3d-photo.on{background:#23412a;box-shadow:0 4px 12px rgba(35,65,42,.25)}
 body.f2 .gl3d-top .gl3d-photo.on .gl3d-pill.on{box-shadow:none;padding-right:10px}
 body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;color:#1d2e22}
+
+/* ================= Frågorna: klick, klack, bang (Carl 14/12) =================
+   En fråga, ett svar, en knapp. Grönt = valt, guld = gå vidare. Foten står still, Ditt stall ritas till höger. */
+#q255.f2n{--g:#23412a;--g2:#1a3021;--gl:#eef3ec;--gold:#d8b257;--gold2:#e4c36d;--gink:#1d2e22;--ink:#1d2e22;--ink2:#4b5a4f;--mut:#6b7a6f;--line:#e3dac8;--paper:#fffdf8;--sand:#f6f1e5;--brass:#8a6d35;
+  background:#ebe4d4;color:var(--ink);overflow:hidden}
+#q255.f2n .f2n-steg i svg,#q255.f2n .f2n-fot svg,#q255.f2n .f2n-ck svg,#q255.f2n .f2-pm svg,#q255.f2n .f2n-inga i svg,#q255.f2n .q255-rad i svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* toppen: varumärket, stegraden i mitten och krysset */
+#q255.f2n .f2n-top{height:clamp(60px,8.4vh,76px);background:var(--g);color:#f6efe0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px;padding:0 24px 0 32px}
+#q255.f2n .f2n-top .q255-brand{justify-self:start;font-size:21px;font-weight:500;white-space:nowrap}
+#q255.f2n .f2n-top .q258-hr{justify-self:end}
+#q255.f2n .f2n-steg{display:flex;align-items:center;margin:0;padding:0;list-style:none;font-size:14px;font-weight:700}
+#q255.f2n .f2n-steg li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;color:rgba(246,239,224,.68);white-space:nowrap;transition:background .25s ease,color .25s ease}
+#q255.f2n .f2n-steg li+li::before{content:"";width:18px;height:2px;margin:0 6px 0 -6px;border-radius:1px;background:rgba(246,239,224,.22)}
+#q255.f2n .f2n-steg li.klar+li::before{background:rgba(246,239,224,.6)}
+#q255.f2n .f2n-steg i{display:grid;place-items:center;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(246,239,224,.4);font-style:normal;font-size:12px;font-weight:900}
+#q255.f2n .f2n-steg i svg{width:13px;height:13px;stroke-width:3.4}
+#q255.f2n .f2n-steg li.klar{color:#f6efe0}
+#q255.f2n .f2n-steg li.klar i{background:#f6efe0;border-color:#f6efe0;color:var(--g)}
+#q255.f2n .f2n-steg li.nu{background:var(--gold);color:var(--gink);padding-left:5px}
+#q255.f2n .f2n-steg li.nu i{background:var(--g);border-color:var(--g);color:#f6efe0}
+
+/* mitten: frågan till vänster, Ditt stall till höger */
+#q255.f2n .f2n-body{flex:1;min-height:0;overflow:auto;width:100%;max-width:1320px;margin:0 auto;box-sizing:border-box;padding:clamp(20px,4.4vh,46px) clamp(24px,4vw,56px) 24px;display:grid;grid-template-columns:minmax(0,1fr) clamp(272px,23vw,330px);gap:clamp(24px,3.2vw,44px);align-items:start}
+#q255.f2n .f2n-q{display:flex;flex-direction:column;gap:0;min-width:0}
+#q255.f2n .f2n-q .q255-ov{margin:0 0 clamp(6px,1.1vh,10px);font-size:13px;font-weight:900;letter-spacing:.18em;color:var(--brass)}
+#q255.f2n .f2n-q h1{margin:0;font-family:var(--f-display);font-weight:500;font-size:clamp(32px,5.4vh,50px);line-height:1.05;letter-spacing:-.005em;color:var(--g)}
+#q255.f2n .f2n-q .q255-und{margin:clamp(6px,1.1vh,10px) 0 0;font-size:clamp(15px,2vh,17px);line-height:1.45;color:var(--ink2)}
+#q255.f2n .f2n-q .q255-und b{color:var(--g)}
+#q255.f2n .f2n-yta{margin-top:clamp(14px,2.6vh,24px);background:var(--paper);border-radius:28px;box-shadow:0 1px 0 rgba(31,53,39,.06),0 18px 40px rgba(31,53,39,.08);padding:clamp(18px,3vh,28px) clamp(18px,2.4vw,32px)}
+
+/* fråga 1: talet och formen */
+#q255.f2n .f2n-antal{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.6vh,24px)}
+#q255.f2n .f2n-tal{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vh,20px)}
+#q255.f2n .f2n-tal .f2-step{margin:0;padding:0;background:none;box-shadow:none;gap:clamp(26px,3.2vw,44px)}
+#q255.f2n .f2-pm{display:grid;place-items:center;width:clamp(60px,8.6vh,78px);height:clamp(60px,8.6vh,78px);border:0;border-radius:50%;background:var(--g);color:#fff;font-size:0;box-shadow:0 8px 18px rgba(31,53,39,.22);cursor:pointer;transition:background .2s ease,transform .12s ease}
+#q255.f2n .f2-pm svg{width:30px;height:30px;stroke-width:2.6}
+#q255.f2n .f2-pm:hover{background:var(--g2)}#q255.f2n .f2-pm:active{transform:scale(.94)}
+#q255.f2n .f2-pm:disabled{opacity:.28;box-shadow:none;cursor:default}
+#q255.f2n .f2-num{min-width:150px}
+#q255.f2n .f2-num b{font-family:var(--f-display);font-size:clamp(64px,11vh,100px);font-weight:600;line-height:.95;color:var(--g);font-variant-numeric:tabular-nums}
+#q255.f2n .f2-num small{font-size:clamp(16px,2.1vh,18px);color:var(--ink2)}
+#q255.f2n .f2-chips{gap:10px}
+#q255.f2n .f2-chips .opt{width:56px;min-width:0;height:44px;padding:0;border-radius:999px;border:1.5px solid #d9cfbb;background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+#q255.f2n .f2-chips .opt:hover{border-color:var(--g)}
+#q255.f2n .f2-chips .opt[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+#q255.f2n .f2n-form{align-self:stretch;display:flex;align-items:center;gap:18px;padding-top:clamp(14px,2.6vh,22px);border-top:1px solid #ece4d3}
+#q255.f2n .f2n-form>b{flex:none;font-size:16px;font-weight:900;color:var(--g)}
+#q255.f2n .f2n-form .f2-former{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#q255.f2n .f2n-form .f2-fm{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:0;height:54px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+#q255.f2n .f2n-form .f2-fm svg{flex:none;width:36px;height:32px}
+#q255.f2n .f2n-form .f2-fm b{font-size:15px;font-weight:700;white-space:nowrap}
+#q255.f2n .f2n-form .f2-fm:hover{box-shadow:inset 0 0 0 1.5px var(--g)}
+#q255.f2n .f2n-form .f2-fm[aria-checked="true"]{background:var(--gl);box-shadow:inset 0 0 0 2.5px var(--g)}
+#q255.f2n .f2n-form .f2-fm[aria-checked="true"] b{font-weight:900;color:var(--g)}
+
+/* korten: rum, fyllning och ytbehandling */
+#q255.f2n .f2n-rad1{display:flex;align-items:center;justify-content:space-between;margin-bottom:clamp(12px,2vh,18px)}
+#q255.f2n .f2n-chip{padding:6px 14px;border-radius:999px;background:#f3e6c4;color:#6b5427;font-size:14px;font-weight:900}
+#q255.f2n .f2n-n{font-size:15px;font-weight:700;color:var(--g)}
+#q255.f2n .f2n-val{display:grid;gap:clamp(10px,1.2vw,14px)}
+#q255.f2n .f2n-val.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#q255.f2n .f2n-val.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+#q255.f2n .f2n-k{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 7px 13px;border:0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:box-shadow .18s ease,transform .18s ease,background .18s ease}
+#q255.f2n .f2n-k:hover{box-shadow:inset 0 0 0 1.5px #b9ad92,0 10px 22px rgba(31,53,39,.08);transform:translateY(-1px)}
+#q255.f2n .f2n-k.on{background:var(--gl);box-shadow:inset 0 0 0 2.5px var(--g)}
+#q255.f2n .f2n-k:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+#q255.f2n .f2n-k:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+#q255.f2n .f2n-bild{position:relative;display:grid;place-items:center;height:clamp(84px,13vh,120px);border-radius:14px;background:var(--sand);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+#q255.f2n .f2n-k.rum .f2n-bild{height:clamp(96px,15.5vh,148px)}
+#q255.f2n .f2n-k.rum.on .f2n-bild{background:#e2ebde}
+#q255.f2n .f2n-k.rum .f2n-bild svg{width:min(70%,132px);height:86%}
+#q255.f2n .f2n-k.fyll .f2n-bild{height:clamp(70px,10.6vh,100px)}
+#q255.f2n .f2n-val.n5 .f2n-k.fyll .f2n-bild{height:clamp(52px,7.6vh,72px)}
+#q255.f2n .f2n-k.ytbeh .f2n-bild{height:clamp(84px,14vh,126px)}
+#q255.f2n .f2n-bild em{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--g);font-style:normal;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#q255.f2n .f2n-ck{position:absolute;top:15px;right:15px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 1.5px #cfc6b2;color:transparent;transition:background .18s ease,color .18s ease}
+#q255.f2n .f2n-ck svg{width:15px;height:15px;stroke-width:3.4}
+#q255.f2n .f2n-k.on .f2n-ck{background:var(--g);color:#fff;box-shadow:0 0 0 2.5px #fff;animation:f2nPop .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes f2nPop{from{transform:scale(.4)}to{transform:scale(1)}}
+#q255.f2n .f2n-namn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 6px 0 8px;min-width:0}
+#q255.f2n .f2n-namn b{min-width:0;font-size:17px;font-weight:900;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#q255.f2n .f2n-k.rum .f2n-namn b,#q255.f2n .f2n-k.ytbeh .f2n-namn b{font-size:19px}
+#q255.f2n .f2n-k small{padding:0 8px;font-size:13.5px;line-height:1.35;color:var(--ink2)}
+#q255.f2n .f2n-k.on .f2n-namn b{color:var(--g)}
+#q255.f2n .f2n-namn .ibtn{flex:none;display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border-radius:50%;color:var(--mut);background:transparent}
+#q255.f2n .f2n-namn .ibtn:hover{background:var(--gl);color:var(--g)}
+#q255.f2n .f2n-val.n5 .f2n-namn b{font-size:15.5px}
+#q255.f2n .f2n-val.n5 .f2n-k small{font-size:12.5px}
+#q255.f2n .f2n-inga{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(12px,2vh,16px);height:46px;padding:0 18px 0 12px;border-radius:999px;border:1.5px dashed #cfc6b2;background:transparent;color:var(--ink2);font-size:15px;font-weight:700;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+#q255.f2n .f2n-inga i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #cfc6b2;color:transparent}
+#q255.f2n .f2n-inga i svg{width:12px;height:12px;stroke-width:3.4}
+#q255.f2n .f2n-inga:hover{border-color:var(--g)}
+#q255.f2n .f2n-inga.on{border:1.5px solid var(--g);background:var(--gl);color:var(--g)}
+#q255.f2n .f2n-inga.on i{background:var(--g);box-shadow:none;color:#fff}
+#q255.f2n .f2n-grupp{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
+#q255.f2n .f2n-grupp+.f2n-val+.f2n-grupp{margin-top:clamp(14px,2.4vh,20px)}
+#q255.f2n .f2n-grupp b{font-size:15px;font-weight:900;color:var(--g)}
+#q255.f2n .f2n-grupp span{font-size:14px;color:var(--mut)}
+#q255.f2n .f2n-ral{margin-top:clamp(12px,2vh,18px);padding:14px 16px;border-radius:18px;background:var(--sand)}
+#q255.f2n .f2n-ral>b{display:block;margin-bottom:10px;font-size:15px;font-weight:900;color:var(--g)}
+#q255.f2n .f2n-ral>div{display:flex;flex-wrap:wrap;gap:8px}
+#q255.f2n .f2n-kul{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 8px;border-radius:999px;border:1.5px solid #d9cfbb;background:#fff;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+#q255.f2n .f2n-kul i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),inset 0 6px 8px rgba(255,255,255,.18)}
+#q255.f2n .f2n-kul:hover{border-color:var(--g)}
+#q255.f2n .f2n-kul[aria-checked="true"]{border:2px solid var(--g);background:var(--gl);color:var(--g);font-weight:900}
+
+/* fråga 3 och 4: stor bild med fakta, alla val i en rad under */
+@media (min-width:901px){
+  #q255.f2n .f2n-vy{padding:16px}
+  #q255.f2n .fx{display:flex;flex-direction:column;gap:12px;margin:0}
+  #q255.f2n .fx-kort{flex-direction:row;gap:22px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  #q255.f2n .fx-scen{flex:0 0 56%;min-height:0;height:clamp(200px,33vh,320px);border-radius:18px}
+  #q255.f2n .fx-tag{background:var(--gold);color:var(--gink)}
+  #q255.f2n .fx-info{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:12px;padding:8px 4px 4px 0}
+  #q255.f2n .fx-info>div{flex:none}
+  #q255.f2n .fx-info b{font-size:clamp(30px,4.6vh,40px);font-weight:500}
+  #q255.f2n .fx-info small{margin-top:8px;font-size:16px;line-height:1.45}
+  #q255.f2n .fx-info .fx-las{margin-top:auto}
+  #q255.f2n .fx-lista{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-height:none;overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}
+  #q255.f2n .fx-lista>p{display:none}
+  #q255.f2n .fx-rad{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:5px 5px 8px;border:0;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;transition:box-shadow .15s ease,background .15s ease}
+  #q255.f2n .fx-rad:hover{box-shadow:inset 0 0 0 1.5px #b9ad92,0 6px 16px rgba(31,53,39,.08)}
+  #q255.f2n .fx-rad[aria-checked=true]{padding:5px 5px 8px;border:0;background:var(--gl);box-shadow:inset 0 0 0 2.5px var(--g)}
+  #q255.f2n .fx-rad img{width:100%;height:clamp(44px,6.8vh,64px);border-radius:9px}
+  #q255.f2n .fx-rad span{display:block}
+  #q255.f2n .fx-rad b{font-family:var(--f-body);font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #q255.f2n .fx-rad[aria-checked=true] b{font-weight:900;color:var(--g)}
+  #q255.f2n .fx-rad em{display:none}
+  #q255.f2n .fx-rad .o{position:absolute;top:9px;right:9px;width:20px;height:20px;background:rgba(255,255,255,.94)}
+  #q255.f2n .fx-rad[aria-checked=true] .o{background:var(--g);box-shadow:0 0 0 2px #fff}
+}
+
+/* Ditt stall */
+#q255.f2n .f2n-side{position:sticky;top:0;display:flex;flex-direction:column;gap:14px;padding:clamp(18px,2.6vh,22px);border-radius:24px;background:var(--sand);border:1px solid #ddd3bf}
+#q255.f2n .f2n-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0}
+#q255.f2n .f2n-st{font-family:var(--f-display);font-size:22px;font-weight:500;color:var(--g)}
+#q255.f2n .f2n-sh span{font-size:12px;font-weight:700;color:var(--mut)}
+#q255.f2n .f2n-skiss{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(120px,18vh,170px);padding:16px;box-sizing:border-box;border-radius:14px;background:var(--paper);border:1px solid #e6dfcf}
+#q255.f2n .f2n-skiss .f2q-boxar{max-width:100%}
+#q255.f2n .f2n-skiss .f2q-rad i{border:2px solid var(--g);background:var(--gl);border-radius:4px}
+#q255.f2n .f2n-skiss .f2q-rad i.f2q-tom{border-color:transparent;background:none}
+#q255.f2n .f2n-skiss .f2q-gang{height:14px}
+#q255.f2n .f2n-rumtag{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+#q255.f2n .f2n-rumtag i{padding:4px 10px;border-radius:999px;background:#f3e6c4;color:#6b5427;font-style:normal;font-size:12px;font-weight:900}
+#q255.f2n .f2n-foto{display:block;width:100%;height:clamp(104px,16vh,150px);object-fit:cover;border-radius:14px;background:#ebe4d4}
+#q255.f2n .f2n-forst{margin:0;font-size:15px;line-height:1.45;color:#3d4a40}
+#q255.f2n .f2n-forst b{color:var(--g)}
+#q255.f2n .f2n-svar{margin:0;padding:0;list-style:none;font-size:14px}
+#q255.f2n .f2n-svar li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:clamp(6px,1.1vh,9px) 0;border-bottom:1px solid #e6dfcf}
+#q255.f2n .f2n-svar span{flex:none;color:var(--mut)}
+#q255.f2n .f2n-svar b{min-width:0;text-align:right;color:var(--g)}
+#q255.f2n .f2n-svar li.nu span::before{content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:var(--gold)}
+#q255.f2n .f2n-hjalp{margin:0;padding-top:12px;border-top:1px solid #ddd3bf;font-size:14px;line-height:1.5;color:var(--ink2)}
+#q255.f2n .f2n-svar+.f2n-hjalp{border-top:0;padding-top:2px}
+#q255.f2n .f2n-hjalp button{padding:0;border:0;background:none;font:inherit;font-weight:900;color:var(--g);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#q255.f2n .f2n-hjalp a{font-weight:900;color:var(--g);white-space:nowrap}
+#q255.f2n .f2n-hjalp button:hover,#q255.f2n .f2n-hjalp a:hover{color:var(--brass)}
+#q255.f2n .f2n-nu{background:var(--g);border-color:var(--g);color:#f6efe0;gap:18px;padding:24px}
+#q255.f2n .f2n-nu .f2n-st{font-size:24px;color:#f6efe0}
+#q255.f2n .f2n-nu ol{display:flex;flex-direction:column;gap:16px;margin:0;padding:0;list-style:none;counter-reset:f2n}
+#q255.f2n .f2n-nu li{counter-increment:f2n;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;row-gap:3px}
+#q255.f2n .f2n-nu li::before{content:counter(f2n);grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--gink);font-size:14px;font-weight:900}
+#q255.f2n .f2n-nu li b{font-size:16px}
+#q255.f2n .f2n-nu li span{font-size:14px;line-height:1.4;color:rgba(246,239,224,.75)}
+#q255.f2n .f2n-nu .f2n-hjalp{border-top-color:rgba(246,239,224,.2);color:rgba(246,239,224,.8)}
+#q255.f2n .f2n-nu .f2n-hjalp button,#q255.f2n .f2n-nu .f2n-hjalp a{color:var(--gold)}
+#q255.f2n .f2n-nu .f2n-hjalp button:hover,#q255.f2n .f2n-nu .f2n-hjalp a:hover{color:var(--gold2)}
+
+/* klart: ritningen, alla svar med Ändra */
+#q255.f2n .f2n-sam{display:flex;gap:clamp(18px,2vw,26px);padding:clamp(16px,2.4vh,22px)}
+#q255.f2n .f2n-sam-v{flex:0 0 clamp(280px,40%,440px);display:flex;flex-direction:column;gap:12px;min-width:0}
+#q255.f2n .f2n-thumb{width:100%;height:clamp(150px,26vh,250px);margin:0;border-radius:18px;background:var(--sand);border:1px solid #e6dfcf;box-sizing:border-box;padding:10px}
+#q255.f2n .f2n-thumb svg{width:100%;height:100%}
+#q255.f2n .f2n-sam-f{display:flex;align-items:center;gap:12px;margin:0;font-size:14px;line-height:1.4;color:#3d4a40}
+#q255.f2n .f2n-sam-f img{flex:none;width:88px;height:58px;object-fit:cover;border-radius:10px;background:#ebe4d4}
+#q255.f2n .f2n-sam-f b{color:var(--g)}
+#q255.f2n .f2n-rader{flex:1;min-width:0;padding:0;border-radius:0;background:none}
+#q255.f2n .f2n-rader .q255-rad{display:flex;align-items:center;gap:14px;padding:clamp(7px,1.35vh,12px) 0;border-bottom:1px solid #ece4d3}
+#q255.f2n .f2n-rader .q255-rad:last-child{border-bottom:0}
+#q255.f2n .f2n-rader .q255-rad i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff}
+#q255.f2n .f2n-rader .q255-rad i svg{width:13px;height:13px;stroke-width:3.4}
+#q255.f2n .f2n-rader .q255-rad span{flex:none;width:104px;font-size:15px;color:var(--mut)}
+#q255.f2n .f2n-rader .q255-rad b{flex:1;min-width:0;font-size:16px;color:var(--g)}
+#q255.f2n .f2n-rader .q255-rad button{flex:none;padding:6px 2px;border:0;background:none;font-size:14px;font-weight:900;color:var(--g);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#q255.f2n .f2n-rader .q255-rad button:hover{color:var(--brass)}
+
+/* foten: samma plats på varje fråga */
+#q255.f2n .f2n-fot{flex:none;display:flex;align-items:center;gap:20px;height:clamp(76px,10.6vh,96px);margin:0;padding:0 calc(max(0px,(100% - 1320px) / 2) + clamp(24px,4vw,56px));box-sizing:border-box;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(31,53,39,.05);font-size:15px;color:var(--ink2)}
+#q255.f2n .f2n-bak{flex:none;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px 0 16px;border-radius:999px;border:1.5px solid #d9cfbb;background:#fff;color:var(--g);font-size:16px;font-weight:700;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+#q255.f2n .f2n-bak svg{width:18px;height:18px;stroke-width:2.4}
+#q255.f2n .f2n-bak:hover{border-color:var(--g);background:var(--gl)}
+#q255.f2n .f2n-hint{flex:1;min-width:0;display:flex;align-items:center;gap:10px;margin:0;font-size:15px;line-height:1.4;color:var(--ink2)}
+#q255.f2n .f2n-hint b{color:var(--g)}
+#q255.f2n .f2n-lugn{flex:none;display:grid;place-items:center;color:var(--brass)}
+#q255.f2n .f2n-lugn svg{width:20px;height:20px;stroke-width:2.8}
+#q255.f2n .f2n-enter{flex:none;font-size:13px;color:var(--mut);white-space:nowrap}
+#q255.f2n .f2n-enter kbd{display:inline-block;margin-left:2px;padding:2px 7px;border:1px solid #d9cfbb;border-bottom-width:2px;border-radius:6px;background:#fff;color:var(--ink);font:700 12px var(--f-body)}
+#q255.f2n .f2n-go{flex:none;display:inline-flex;align-items:center;gap:14px;height:clamp(56px,7.4vh,64px);padding:0 28px 0 34px;border:0;border-radius:999px;background:var(--gold);color:var(--gink);font-size:19px;font-weight:900;white-space:nowrap;cursor:pointer;box-shadow:0 10px 24px rgba(140,105,45,.28);transition:background .2s ease,transform .12s ease,box-shadow .2s ease}
+#q255.f2n .f2n-go svg{width:22px;height:22px;stroke-width:2.6;transition:transform .2s ease}
+#q255.f2n .f2n-go:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 14px 30px rgba(140,105,45,.34)}
+#q255.f2n .f2n-go:hover svg:last-child{transform:translateX(3px)}
+#q255.f2n .f2n-go:active{transform:translateY(0) scale(.98)}
+#q255.f2n .f2n-go:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+#q255.f2n .f2n-3d{height:clamp(60px,8vh,72px);padding:0 36px 0 28px;font-size:21px}
+#q255.f2n .f2n-3d svg{width:24px;height:24px;stroke-width:2.2}
+#q255.f2n .f2n-3d:hover svg:last-child{transform:none}
+
+/* lägre skärmar: allt ryms fortfarande utan att rulla */
+@media (max-height:760px) and (min-width:901px){
+  #q255.f2n .f2n-q .q255-und{font-size:15px}
+  #q255.f2n .f2n-yta{border-radius:24px}
+  #q255.f2n .f2n-side{gap:10px}
+  #q255.f2n .f2n-k small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* mobil: en kolumn, stegraden visar bara frågan du står på, foten står kvar längst ner */
+@media (max-width:900px){
+  #q255.f2n .f2n-top{grid-template-columns:auto minmax(0,1fr) auto;height:60px;gap:8px;padding:0 10px 0 14px}
+  #q255.f2n .f2n-top .q255-brand{display:none}
+  #q255.f2n .f2n-steg{grid-column:1/3;justify-content:flex-start}
+  #q255.f2n .f2n-steg li{padding:3px;gap:6px}
+  #q255.f2n .f2n-steg li span{display:none}
+  #q255.f2n .f2n-steg li.nu{padding:3px 12px 3px 3px}
+  #q255.f2n .f2n-steg li.nu span{display:inline}
+  #q255.f2n .f2n-steg li+li::before{width:8px;margin:0 2px 0 -2px}
+  #q255.f2n .f2n-steg i{width:24px;height:24px}
+  #q255.f2n .f2n-body{grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 16px 20px}
+  #q255.f2n .f2n-q h1{font-size:30px}
+  #q255.f2n .f2n-yta{border-radius:22px;padding:16px}
+  #q255.f2n .f2n-side{position:static;padding:0;border:0;background:none}
+  #q255.f2n .f2n-side>:not(.f2n-hjalp):not(.q255-forra286){display:none}
+  #q255.f2n .f2n-hjalp{border-top:0;padding-top:0}
+  #q255.f2n .f2n-nu .f2n-hjalp{color:var(--ink2)}
+  #q255.f2n .f2n-nu .f2n-hjalp button,#q255.f2n .f2n-nu .f2n-hjalp a{color:var(--g)}
+  #q255.f2n .f2n-form{flex-direction:column;align-items:stretch;gap:10px}
+  #q255.f2n .f2n-form .f2-former{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #q255.f2n .f2n-val.n3.f2n-val,#q255.f2n .f2n-val.n5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #q255.f2n .f2n-k.rum,#q255.f2n .f2n-k.ytbeh{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:7px 44px 7px 7px}
+  #q255.f2n .f2n-k.rum .f2n-bild,#q255.f2n .f2n-k.ytbeh .f2n-bild{grid-row:1/3;height:72px}
+  #q255.f2n .f2n-k.rum .f2n-namn,#q255.f2n .f2n-k.ytbeh .f2n-namn{padding:0;align-self:end}
+  #q255.f2n .f2n-k.rum small,#q255.f2n .f2n-k.ytbeh small{padding:0;align-self:start}
+  #q255.f2n .f2n-k.rum .f2n-ck,#q255.f2n .f2n-k.ytbeh .f2n-ck{top:50%;margin-top:-14px;right:12px}
+  #q255.f2n .f2n-val.n3:has(.rum),#q255.f2n .f2n-val.n3:has(.ytbeh){grid-template-columns:minmax(0,1fr)}
+  #q255.f2n .f2n-bild em{left:6px;top:6px;padding:2px 6px;font-size:9px}
+  #q255.f2n .f2n-namn b{font-size:15px}
+  #q255.f2n .f2n-fot{height:auto;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  #q255.f2n .f2n-hint,#q255.f2n .f2n-enter{display:none}
+  #q255.f2n .f2n-bak{width:54px;height:54px;padding:0;justify-content:center}
+  #q255.f2n .f2n-bak span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #q255.f2n .f2n-go{flex:1;justify-content:center;height:54px;padding:0 20px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){#q255.f2n *{transition:none!important;animation:none!important}}
+#q255.f2n .f2n-namn .ibtn{position:static!important;width:28px;height:28px;background:transparent!important;color:var(--mut)!important;box-shadow:inset 0 0 0 1.5px #d9cfbb!important;transform:none!important}
+#q255.f2n .f2n-namn .ibtn svg{color:currentColor}
+#q255.f2n .f2n-namn .ibtn:hover{background:var(--gl)!important;color:var(--g)!important;box-shadow:inset 0 0 0 1.5px var(--g)!important}
+#q255.f2n .f2n-val.n5 .f2n-namn{align-items:flex-start}
+#q255.f2n .f2n-val.n5 .f2n-namn b{white-space:normal;overflow:visible;line-height:1.15;padding-top:5px}
+#q255.f2n .f2n-skiss .f2q-gang{position:relative;height:22px}
+#q255.f2n .f2n-skiss .f2q-gang::after{content:"STALLGÅNG";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:900;letter-spacing:.3em;color:#a3987f;white-space:nowrap}
+@media (max-height:820px) and (min-width:901px){
+  #q255.f2n .f2n-body{padding-bottom:14px}
+  #q255.f2n .f2n-k.fyll .f2n-bild{height:clamp(56px,9vh,100px)}
+  #q255.f2n .f2n-val.n5 .f2n-k.fyll .f2n-bild{height:clamp(42px,6.4vh,72px)}
+  #q255.f2n .f2n-grupp{margin-bottom:8px}
+  #q255.f2n .f2n-grupp+.f2n-val+.f2n-grupp{margin-top:12px}
+  #q255.f2n .f2n-k{padding-bottom:10px}
+}
+@media (max-width:900px){
+  #q255.f2n .f2-chips{gap:7px;flex-wrap:nowrap}
+  #q255.f2n .f2-chips .opt{width:46px;height:42px;font-size:15px}
+  #q255.f2n .f2n-sam{flex-direction:column;padding:14px}
+  #q255.f2n .f2n-sam-v{flex-basis:auto}
+  #q255.f2n .f2n-thumb{height:200px}
+  #q255.f2n .f2n-rader .q255-rad span{width:86px;font-size:14px}
+  #q255.f2n .f2n-k.fyll small{display:none}
+  #q255.f2n .f2n-k.fyll .f2n-namn{padding:6px 2px 0 4px}
+  #q255.f2n .f2n-val.n5 .f2n-namn b,#q255.f2n .f2n-k.fyll .f2n-namn b{font-size:14px}
+}
+@media (max-width:1240px) and (min-width:901px){#q255.f2n .f2n-top .q255-brand{visibility:hidden}#q255.f2n .f2n-steg{font-size:13px}#q255.f2n .f2n-steg li{padding-right:10px}#q255.f2n .f2n-steg li+li::before{width:14px}}
+@media (max-width:1060px) and (min-width:901px){#q255.f2n .f2n-steg li:not(.nu) span{display:none}#q255.f2n .f2n-steg li:not(.nu){padding-right:6px}}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13129,60 +13410,154 @@ function f2qBoxar(n, form) {
   if (F2_VISNING && st.steg === 1 && !(q && q.f2) && !st.introSett) st.steg = 0;
   el255Lbl(); q255Render(); return r } }
 const el255Lbl = () => { const el = document.getElementById("q255"); if (el) el.setAttribute("aria-label", "Sex snabba frågor") };
+/* ================= Frågorna: klick, klack, bang (Carl 14/12) =================
+   En fråga, ett svarsområde och en knapp. Stegraden överst visar hela vägen, Ditt stall till höger ritas medan kunden svarar.
+   Foten står på samma plats på varje fråga: Tillbaka till vänster, guld Nästa till höger, Enter fungerar.
+   Grönt betyder valt, guld betyder gå vidare. Logiken (svar, Nästa, Tillbaka, Ändra) är densamma som förut. */
+const F2N_STEG = ["Hästar", "Rum", "Front", "Mellanvägg", "Fyllning", "Yta"];
+const F2N_IC = {
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  bak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>',
+  kub: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+  min: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+/* rummen som små illustrationer i Myrbys färger */
+const F2N_RUM = {
+  spol: `<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="9" y="5" width="54" height="47" rx="5" fill="#efe6d1"/><path d="M9 21h54M9 37h54M27 5v16M45 5v16M18 21v16M36 21v16M54 21v16M27 37v15M45 37v15" stroke="#e2d6bb" stroke-width="1.2"/>
+    <path d="M8 56h56" stroke="#cfc3a6" stroke-width="2.6" stroke-linecap="round"/><rect x="30" y="54.5" width="12" height="3" rx="1.5" fill="#9d9179"/>
+    <path d="M19 6v9h12" fill="none" stroke="#23412a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 11.5h15a3 3 0 0 1 3 3v3H25v-3a3 3 0 0 1 3-3z" fill="#23412a"/><path d="M27.5 17.5h17" stroke="#4d7a58" stroke-width="1.4" stroke-dasharray="1.6 2.4"/>
+    <g fill="#6f9db3"><path d="M29 23c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M36 27c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M43 23c-1.6 2.6-2.2 3.8-2.2 4.7a2.2 2.2 0 0 0 4.4 0c0-.9-.6-2.1-2.2-4.7z"/><path d="M32 37c-1.4 2.2-1.9 3.2-1.9 4a1.9 1.9 0 0 0 3.8 0c0-.8-.5-1.8-1.9-4z"/><path d="M40 39c-1.4 2.2-1.9 3.2-1.9 4a1.9 1.9 0 0 0 3.8 0c0-.8-.5-1.8-1.9-4z"/></g>
+    <circle cx="14.5" cy="31" r="3.2" fill="none" stroke="#c9a24e" stroke-width="2.4"/><circle cx="57.5" cy="31" r="3.2" fill="none" stroke="#c9a24e" stroke-width="2.4"/></svg>`,
+  sadel: `<svg viewBox="0 0 72 64" aria-hidden="true"><path d="M10 42h52" stroke="#b49a63" stroke-width="3.4" stroke-linecap="round"/><path d="M16 42v14M56 42v14" stroke="#b49a63" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 36c4-10 12-14 21-13 7 1 11 4 17 2 4-1.5 7-5 10-4 2 .8 1.4 3.8-.6 7-3.4 5.4-9.5 8.6-18.4 9.6-10.6 1.2-20.4.2-29-1.6z" fill="#23412a"/>
+    <path d="M23 35c-.6 9 1.6 15.4 7.4 17 5.4 1.4 8.8-2.8 8.8-16.4z" fill="#2f5d3a"/><path d="M33 36v13" stroke="#c9a24e" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M29 49h8l-1.6 6.2h-4.8z" fill="none" stroke="#c9a24e" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 27c4-2.6 9-3.4 13.6-2.6" stroke="#4d7a58" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`,
+  foder: `<svg viewBox="0 0 72 64" aria-hidden="true"><path d="M8 58h56" stroke="#cfc3a6" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M20 20c-3 7-4.6 17-3.4 27 .8 7 5 10 17.4 10s16.6-3 17.4-10c1.2-10-.4-20-3.4-27z" fill="#ecdcb4" stroke="#8a6d35" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M20 20c5-5.4 23-5.4 28 0" fill="#e1cc98" stroke="#8a6d35" stroke-width="2.2" stroke-linejoin="round"/><path d="M23 17.6c3.4 2.4 18.6 2.4 22 0" stroke="#23412a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <rect x="22" y="33" width="24" height="10" rx="2" fill="#23412a"/><path d="M27 38h14" stroke="#d8b257" stroke-width="2" stroke-linecap="round"/>
+    <path d="M50 50l9-9" stroke="#8a6d35" stroke-width="3" stroke-linecap="round"/><path d="M54 56c-4 0-6-2-6-5l7-7c3 0 5 2 5 6-1 4-3 6-6 6z" fill="#c9a24e"/></svg>`
+};
+/* plankorna i fyllningen: varje kulör får spont och plank, som på fronten (Carl 14/12) */
+const F2N_PL = { Gran: ["#e7cb93", 1], Toffee: ["#6a4a2c", 1], Ek: ["#b98b56", 1], "Plast Ash Grey": ["#6c7173"], "Plast Mineral Grey": ["#8f9394"], "Plast Canyon Brown": ["#6f4c37"], "Plast Sand Beige": ["#cdb994"], "Plast svart": ["#2a2a2a"] };
+const F2N_FYLLT = { Gran: "Klassiskt, varmt och svenskt", Ek: "Exklusivt, håller i generationer", Toffee: "Bambu, hårdare än ek", "Plast Ash Grey": "Modernt i varmt grått", "Plast Mineral Grey": "Ljust och modernt", "Plast Canyon Brown": "Träkänsla utan underhåll", "Plast Sand Beige": "Ljust och luftigt", "Plast svart": "Stramt och tidlöst" };
+const F2N_TRA = ["Gran", "Ek", "Toffee"];
+function f2Plank(x) {
+  const [c, tra] = F2N_PL[x] || [SWATCH[x] || "#ccc"];
+  const ljus = "linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 38%,rgba(0,0,0,.10))";
+  const spont = "repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 15px,rgba(0,0,0,.30) 15px 16.5px,rgba(255,255,255,.14) 16.5px 17.5px,rgba(255,255,255,0) 17.5px 18px)";
+  const plank = "repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 18px,rgba(0,0,0,.05) 18px 36px,rgba(255,255,255,0) 36px 54px)";
+  const ved = tra ? ",repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,rgba(0,0,0,0) 1px 4px,rgba(255,255,255,.06) 4px 5px,rgba(0,0,0,0) 5px 9px,rgba(0,0,0,.04) 9px 10px,rgba(0,0,0,0) 10px 13px)" : "";
+  return `${ljus},${spont},${plank}${ved},${c}`;
+}
+const F2N_YTA = { "Varmförzinkad": () => "radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.75),rgba(255,255,255,0) 55%),linear-gradient(135deg,#eef0f0,#c2c7c8 55%,#dde1e1)" };
+function f2nYtaBg(y, ral) { const c = (RALC[ral] || ["", "#273a2d"])[1], glans = "radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.30),rgba(255,255,255,0) 55%)";
+  if (y === "Varmförzinkad") return F2N_YTA[y]();
+  if (y === "Pulverlack (RAL)") return `${glans},${c}`;
+  return `${glans},linear-gradient(135deg,#e6e9e9 0 47%,#b9bebf 47% 50%,${c} 50%)` }
+const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:901px)").matches } catch (_) { return false } };
+
 { const _qr = q255Render; q255Render = function () {
   const el = document.getElementById("q255"), st = window.__q255S;
   if (!f2On() || !el || !st) return _qr.apply(this, arguments);
-  if (st.steg === 0) { el.innerHTML = f2IntroHtml(); el.classList.add("f2i-on"); el255Lbl(); try { if (typeof qX258 === "function") qX258() } catch (_) {} return }
-  el.classList.remove("f2i-on");
-  const n = st.steg, T = f2qTxt(st), Ic = Q255_IC;
-  const dots = Array.from({ length: F2N }, (_, i) => `<span class="q255-dot${i + 1 === n ? " on" : ""}${i + 1 < n || n > F2N ? " klar" : ""}"></span>`).join("");
-  const top = `<header class="q255-top">${n > 1 ? `<button type="button" class="q255-back" data-q255="bak">${Ic.back}${n > F2N ? "Ändra svaren" : "Föregående fråga"}</button>` : `<span class="q255-brand">Rita din stallinredning</span>`}<div class="q255-dots" aria-hidden="true">${dots}</div>${n >= 2 && F2_VISNING && typeof topBtn258 === "function" ? `<span class="f2q-topbok">${topBtn258()}</span>` : ""}<button type="button" class="q255-skip" data-q255="hoppa">${F2_VISNING ? "Hoppa över frågorna" : "Hoppa över och rita direkt"}</button></header>`;
-  const lista = F2Q.map((f, i) => { const nu = n === i + 1, klar = n > i + 1 || (st.svar[i + 1] && !nu);
-    return `<div class="q255-li${nu ? " nu" : ""}${klar ? " klar" : ""}"><span class="q255-nr">${klar ? Ic.ok : i + 1}</span><span><b>${f}</b><small>${klar || nu ? esc(T[i]) : "Inte besvarad än"}</small></span></div>` }).join("");
-  const aside = `<aside class="q255-side"><b class="q255-st">Sex snabba frågor</b>${lista}<p class="q255-trust"><span>Ca 2 minuter</span><span>Inget är bindande</span><span>Måttanpassat</span></p><div class="q255-exakt"><b>Svara ungefär, det räcker</b>Du ser ditt stall i 3D direkt efter frågorna. Exakta mått tar vi fram tillsammans när vi ringer.</div><p class="q255-ring">Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p>${typeof forraLank286 === "function" ? forraLank286() : ""}</aside>`;
-  /* Tillbaka står bredvid Nästa på varje fråga (utom den första), så att kunden inte behöver leta uppe i hörnet */
-  const bak = n > 1 ? `<button type="button" class="q255-sec" data-q255="bak">${Ic.back}Tillbaka</button>` : "";
-  const fot = (txt, knapp) => `<div class="q255-fot">${bak}<button type="button" class="q255-pri" data-q255="fram">${knapp || (st.fran === F2S ? "Tillbaka till dina svar" : n < F2N ? "Nästa fråga" : "Se dina svar")} ${Ic.go}</button><span>${txt}</span></div>`;
-  const ett = txt => `<div class="q255-fot ett">${bak}<span>${txt}</span></div>`;
-  const kort = (v, on, bild, b, sm, extra = "", dis = "", bad = "") => `<button type="button" class="q255-kort${on ? " on" : ""}" data-q255v="${esc(v)}" aria-pressed="${on}" ${dis}><span class="q255-bild">${bild}${bad}</span><b>${b}</b><small>${sm}</small>${extra}${on ? `<span class="q255-ck">${Ic.ok}</span>` : ""}</button>`;
-  const ikon = d => `<svg width="64" height="64" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const bildP = id => `<span class="f2q-img" style="background-image:url('${esc(img(id))}')"></span>`;
-  /* den lugnande meningen står kvar på varje fråga */
-  const lugn = `<p class="f2q-lugn"><i aria-hidden="true">${Ic.ok}</i><span><b>Inget är bestämt än.</b> Du kan ändra allt senare i showrummet.</span></p>`;
-  const sid = (nr, rub, und, inner, f, cls = "") => `<section class="q255-q f2q-sid${cls}"><p class="q255-ov">Fråga ${nr} av ${F2N} · tar under en minut</p><h1>${rub}</h1>${und ? `<p class="q255-und">${und}</p>` : ""}${lugn}${inner}${f}</section>`;
-  let main = "";
-  if (n === 1) main = sid(1, "Hur många hästar ska stå i stallet?", "",
-    `<div class="f2q-antal"><span class="q255-bild f2q-bild">${f2qBoxar(st.n, st.form)}</span><div class="f2q-styr"><div class="f2-step" role="group" aria-label="Antal boxar"><button type="button" class="f2-pm" data-f2qn="-1" aria-label="En box färre" ${st.n <= 1 ? "disabled" : ""}>−</button><output class="f2-num" aria-live="polite"><b>${st.n}</b><small>${st.n === 1 ? "box" : "boxar"}</small></output><button type="button" class="f2-pm" data-f2qn="1" aria-label="En box till" ${st.n >= F2_MAX ? "disabled" : ""}>+</button></div>
-      <div class="f2-chips" role="group" aria-label="Vanliga antal">${[2, 4, 6, 8, 10, 12].map(v => `<button type="button" class="opt" data-f2qset="${v}" aria-pressed="${v === st.n}">${v}</button>`).join("")}</div></div></div>`,
-    `<div class="f2q-form"><b>Hur ska boxarna stå?</b>${f2FormVal(f2Form(st.n, st.form), "data-f2qform")}</div>` + fot("Vet du inte exakt? Välj det som känns rimligt.") + (F2_VISNING ? f2BokaKort() : f2RitaKort()));
-  else if (n === 2) main = sid(2, "Vilka rum vill du ha i stallet?", "Välj alla som passar.",
-    `<div class="q255-kortrad n4">${Q255.rum.map(o => kort(o[0], !!st.rum[o[0]], ikon(o[3]), o[1], o[2])).join("")}</div>`, fot("Du kan ändra rummen i showrummet."));
-  else if (n === 3) main = sid(3, "Vilken boxfront gillar du?", "Fronten är boxens ansikte mot stallgången. Tryck Läs mer för att se modellen närmare.",
-    f2VyHtml(3, st.front), fot("Du kan byta front i showrummet."), " fr f2q-vy");
-  else if (n === 4) main = sid(4, "Vilken mellanvägg vill du ha?", "Väggen mellan boxarna. Galler låter hästarna se varandra, tät vägg ger lugn.",
-    f2VyHtml(4, st.wall), fot("Du kan byta mellanvägg i showrummet."), " f2q-vy");
-  else if (n === 5) { const ok = fillsFor(st.front);
-    main = sid(5, "Vilken fyllning föredrar du?", `Plankorna i fronten och mellanväggen. Här visas fyllningarna som finns för ${esc(f2qName(st.front))}.`,
-    `<div class="q255-kortrad f2q-grid f2q-n8">${FILL.map(x => kort(x, !!st.svar[5] && st.fill === x, `<span class="f2q-sw" style="background:${SWATCH[x]}"></span>`, esc(x.replace("Plast ", "").replace(/^svart$/, "Svart")), /Plast/.test(x) ? "Plast, tål fukt och slitage" : "Trä", INFO["fill:" + x] ? ib("fill:" + x, false) : "", ok.includes(x) ? "" : "disabled")).join("")}</div>`, st.svar[5] ? fot("Du kan byta fyllning i showrummet.") : ett("Tryck på en fyllning, så går vi vidare.")) }
-  else if (n === 6) { const lack = /ulverlack/.test(st.finish);
-    main = sid(6, "Vilken ytbehandling föredrar du?", "Hur stålet i fronterna och mellanväggarna är behandlat.",
-    `<div class="q255-kortrad n3 f2q-yta">${F2_YTA.map(y => kort(y[0], !!st.svar[6] && st.finish === y[0], `<span class="f2q-sw yta" style="background:${y[0] === "Varmförzinkad" ? "linear-gradient(135deg,#eef0f0,#c3c8c9)" : (RALC[st.ral] || ["", y[3]])[1]}"></span>`, y[1], y[2], INFO["fin:" + y[0]] ? ib("fin:" + y[0], false) : "", "", y[0] === "Varmförzinkad" ? `<span class="f2q-badge">Standard</span>` : "")).join("")}</div>
-     ${st.svar[6] && lack ? `<p class="f2q-ralt">Välj kulör</p><div class="f2q-ral">${Object.entries(RALC).map(([id, [nm, c]]) => `<button type="button" class="f2-sw" data-f2qral="${id}" aria-pressed="${st.ral === id}"><span style="background:${c}"></span><b>${esc(nm)}</b></button>`).join("")}</div>` : ""}`,
-    st.svar[6] ? fot("Det här var sista frågan.") : ett("Sista frågan. Tryck på ett svar så ser du <b>dina svar</b>.")) }
-  else { let thumb = ""; try { const save = JSON.stringify({ dr: D.drawing || null, ui: D.ui, spec: D.spec || {} });
+  if (st.steg === 0) { el.innerHTML = f2IntroHtml(); el.classList.add("f2i-on"); el.classList.remove("f2n"); el255Lbl(); try { if (typeof qX258 === "function") qX258() } catch (_) {} return }
+  el.classList.remove("f2i-on"); el.classList.add("f2n");
+  const n = st.steg, klart = n > F2N, T = f2qTxt(st), e = esc, I = F2N_IC;
+
+  /* stegraden: hela vägen syns, det man står på är guld, det som är klart får en bock */
+  const steg = `<ol class="f2n-steg" aria-label="Sex frågor">${F2N_STEG.map((s, i) => { const k = klart || i + 1 < n, nu = i + 1 === n;
+    return `<li class="${k ? "klar" : ""}${nu ? " nu" : ""}"${nu ? ' aria-current="step"' : ""}><i>${k ? I.ok : i + 1}</i><span>${s}</span></li>` }).join("")}</ol>`;
+  const top = `<header class="q255-top f2n-top"><span class="q255-brand">Rita din stallinredning</span>${steg}<button type="button" class="q255-skip" data-q255="hoppa">Hoppa över frågorna</button></header>`;
+
+  /* ett svarskort: bild, namn, en rad, bock. Samma kort för rum, fyllning och ytbehandling */
+  const kort = (v, on, bild, b, sm, o = {}) => `<button type="button" class="f2n-k${on ? " on" : ""}${o.cls ? " " + o.cls : ""}" data-q255v="${e(v)}" aria-pressed="${on}"${o.dis ? " disabled" : ""}>
+    <span class="f2n-bild"${o.bg ? ` style="background:${o.bg}"` : ""}>${bild || ""}${o.badge ? `<em>${o.badge}</em>` : ""}</span><span class="f2n-ck" aria-hidden="true">${I.ok}</span>
+    <span class="f2n-namn"><b>${b}</b>${o.info && INFO[o.info] ? ib(o.info, true) : ""}</span><small>${sm}</small></button>`;
+  const sid = (rub, und, inner, cls = "") => `<section class="q255-q f2n-q${cls}"><p class="q255-ov">Fråga ${n} av ${F2N}</p><h1>${rub}</h1>${und ? `<p class="q255-und">${und}</p>` : ""}${inner}</section>`;
+
+  let main = "", hint = "";
+  if (n === 1) {
+    main = sid("Hur många hästar ska stå i stallet?", "Ungefär räcker. Stallet ritas upp till höger medan du svarar.",
+      `<div class="f2n-yta f2n-antal"><div class="f2n-tal"><div class="f2-step" role="group" aria-label="Antal boxar"><button type="button" class="f2-pm" data-f2qn="-1" aria-label="En box färre" ${st.n <= 1 ? "disabled" : ""}>${I.min}</button><output class="f2-num" aria-live="polite"><b>${st.n}</b><small>${st.n === 1 ? "häst" : "hästar"}</small></output><button type="button" class="f2-pm" data-f2qn="1" aria-label="En box till" ${st.n >= F2_MAX ? "disabled" : ""}>${I.plus}</button></div>
+        <div class="f2-chips" role="group" aria-label="Vanliga antal">${[2, 4, 6, 8, 10, 12].map(v => `<button type="button" class="opt" data-f2qset="${v}" aria-pressed="${v === st.n}">${v}</button>`).join("")}</div></div>
+        <div class="f2n-form"><b>Hur ska boxarna stå?</b>${f2FormVal(f2Form(st.n, st.form), "data-f2qform")}</div></div>`);
+    hint = `<i class="f2n-lugn" aria-hidden="true">${I.ok}</i><span><b>Inget är bestämt.</b> Du kan ändra allt i showroomet.</span>`;
+  } else if (n === 2) {
+    const valda = Q255.rum.filter(o => o[0] !== "inga" && st.rum[o[0]]).length;
+    main = sid("Vilka rum vill du ha i stallet?", "Rummen läggs in i raderna. Du flyttar dem fritt i showroomet.",
+      `<div class="f2n-yta"><div class="f2n-rad1"><span class="f2n-chip">Välj ett eller flera</span><span class="f2n-n" aria-live="polite">${valda ? valda + (valda === 1 ? " valt" : " valda") : ""}</span></div>
+        <div class="f2n-val n3">${Q255.rum.filter(o => o[0] !== "inga").map(o => kort(o[0], !!st.rum[o[0]], F2N_RUM[o[0]] || "", o[1], o[2], { cls: "rum", info: "room:" + F2_RUMK[o[0]] })).join("")}</div>
+        <button type="button" class="f2n-inga${st.rum.inga ? " on" : ""}" data-q255v="inga" aria-pressed="${!!st.rum.inga}"><i aria-hidden="true">${I.ok}</i>Inga extra rum, bara boxar</button></div>`);
+    hint = valda ? `<span><b>${valda} ${valda === 1 ? "rum valt" : "rum valda"}.</b> Tryck igen för att ta bort.</span>` : st.rum.inga ? `<span><b>Inga extra rum.</b> Bara boxar och stallgång.</span>` : `<span>Välj rummen du vill ha, eller inga.</span>`;
+  } else if (n === 3) {
+    main = sid("Vilken front gillar du?", "Fronten är boxens ansikte mot stallgången. Klicka på en front för att se den stort.", `<div class="f2n-yta f2n-vy">${f2VyHtml(3, st.front)}</div>`);
+    hint = `<span><b class="f2n-vald">${e(T[2])}</b> vald. Pilarna bläddrar också.</span>`;
+  } else if (n === 4) {
+    main = sid("Vilken mellanvägg vill du ha?", "Väggen mellan boxarna. Galler låter hästarna se varandra, tät vägg ger lugn.", `<div class="f2n-yta f2n-vy">${f2VyHtml(4, st.wall)}</div>`);
+    hint = `<span><b class="f2n-vald">${e(T[3])}</b> vald.</span>`;
+  } else if (n === 5) {
+    const ok = fillsFor(st.front), fn = e(f2qName(st.front)), alla = FILL.every(x => ok.includes(x));
+    const fk = x => kort(x, st.fill === x, "", e(x.replace("Plast ", "").replace(/^svart$/, "Svart")), ok.includes(x) ? e(F2N_FYLLT[x] || (INFO["fill:" + x] || {}).q || "") : `Finns inte för ${fn}`, { cls: "fyll", bg: f2Plank(x), dis: !ok.includes(x), info: ok.includes(x) ? "fill:" + x : "" });
+    main = sid("Vilken fyllning föredrar du?", `Plankorna i fronten och mellanväggen. ${alla ? `Alla fungerar med ${fn}.` : `Här ser du vilka som finns för ${fn}.`}`,
+      `<div class="f2n-yta"><p class="f2n-grupp"><b>Trä och bambu</b><span>Naturmaterial som åldras vackert</span></p><div class="f2n-val n3">${F2N_TRA.filter(x => FILL.includes(x)).concat(FILL.filter(x => !/^Plast/.test(x) && !F2N_TRA.includes(x))).map(fk).join("")}</div>
+        <p class="f2n-grupp"><b>Plast</b><span>Underhållsfritt, tål fukt och slitage</span></p><div class="f2n-val n5">${FILL.filter(x => /^Plast/.test(x)).map(fk).join("")}</div></div>`);
+    hint = `<span><b>${e(T[4])} vald.</b> Ett klick räcker, sedan går vi vidare.</span>`;
+  } else if (n === 6) {
+    const lack = /ulverlack/.test(st.finish);
+    main = sid("Vilken ytbehandling föredrar du?", "Hur stålet i fronterna och mellanväggarna är behandlat.",
+      `<div class="f2n-yta"><div class="f2n-val n3">${F2_YTA.map(y => kort(y[0], st.finish === y[0], "", y[1], y[2], { cls: "ytbeh", bg: f2nYtaBg(y[0], st.ral), badge: y[0] === "Varmförzinkad" ? "Standard" : "", info: "fin:" + y[0] })).join("")}</div>
+        ${lack ? `<div class="f2n-ral"><b>Välj kulör</b><div role="radiogroup" aria-label="Kulör">${Object.entries(RALC).map(([id, [nm, c]]) => `<button type="button" class="f2n-kul" data-f2qral="${id}" role="radio" aria-checked="${st.ral === id}"><i style="background:${c}"></i>${e(nm)}</button>`).join("")}</div></div>` : ""}</div>`);
+    hint = lack ? `<span><b>Sista frågan.</b> Välj kulör, sedan är du klar.</span>` : `<span><b>Sista frågan.</b> Sedan ser du hela ditt stall.</span>`;
+  } else {
+    let thumb = ""; try { const save = JSON.stringify({ dr: D.drawing || null, ui: D.ui, spec: D.spec || {} });
       /* samma byggare som showroomet (f2Gen), så att miniatyren blir exakt det stall kunden ser sedan, med box 1 i hörnet i L-format */
       try { D.spec = Object.assign({}, D.spec, { front: st.front, wall: st.wall, fill: st.fill, finish: st.finish }); D.ui.f2 = Object.assign({}, D.ui.f2, { n: st.n, rum: f2qRum(st.rum), form: st.form || "auto", exakt: false, andrat: false }); f2Gen() } catch (_) {}
       const dr = D.drawing; { const sv = JSON.parse(save); D.drawing = sv.dr; D.ui = sv.ui; D.spec = sv.spec }
       thumb = tplThumb178({ id: "f2q", dr }) } catch (_) {}
-    const rader = ["Hästar", "Rum", "Front", "Mellanvägg", "Fyllning", "Ytbehandling"].map((r, i) => `<div class="q255-rad"><span>${r}</span><b>${esc(T[i])}</b><button type="button" data-q255g="${i + 1}">Ändra</button></div>`).join("");
-    main = `<section class="q255-q f2q-sid"><p class="q255-ov">Klart · dina svar</p><h1>Så här ser ditt stall ut</h1><p class="q255-und">Stämmer allt? Tryck <b>Ändra</b> på det du vill byta.</p>${lugn}
-      <div class="q255-forslag"><span class="q255-thumb">${thumb}</span><span class="q255-ft"><small>Ditt stall</small><b>${esc(T[0])} med ${esc(T[2])}</b><span>${esc(T[1])}. Du ser det i 3D och kan byta allt.</span></span><button type="button" class="q255-pri gold" data-q255="klar">Visa mitt stall i 3D ${Ic.go}</button></div>
-      <div class="q255-rader f2q-rader">${rader}</div><div class="q255-fot f2q-sfot">${bak}</div></section>` }
-  el.innerHTML = `${top}<div class="q255-body">${main}${aside}</div>`; el255Lbl();
+    const rader = F2N_STEG.map((r, i) => `<div class="q255-rad"><i aria-hidden="true">${I.ok}</i><span>${r}</span><b>${e(T[i])}</b><button type="button" data-q255g="${i + 1}" aria-label="Ändra ${r.toLowerCase()}">Ändra</button></div>`).join("");
+    main = `<section class="q255-q f2n-q f2n-klar"><p class="q255-ov">Klart · alla sex frågor</p><h1>Så här ser ditt stall ut</h1><p class="q255-und">Stämmer allt? Tryck <b>Ändra</b> på det du vill byta.</p>
+      <div class="f2n-yta f2n-sam"><div class="f2n-sam-v"><span class="q255-thumb f2n-thumb">${thumb}</span><p class="f2n-sam-f"><img src="https://myrby1972.github.io/myrby-konfigurator/kort/liten/${e(st.front)}.jpg" alt="" decoding="async"><span><b>${e(T[2])}, ${e(T[3].toLowerCase())}, ${e(T[4].toLowerCase())}.</b> ${e(T[5].charAt(0).toUpperCase() + T[5].slice(1))}.</span></p></div>
+        <div class="q255-rader f2n-rader">${rader}</div></div></section>`;
+    hint = `<span><b>Inget skickas</b> förrän du själv väljer det.</span>`;
+  }
+
+  /* Ditt stall: skissen och svaren hittills, eller vad som händer nu på sista sidan */
+  const hjalp = `<p class="f2n-hjalp">Hellre att vi ritar tillsammans? <button type="button" data-bok258="oppna" aria-haspopup="dialog">Boka en stallplanerare</button> eller ring <a href="tel:+4617185790">0171-857 90</a></p>`;
+  const forra = typeof forraLank286 === "function" ? forraLank286() : "";
+  let aside;
+  if (klart) {
+    const nu = [["Du kliver in i ditt stall i 3D", "Gå runt och se det från alla håll."], ["Flytta och byt fritt", "Boxar, rum, front och kulör."], ["Skicka in när du vill", "Eller ladda ner som PDF och dela med en vän."]];
+    aside = `<aside class="f2n-side f2n-nu" aria-label="Det här händer nu"><b class="f2n-st">Det här händer nu</b><ol>${nu.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>${hjalp}</aside>`;
+  } else {
+    const rum = f2qRum(st.rum), bild = n >= 3
+      ? `<img class="f2n-foto" src="https://myrby1972.github.io/myrby-konfigurator/kort/stor/${e(st.front)}.jpg" alt="" decoding="async">`
+      : `<span class="f2n-skiss">${f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
+    const rader = n === 1 ? `<p class="f2n-forst"><b>${e(T[0].charAt(0).toUpperCase() + T[0].slice(1))}.</b> Efter fråga 6 ser du stallet i 3D.</p>`
+      : `<ul class="f2n-svar">${F2N_STEG.slice(0, n).map((r, i) => `<li class="f2n-rad${i + 1 === n ? " nu" : ""}"><span>${r}</span><b>${e(T[i])}</b></li>`).join("")}</ul>`;
+    aside = `<aside class="f2n-side" aria-label="Ditt stall"><p class="f2n-sh"><b class="f2n-st">Ditt stall</b><span>ritas medan du svarar</span></p>${bild}${rader}${hjalp}${forra}</aside>`;
+  }
+
+  /* foten: samma plats på varje fråga */
+  const bak = n > 1 ? `<button type="button" class="q255-sec f2n-bak" data-q255="bak">${I.bak}<span>Tillbaka</span></button>` : "";
+  const knapp = klart ? `<button type="button" class="q255-pri gold f2n-go f2n-3d" data-q255="klar">${I.kub}<span>Visa mitt stall i 3D</span></button>`
+    : `<button type="button" class="q255-pri f2n-go" data-q255="fram"><span>${st.fran === F2S ? "Tillbaka till dina svar" : n < F2N ? "Nästa: " + F2N_STEG[n] : "Se ditt stall"}</span>${I.go}</button>`;
+  const fot = `<footer class="q255-fot f2n-fot">${bak}<p class="f2n-hint">${hint}</p><span class="f2n-enter"${f2nEnter() ? "" : " hidden"}>eller tryck <kbd>Enter</kbd></span>${knapp}</footer>`;
+
+  el.innerHTML = `${top}<div class="f2n-body">${main}${aside}</div>${fot}`; el255Lbl();
   if (n === 3 || n === 4) { requestAnimationFrame(f2VyPassa); f2VyForladda(n) }
-  const fo = el.querySelector(".q255-pri.gold,.q255-kort.on"); if (fo && !el.contains(document.activeElement)) try { fo.focus({ preventScroll: true }) } catch (_) {}
+  /* fokus på knappen framåt, så att Enter tar kunden vidare och ett kort aldrig väljs bort av misstag */
+  const fo = el.querySelector(".f2n-go"); if (fo && !el.contains(document.activeElement)) try { fo.focus({ preventScroll: true }) } catch (_) {}
   try { if (typeof qX258 === "function") qX258() } catch (_) {}
 } }
+/* Enter går vidare var kunden än är i frågorna, utom när en knapp, länk eller ruta har fokus (de sköter Enter själva) */
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" || ev.defaultPrevented || ev.isComposing || ev.repeat) return;
+  const el = document.getElementById("q255"); if (!el || !el.classList.contains("f2n") || !window.__q255S || !f2On()) return;
+  const t = ev.target; if (t !== document.body && !(el.contains(t))) return;
+  if (t.closest && t.closest("button,a,input,textarea,select,[role=button],[contenteditable]")) return;
+  const go = el.querySelector(".f2n-go"); if (go) { ev.preventDefault(); go.click() } });
 /* Krysset i frågorna (Carl 13/12): enda vägen in är Kliv in i showroomet. Krysset leder aldrig till det gamla verktyget.
    Har kunden inget showroom än stängs verktyget och kunden kommer tillbaka till sidan på myrby.com. Har kunden ett showroom
    (frågorna öppnade med Ändra) stängs bara frågorna. */
@@ -13952,7 +14327,8 @@ function f2VyValj(st, id) {
   v.querySelector(".fx-nr").textContent = `${i + 1} / ${L.length}`;
   v.querySelector(".fx-las").innerHTML = ib(id, false);
   v.querySelectorAll(".fx-rad").forEach(r => r.setAttribute("aria-checked", r.dataset.fxid === id));
-  const sm = document.querySelector("#q255 .q255-li.nu small"); if (sm) sm.textContent = x.namn;
+  const q = document.getElementById("q255"), rad = q && q.querySelector(".f2n-rad.nu b"), vald = q && q.querySelector(".f2n-vald"), foto = n === 3 && q && q.querySelector(".f2n-foto");
+  if (rad) rad.textContent = x.namn; if (vald) vald.textContent = x.namn; if (foto) foto.src = `https://myrby1972.github.io/myrby-konfigurator/kort/stor/${id}.jpg`;
   try { ph252("Rita: frågor visa", { fraga: n, val: id }) } catch (_) {}
 }
 function f2VyKlick(e, st) {
