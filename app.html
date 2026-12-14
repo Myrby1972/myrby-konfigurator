@@ -12938,6 +12938,12 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 .f2k-bort{margin-top:14px;align-self:flex-start;background:none;border:0;color:#f0b9a8;font:600 .82rem/1 inherit;text-decoration:underline;cursor:pointer;padding:6px 0}
 #cfgcanvas .f2-kortvald{filter:drop-shadow(0 0 5px rgba(216,178,87,.95)) drop-shadow(0 0 2px rgba(216,178,87,.95))}
 body.f2-kortpa #cfgcanvas>.f2-avvik{display:none}
+
+/* Ingångskortet (14/12) */
+.f2k-chips.f2k-4{grid-template-columns:1fr 1fr}
+.f2k-mitt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;border:1.5px dashed #6f8a74;background:none;color:#f3ecdd;font:700 .85rem/1 inherit;cursor:pointer}
+.f2k-mitt[aria-pressed="true"]{border-style:solid;border-color:#d8b257;color:#d8b257}.f2k-mitt svg{width:14px;height:14px}
+.f2k-lank{background:none;border:0;padding:0;color:#d8b257;font-weight:600;font-size:inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -14583,13 +14589,13 @@ function f2Restbit(dr) {
    Eget mått, dörrens håll och Ta bort. Inget stoppar: mått utanför frontens standard får samma lugna rad som i ritningen.
    Allt går att ångra. Klar, Esc eller ett tryck på tom yta stänger kortet. */
 const F2_BOXMATT = [3000, 3500, 4000];
-function f2KortBox() { try { const id = D.ui && D.ui.f2kort; if (!id || !D.drawing || D.ui.view !== "plan") return null;
+function f2KortBox() { try { const id = D.ui && D.ui.f2kort; if (!id || D.ui.f2kortT === "dorr" || !D.drawing || D.ui.view !== "plan") return null;
   const o = layout(D.drawing).find(o => o.m && o.m.id === id && o.m.t === "box" && (o.k === "N" || o.k === "S")); return o || null } catch (_) { return null } }
-function f2KortOppna(id) { D.ui.f2kort = id; document.body.classList.add("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera();
+function f2KortOppna(id, typ) { D.ui.f2kort = id; D.ui.f2kortT = typ || "box"; document.body.classList.add("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera();
   f2Track("Rita: boxkort", {}) }
 function f2KortStang() { if (!D.ui.f2kort) return; D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera() }
-function f2KortMarkera() { const id = D.ui && D.ui.f2kort; document.querySelectorAll("#cfgcanvas .f2-kortvald").forEach(x => { if (!id || !x.matches(`[data-bmove$="|${id}"]`)) x.classList.remove("f2-kortvald") });
-  if (id) document.querySelectorAll(`#cfgcanvas [data-bmove$="|${id}"]`).forEach(x => x.classList.add("f2-kortvald")) }
+function f2KortMarkera() { const id = D.ui && D.ui.f2kort, t = D.ui && D.ui.f2kortT, sel = !id ? "" : t === "dorr" ? `#cfgcanvas .f2-dhand[data-door="${id}"]` : `#cfgcanvas [data-bmove$="|${id}"]`;
+  document.querySelectorAll("#cfgcanvas .f2-kortvald").forEach(x => { if (!sel || !x.matches(sel)) x.classList.remove("f2-kortvald") }); if (sel) document.querySelectorAll(sel).forEach(x => x.classList.add("f2-kortvald")) }
 /* invändigt mått: bredden i raden räknas fram så att måttet innanför väggarna blir det kunden valde */
 function f2SattInre(dr, m, v) { for (let i = 0; i < 4; i++) { const d = v - inW246(dr, m); if (Math.abs(d) < 1) break; m.w = Math.round(+m.w + d) } }
 function f2KortHtml(o) {
@@ -14639,8 +14645,81 @@ document.addEventListener("keydown", e => { const el = e.target.closest && e.tar
   else if (e.key === "Escape" && D.ui && D.ui.f2kort && !(e.target.closest && e.target.closest("input,textarea"))) f2KortStang() }, true);
 document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2kbw],[data-f2kdw]"); if (el) f2KortInput(el) }, true);
 /* ett tryck på tom yta i ritningen, eller byte av vy, stänger kortet */
-addEventListener("pointerdown", e => { if (!D.ui || !D.ui.f2kort) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (c && !e.target.closest("[data-bmove],[data-mod],[data-rsedge],.f2-boxx,.f2-dhand,[data-drag],button")) f2KortStang() }, true);
-try { new MutationObserver(() => { if (!D.ui || !D.ui.f2kort) return; if (D.ui.view !== "plan" || !f2KortBox()) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } else f2KortMarkera() }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+addEventListener("pointerdown", e => { if (!D.ui || !D.ui.f2kort) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (c && !e.target.closest("[data-bmove],[data-mod],[data-rsedge],.f2-boxx,.f2-dhand,[data-drag],[data-door],button")) f2KortStang() }, true);
+try { new MutationObserver(() => { if (!D.ui || !D.ui.f2kort) return; if (D.ui.view !== "plan" || !(f2KortBox() || f2KortDorr())) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } else { f2KortMarkera(); f2DKortFolj() } }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+
+
+/* ================= Ingångskortet (Carl 14/12, tavla 10 i designskissen) =================
+   Ett tryck på en ingång (eller dess guldhandtag) öppnar kortet: typ och bredd, hängning sett utifrån, vilken vägg,
+   läget som mått från ett hörn eller mitt på väggen, och Ta bort. Står ingången i en box eller ett rum säger kortet det lugnt.
+   Att dra ingången fungerar som förut. */
+const F2_DORRAR = [[1000, "Enkeldörr", "1 000"], [1200, "Enkeldörr", "1 200"], [2000, "Pardörr", "2 000"], [3000, "Port", "3 000"]];
+const F2_VAGGAR = [["N", "Långsida A"], ["S", "Långsida B"], ["W", "Vänster gavel"], ["E", "Höger gavel"]];
+function f2KortDorr() { try { if (!D.ui || D.ui.f2kortT !== "dorr" || !D.drawing || D.ui.view !== "plan") return null; const id = D.ui.f2kort;
+  return (D.drawing.doors || []).find(d => d.id === id || d.xk === id) || null } catch (_) { return null } }
+function f2DKortHtml(d) {
+  const dr = D.drawing, key = d.xk, w = +d.w || 0, e = f2Esc, gav = d.k === "W" || d.k === "E", end = doorFromEnd244(d);
+  const typ = (F2_DORRAR.find(x => Math.abs(x[0] - w) < 30) || [w, w >= 2400 ? "Port" : w >= 1600 ? "Pardörr" : "Enkeldörr"])[1];
+  const fran = (() => { try { return doorFrom244(dr, key) } catch (_) { return Math.round(+d.p || 0) } })();
+  const mitt = gav ? (() => { const sp = f2Gang(dr); return sp && Math.abs((+d.p + w / 2) - (sp.a + sp.b) / 2) < 30 })() : Math.abs((+d.p + w / 2) - wallLen(dr, d.k) / 2) < 30;
+  const chip = (attr, v, on, b, sm = "") => `<button type="button" class="f2k-chip" ${attr}="${v}" aria-pressed="${on}"><b>${b}</b>${sm ? `<small>${sm}</small>` : ""}</button>`;
+  const av = f2Avvik(dr).find(a => a.id === d.id);
+  const hang = doorHingeable244(d) ? `<p class="f2k-l">${doorSingle244(d) ? "Dörren hängs till, sett utifrån" : "Det stora bladet sitter till, sett utifrån"}</p><div class="f2k-chips f2k-2">${chip("data-f2dh", "H", hingeOut246(d) === "V", "Vänster")}${chip("data-f2dh", "V", hingeOut246(d) === "H", "Höger")}</div>` : "";
+  return `<div class="f2rail-in f2k"><div class="f2k-top"><button type="button" class="f2k-bak" data-f2kort="stang">${svg("chev", 14)}Dina val</button><button type="button" class="f2k-klar" data-f2kort="stang">Klar</button></div>
+    <p class="f2k-ov">Vald i ritningen · Ingång</p><h3 class="f2k-h">${e(typ)}</h3><p class="f2k-sub">${e((F2_VAGGAR.find(x => x[0] === d.k) || ["", ""])[1])} · ${mm(w)} mm bred</p>
+    <p class="f2k-l">Typ och bredd</p><div class="f2k-chips f2k-4">${F2_DORRAR.map(([v, t, b]) => chip("data-f2dw", v, Math.abs(v - w) < 30, b, t)).join("")}</div>
+    <label class="f2k-egen"><span class="f2k-in"><input type="text" inputmode="numeric" data-f2dww value="${F2_DORRAR.some(x => Math.abs(x[0] - w) < 30) ? "" : mm(w)}" placeholder="t.ex. 1 500" aria-label="Egen bredd i millimeter"><i>mm</i></span><span>Egen bredd</span></label>
+    ${hang}
+    <p class="f2k-l">Var sitter den?</p><div class="f2k-chips f2k-2">${F2_VAGGAR.map(([k, t]) => chip("data-f2dv", k, d.k === k, t)).join("")}</div>
+    <button type="button" class="f2k-mitt" data-f2dm aria-pressed="${!!mitt}">${mitt ? F2_OK + "Mitt " + (gav ? "för stallgången" : "på väggen") : (gav ? "Mitt för stallgången" : "Mitt på väggen")}</button>
+    <label class="f2k-egen"><span class="f2k-in"><input type="text" inputmode="numeric" data-f2dp value="${mm(fran)}" aria-label="Avstånd från hörnet i millimeter"><i>mm</i></span><span>från ${doorCorner244(d.k, end)} hörnet · <button type="button" class="f2k-lank" data-f2dfran>mät från ${doorCorner244(d.k, !end)}</button></span></label>
+    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)} En säljare hjälper dig vidare.</span></p>` : `<p class="f2k-tips">Du kan också dra guldhandtaget dit ingången ska sitta.</p>`}
+    <button type="button" class="f2k-bort" data-f2kort="dbort">Ta bort ingången</button></div>`;
+}
+{ const _rh2 = f2RailHtml; f2RailHtml = function (k) { const d = f2KortDorr(); if (d) { try { return f2DKortHtml(d) } catch (_) {} } return _rh2.apply(this, arguments) } }
+/* kortet följer med när ingången dras medan kortet är öppet */
+function f2DKortFolj() { const d = f2KortDorr(), r = document.querySelector(".cfg>.f2rail"); if (!d || !r) return; const sig = JSON.stringify([d.k, d.p, d.w, d.hinge, d.from]); if (r.dataset.dsig !== sig) { r.dataset.dsig = sig; f2KortOmrita(); const r2 = document.querySelector(".cfg>.f2rail"); if (r2) r2.dataset.dsig = sig } }
+function f2DKortAndra(fn, kvitto) { const dr = D.drawing, d = f2KortDorr(); if (!dr || !d) return; const snap = JSON.stringify(dr); f2Las(dr);
+  fn(dr, d);
+  try { autoAll(dr) } catch (_) {} f2Passage(dr); try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
+  const st = f2St(); st.andrat = true; st.ovfOk = f2Sig();
+  try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita();
+  setTimeout(() => toastAct174(kvitto, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita() }), 150) }
+function f2DMitt(dr, d) { if (d.k === "W" || d.k === "E") { const sp = f2Gang(dr); if (sp) { d.p = doorClamp(dr, d.k, (sp.a + sp.b - (+d.w || 0)) / 2, d.w); d.ctr = true; return } } d.p = doorClamp(dr, d.k, (wallLen(dr, d.k) - (+d.w || 0)) / 2, d.w); d.ctr = false }
+function f2DBredd(v) { v = Math.round(v); if (!(v >= 600 && v <= 6000)) { try { toast("Skriv bredden i millimeter, mellan 600 och 6 000") } catch (_) {} return }
+  f2DKortAndra((dr, d) => { const mid = +d.p + (+d.w || 0) / 2; d.w = v; d.p = doorClamp(dr, d.k, mid - v / 2, v); if (d.ctr) f2DMitt(dr, d) }, `Ingången är nu ${mm(v)} mm bred`) }
+function f2DPos(v) { v = Math.round(v); if (!(v >= 0)) return; f2DKortAndra((dr, d) => { const w = +d.w || 0, P = doorFromEnd244(d) ? wallLen(dr, d.k) - v - w : v; d.p = doorClamp(dr, d.k, P, w); d.ctr = false }, `Ingången sitter ${mm(v)} mm från hörnet`) }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2dw],[data-f2dh],[data-f2dv],[data-f2dm],[data-f2dfran],[data-f2kort=dbort]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  const d = f2KortDorr(); if (!d) return;
+  if (b.dataset.f2dw) { f2DBredd(+b.dataset.f2dw); return }
+  if (b.dataset.f2dh) { if (b.getAttribute("aria-pressed") === "true") return; f2DKortAndra((dr, d) => { setDoorHinge244(dr, d.xk, b.dataset.f2dh) }, "Hängningen är ändrad"); return }
+  if (b.dataset.f2dv) { if (b.dataset.f2dv === d.k) return; const t = (F2_VAGGAR.find(x => x[0] === b.dataset.f2dv) || ["", ""])[1];
+    f2DKortAndra((dr, d) => { try { moveDoorWall(dr, d.xk, b.dataset.f2dv) } catch (_) { d.k = b.dataset.f2dv } const n = (dr.doors || []).find(x => x.id === d.id); if (n) { D.ui.f2kort = n.id; f2DMitt(dr, n) } }, `Ingången sitter nu på ${t.charAt(0).toLowerCase() + t.slice(1)}`); return }
+  if (b.hasAttribute("data-f2dm")) { f2DKortAndra((dr, d) => f2DMitt(dr, d), (d.k === "W" || d.k === "E") ? "Ingången sitter mitt för stallgången" : "Ingången sitter mitt på väggen"); return }
+  if (b.hasAttribute("data-f2dfran")) { if (doorFromEnd244(d)) delete d.from; else d.from = "b"; try { saveD() } catch (_) {} f2KortOmrita(); return }
+  if (b.dataset.f2kort === "dbort") { const fler = (D.drawing.doors || []).length > 1;
+    f2DKortAndra((dr, d) => { dr.doors = (dr.doors || []).filter(x => x.id !== d.id) }, fler ? "Ingången är borttagen" : "Ingången är borttagen. Stallet har ingen ingång nu, lägg till en med knappen Ingång.");
+    D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); f2KortOmrita() } }, true);
+const f2DInput = el => { const v = f2Tal(el.value); if (el.hasAttribute("data-f2dww")) { if (v) f2DBredd(v) } else if (el.value.trim() !== "") f2DPos(+String(el.value).replace(/[^0-9]/g, "")) };
+document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-f2dww],[data-f2dp]"); if (el && e.key === "Enter") { e.preventDefault(); f2DInput(el) } }, true);
+document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2dww],[data-f2dp]"); if (el) f2DInput(el) }, true);
+/* ett tryck på en ingång utan att dra öppnar kortet. Verktyget byter annars hängning vid ett tryck (v244): i showroomet görs det
+   i kortet i stället, så hängningen läggs tillbaka och verktygets kvitto om hängningen visas inte. */
+{ let ner = null;
+  addEventListener("pointerdown", e => { const t = e.target.closest && e.target.closest("#cfgcanvas svg.pretty [data-door],#cfgcanvas .f2-dhand"); ner = null;
+    if (!t || e.button > 0 || !f2PlanOn()) return; const id = t.getAttribute("data-door"), d = ((D.drawing || {}).doors || []).find(d => d.id === id || d.xk === id);
+    if (d) ner = { x: e.clientX, y: e.clientY, id: d.id, hinge: d.hinge } }, true);
+  addEventListener("pointerup", e => { const n = ner; ner = null; if (!n || Math.hypot(e.clientX - n.x, e.clientY - n.y) > 5) return;
+    window.__f2dtyst = Date.now() + 500;
+    setTimeout(() => { const d = ((D.drawing || {}).doors || []).find(x => x.id === n.id); if (!d) return; if (n.hinge === undefined) delete d.hinge; else d.hinge = n.hinge;
+      try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) {} f2KortOppna(d.id, "dorr") }, 0) }, true) }
+{ const _t3 = toast; toast = function (m) { if (typeof m === "string" && window.__f2dtyst > Date.now() && /hänger till|stora bladet sitter/i.test(m)) return; return _t3.apply(this, arguments) } }
+
+/* Kantdraget (lanseringsfel som slumptestet hittade 14/12): när den lediga ytan före en box dras till noll tar verktyget bort den,
+   och boxen hamnar på platsen före. Draget fortsatte då med det gamla numret och pekade på ingenting (JS-fel under draget).
+   Draget följer nu boxen, inte numret. */
+{ const _ra3 = rsApply; rsApply = function (dr, st) { const ms = dr && st && dr.walls && dr.walls[st.k], id = ms && ms[st.i] && ms[st.i].id; const r = _ra3.apply(this, arguments);
+  try { const ny = dr.walls[st.k]; if (id && !(ny[st.i] && ny[st.i].id === id)) { const j = ny.findIndex(m => m.id === id); if (j >= 0) st.i = j } } catch (_) {} return r } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
