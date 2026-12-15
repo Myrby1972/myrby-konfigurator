@@ -15650,7 +15650,7 @@ function f2PlatsKort(p) { const b = p.b, kort = [], rum = (f2St().rum || []).len
   const k = (attr, t, sub, ext, on) => `<button type="button" class="f2p-v" ${attr} aria-pressed="${on}"><span class="rb" aria-hidden="true"></span><span><b>${t}</b><span class="t">${sub}</span>${ext ? `<small>${ext}</small>` : ""}</span></button>`;
   const mt = o => `Stallgång ${f2Pm(o.gang)}, boxarna ${f2Pm(o.djup)} djupa`;
   if (b.smal.ok) { const t = b.smal.djup === F2P.djup || b.grund.ok ? "Smalare stallgång" : b.smal.djup === F2P.djupMin ? (p.rader === 2 ? "Två rader, minsta mått" : "Minsta mått") : "Smal gång, grunda boxar";
-    kort.push(k(`data-f2plats="val" data-v="smal"`, t, mt(b.smal), b.smal.djup <= 2500 ? "Passar ponnyer" : "", pa === "smal")) }
+    kort.push(k(`data-f2plats="val" data-v="smal"`, t, mt(b.smal), "", pa === "smal")) }
   if (b.grund.ok) kort.push(k(`data-f2plats="val" data-v="grund"`, "Grundare boxar", mt(b.grund), "Rekommenderad stallgång", pa === "grund"));
   const enKort = p.rader === 2 && !b.grund.ok && p.enOk && p.n1 > 0;
   if (enKort) kort.push(k(`data-f2plats="en" data-n="${p.n1}"`, `En rad med ${p.n1} boxar`, p.n1 < p.n ? `${p.n1} av ${p.n} boxar får plats${rum ? ", och rummen" : ""}` : rum ? "Rummen får också plats" : "Alla boxar får plats", "", false));
