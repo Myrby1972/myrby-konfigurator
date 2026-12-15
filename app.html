@@ -13181,6 +13181,33 @@ body.f2.f2railpg .f2v-top{display:flex}
 /* rumskortet: sex rumstyper i tre kolumner */
 .f2k-ny .f2k-chips.f2k-3{grid-template-columns:repeat(3,1fr)}
 .f2k-ny .f2k-typ{min-height:46px;padding:4px 2px}.f2k-ny .f2k-typ b{font-size:14px;line-height:1.15;text-align:center;hyphens:manual;-webkit-hyphens:manual}
+
+/* ===== Exakt: Innan du skickar ===== */
+.f2kl{margin:0 0 8px;padding:20px 22px;border-radius:24px;background:#fbf3df;box-shadow:inset 0 0 0 2px #e2c98d;display:flex;flex-direction:column;gap:10px;color:#1e3932}
+.f2kl.klar{background:#f1f5ee;box-shadow:inset 0 0 0 2px #b9cdb2}
+.f2kl-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.f2kl h3{margin:0;font-family:var(--f-display);font-weight:500;font-size:30px;line-height:1.05;color:#1f3a28}
+.f2kl h3:focus{outline:none}
+.f2kl-n{margin-left:auto;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:#23412a;color:#f3ecdd;font-size:15px;font-weight:700;white-space:nowrap}
+.f2kl-p{margin:0 0 2px;font-size:16.5px;line-height:1.4;color:#3c4d44}
+.f2kl-r{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 14px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px #e2d7bd;flex-wrap:wrap}
+.f2kl-r.ok{background:#f1f5ee;box-shadow:inset 0 0 0 1.5px #cfdcc8}
+.f2kl-r.andrat{background:#23412a;color:#f3ecdd;box-shadow:none}
+.f2kl-i{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #c9a24e;color:#8a6d2f;display:grid;place-items:center}
+.f2kl-r.ok .f2kl-i{box-shadow:inset 0 0 0 2.5px #23412a;color:#23412a}
+.f2kl-r.andrat .f2kl-i{background:#f3ecdd;color:#23412a;box-shadow:none}
+.f2kl svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f2kl-t{flex:1 1 180px;min-width:0;line-height:1.3}.f2kl-t b{display:block;font-size:17.5px}.f2kl-t span{font-size:15.5px;color:#4b5a50}
+.f2kl-r.andrat .f2kl-t span{color:#d5dccf}
+.f2kl-k{display:flex;gap:8px;flex:none;margin-left:auto}
+.f2kl-ja,.f2kl-visa{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px;border-radius:999px;border:0;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.f2kl-ja{background:#fff;color:#23412a;box-shadow:inset 0 0 0 2px #23412a}.f2kl-ja:hover{background:#f1f5ee}
+.f2kl-visa{background:#23412a;color:#fff}.f2kl-visa:hover{background:#2f5638}
+.f2kl-okt{flex:none;font-size:15px;font-weight:700;color:#23412a;margin-left:auto}
+.f2kl-angra{flex:none;border:0;background:none;padding:8px 4px;font-family:inherit;font-size:14.5px;color:#5f665c;text-decoration:underline;cursor:pointer}
+.f2kl-ja:focus-visible,.f2kl-visa:focus-visible,.f2kl-angra:focus-visible,.f2kl-l:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+.f2kl-f{display:flex;align-items:flex-start;gap:8px;margin:2px 0 0;font-size:15.5px;line-height:1.4;color:#4b5a50}.f2kl-f svg{margin-top:2px;color:#8a6d2f}
+.f2kl-l{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13441,7 +13468,7 @@ LVL_OF["f2-kulor"] = LVL_OF["f2-vent"] = LVL_OF["f2-dorr"] = LVL_OF["p-dekor"] |
   const all = [...out, ...rest].filter(x => x && x.pg !== "mont" && x.pg !== "tankar").map(x => SEC[x.sec] ? Object.assign({}, x, { sec: SEC[x.sec] }, x.id === "m-mer" ? { sub: "Tillval" } : {}) : x);
   const ka = all.findIndex(x => x.id === "k-adress");
   if (ka >= 0) all.splice(ka + 1, 0, { id: "f2-namn", pg: "kund", sec: "Skicka in", html: f2NamnHtml });
-  return all;
+    return all;
 } }
 const F2_EXAKT = ["matt", "ing", "boxA", "win", "rum"];
 /* sidorna med vänsterpanelen: från showroomet och framåt, utom sammanfattning och kund */
@@ -13958,7 +13985,7 @@ if (typeof escBar252 === "function") { const _eb = escBar252; escBar252 = functi
   try { const d = o && o.d, ui = d && d.ui;
     if (f2On() && ui && ui.kind === "stall" && d.drawing && !(ui.f2 && ui.f2.gen)) {
       const ms = Object.values(d.drawing.walls || {}).flat();
-      ui.f2 = Object.assign({}, ui.f2, { n: ms.filter(m => m.t === "box").length, rum: ms.filter(m => m.t === "room").map(m => m.name).filter(Boolean), gen: true, andrat: true, exakt: false, valt: true, seenShow: 0 });
+      ui.f2 = Object.assign({}, ui.f2, { n: ms.filter(m => m.t === "box").length, rum: ms.filter(m => m.t === "room").map(m => m.name).filter(Boolean), gen: true, andrat: true, exakt: false, valt: true, seenShow: 0, gen0: "okand" });
       ui.q255 = Object.assign({}, ui.q255, { f2: 1 }); ui.introX = true; ui.view = "iso";
       const i = wizPages().findIndex(p => p.key === "f2show"); if (i >= 0) o.step = i;
     } } catch (_) {}
@@ -15352,7 +15379,7 @@ setInterval(() => { try {
   if (f2Forst("f2Puls")) { const c = document.getElementById("cfgcanvas"); if (f2ShowSynlig() && c.classList.contains("v-plan") && c.querySelector("svg.pretty .rs-h,svg.pretty .f2-dhand")) {
       f2Sett("f2Puls"); f2PulsT = Date.now(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { c.classList.add("f2-puls"); setTimeout(() => c.classList.remove("f2-puls"), 3600) } } return }
   if (Date.now() - f2PulsT < 4200) return;
-  if (f2Forst("f2VaxelSett") && f2ShowSynlig() && !document.querySelector(".f2v-coach")) { const vx = document.querySelector(".f2v-top .f2v-vx"); if (vx && vx.offsetParent !== null) { f2Sett("f2VaxelSett"); f2VaxelCoach(vx) } }
+  if (f2Forst("f2VaxelSett") && f2ShowSynlig() && !document.querySelector(".f2v-coach") && (wizPages()[S.wizStep] || {}).key === "f2show") { const vx = document.querySelector(".f2v-top .f2v-vx"); if (vx && vx.offsetParent !== null) { f2Sett("f2VaxelSett"); f2VaxelCoach(vx) } }
 } catch (_) {} }, 900);
 function f2VaxelCoach(vx) { const ex = f2Vag() === "exakt", r = vx.getBoundingClientRect(), d = document.createElement("div");
   d.className = "f2v-coach"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Du ritar " + (ex ? "Exakt" : "Enkelt"));
@@ -15366,6 +15393,85 @@ function f2VaxelCoach(vx) { const ex = f2Vag() === "exakt", r = vx.getBoundingCl
   d.__klick = b => { stang(); if (b.dataset.f2coach === "byt") f2SetVag(ex ? "enkelt" : "exakt", "coach") };
   setTimeout(() => { try { d.querySelector(".f2v-cok").focus({ preventScroll: true }) } catch (_) {} }, 60); f2Track("Rita: växeln förklarad", {}) }
 addEventListener("click", e => { const b = e.target.closest && e.target.closest(".f2v-coach [data-f2coach]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const d = b.closest(".f2v-coach"); if (d && d.__klick) d.__klick(b) }, true);
+
+/* ===== Exakt: Innan du skickar (Carl 15/12) =====
+   När showroomet ritar stallet sparas en bild av förslaget (D.ui.f2.gen0). På sista sidan jämförs ritningen med den:
+   det kunden har ändrat, det kunden har sagt stämmer (Det stämmer) och det kunden inte har tittat på. Samma lista går med i mejlet. */
+function f2Bild(dr) { try { const r = v => Math.round((+v || 0) / 20), L = layout(dr);
+  const ytor = L.filter(o => o.m && (o.m.t === "box" || o.m.t === "room"));
+  return { boxar: ytor.filter(o => o.m.t === "box").map(o => [o.k, r(inW246(dr, o.m)), r(o.m.d)]),
+    dorr: ytor.filter(o => o.m.t === "box").map(o => o.m.dir || ""),
+    ingang: doors(dr).map(d => [d.k, r(d.p), r(d.w)]),
+    fonster: [wins(dr).map(w => [w.k || "", r(w.p), r(w.w), w.box || ""]), ytor.map(o => o.m.win ? 1 : 0)],
+    rum: ytor.filter(o => o.m.t === "room").map(o => [o.m.name || "", o.k, ytor.filter(x => x.m.t === "room" && x.k === o.k).indexOf(o), r(o.m.w)]) } } catch (_) { return null } }
+/* fönstren följer sin box när boxen ändras. Bara när kunden själv flyttar eller tar bort ett fönster (och boxarna står kvar) räknas fönstren som ändrade. */
+let f2FonsterFore = null;
+const f2FonsterSig = () => { try { const b = f2Bild(D.drawing); return b ? [JSON.stringify(b.fonster), JSON.stringify(b.boxar) + JSON.stringify(b.rum)] : null } catch (_) { return null } };
+const f2FonsterKoll = () => { const f = f2FonsterFore; f2FonsterFore = null; if (!f) return; setTimeout(() => { try { const n = f2FonsterSig(); if (n && n[0] !== f[0] && n[1] === f[1]) { const st = f2St(); st.rort = Object.assign({}, st.rort, { fonster: true }); saveD() } } catch (_) {} }, 80) };
+addEventListener("pointerdown", e => { if (!f2On() || !D.drawing || !(e.target.closest && e.target.closest("#cfgcanvas"))) return; f2FonsterFore = f2FonsterSig() }, true);
+addEventListener("pointerup", () => f2FonsterKoll(), true);
+addEventListener("keydown", e => { if ((e.key === "Delete" || e.key === "Backspace") && f2On() && D.drawing && !(e.target.closest && e.target.closest("input,textarea"))) { f2FonsterFore = f2FonsterSig(); f2FonsterKoll() } }, true);
+{ const _g2 = f2Gen; f2Gen = function () { const r = _g2.apply(this, arguments);
+  try { const f = f2St(); f.gen0 = null; f.bekr = {}; f.rort = {}; setTimeout(() => { try { if (D.drawing && !f2St().gen0) { f2St().gen0 = f2Bild(D.drawing); saveD() } } catch (_) {} }, 0) } catch (_) {} return r } }
+const F2K_IK = { matt: "M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2", boxar: "M3 5h18v15H3zM12 9v7M8.5 12.5h7", dorr: "M4 12h16M14 6l6 6-6 6M4 6v12",
+  ingang: "M6 21V4h12v17M3 21h18M14.5 12.5h.01", fonster: "M4 4h16v16H4zM12 4v16M4 12h16", rum: "M3 10.5L12 4l9 6.5V20H3zM9 20v-6h6v6" };
+function f2KollaLista() { const dr = D.drawing; if (!dr) return [];
+  const f = f2St(), g0 = f.gen0, okand = !g0 || g0 === "okand", nu = f2Bild(dr) || {}, b = f.bekr || {}, k = f2Kund();
+  const andr = key => !okand && JSON.stringify(nu[key]) !== JSON.stringify(g0[key]);
+  const L = layout(dr), bx = L.filter(o => o.m.t === "box"), rum = L.filter(o => o.m.t === "room");
+  const storl = [...new Set(bx.map(o => `${mm(Math.round(inW246(dr, o.m) / 10) * 10)} × ${mm(Math.round((+o.m.d || 0) / 10) * 10)}`))];
+  const { opt, nh } = f2DorrLage(), verb = opt ? "glider" : "öppnas", dtxt = !bx.length ? "" : nh === bx.length ? `Alla ${opt ? "skjutdörrar" : "dörrar"} ${verb} åt höger.` : nh === 0 ? `Alla ${opt ? "skjutdörrar" : "dörrar"} ${verb} åt vänster.` : `${bx.length - nh} ${verb} åt vänster, ${nh} åt höger.`;
+  const ds = doors(dr), dnamn = d => (+d.w < 1100 ? "Enkeldörr" : +d.w < 2300 ? "Pardörr" : "Port") + " på " + (F2_VAGGNAMN[d.k] || "").toLowerCase();
+  const nf = wins(dr).length + L.filter(o => o.m.win).length, harMatt = !!(k.L && k.B);
+  const lista = [
+    { k: "matt", t: "Stallets mått", txt: harMatt ? `${mm(f2Tal(k.L))} × ${mm(f2Tal(k.B))} mm` : "Inte ifyllt. Skriv dem längre ner på sidan om du vet dem.", andrat: harMatt, visa: "Skriv in" },
+    bx.length && { k: "boxar", t: "Boxarnas storlek", txt: `${bx.length} ${bx.length === 1 ? "box" : "boxar"}, ` + (storl.length === 1 ? `${storl[0]} mm` : (() => { const b = bx.map(o => Math.round(inW246(dr, o.m) / 10) * 10), lo = Math.min(...b), hi = Math.max(...b); return lo === hi ? `${mm(lo)} mm breda` : `${mm(lo)} till ${mm(hi)} mm breda` })()), andrat: andr("boxar") },
+    bx.length && { k: "dorr", t: "Dörrarnas håll", txt: dtxt, andrat: andr("dorr") || (okand && !!D.ui.doorTouched) },
+    ds.length && { k: "ingang", t: ds.length === 1 ? "Ingången" : "Ingångarna", txt: ds.length === 1 ? dnamn(ds[0]) + "." : `${ds.length} ingångar.`, andrat: andr("ingang") },
+    { k: "fonster", t: "Fönster", txt: nf ? `${nf} fönster, där showroomet satte dem.` : "Inga fönster.", andrat: !!(f.rort && f.rort.fonster) },
+    (rum.length || (g0 && g0 !== "okand" && g0.rum && g0.rum.length)) && { k: "rum", t: "Rum", txt: rum.length ? rum.map(o => o.m.name).join(", ") + "." : "Inga rum.", andrat: andr("rum") }
+  ].filter(Boolean);
+  lista.forEach(x => { x.lage = x.andrat ? "andrat" : b[x.k] ? "ok" : "kvar"; if (x.k === "fonster" && x.lage !== "kvar") x.txt = nf ? `${nf} fönster.` : "Inga fönster." });
+  return lista }
+function f2KollaHtml() { try { if (f2Vag() !== "exakt" || !D.drawing) return "";
+  const lista = f2KollaLista(); if (!lista.length) return ""; const ik = (d, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${d}"/></svg>`, bock = "M5 12.5l4.5 4.5L19 7.5", e = f2Esc;
+  const klara = lista.filter(x => x.lage !== "kvar").length, andrade = lista.filter(x => x.lage === "andrat");
+  const rader = lista.filter(x => x.lage !== "andrat").map(x => x.lage === "ok"
+    ? `<div class="f2kl-r ok"><span class="f2kl-i">${ik(bock, 16)}</span><span class="f2kl-t"><b>${e(x.t)}</b><span>${e(x.txt)}</span></span><span class="f2kl-okt">Det stämmer</span><button type="button" class="f2kl-angra" data-f2kolla="angra" data-k="${x.k}">Ångra</button></div>`
+    : `<div class="f2kl-r"><span class="f2kl-i">${ik(F2K_IK[x.k], 16)}</span><span class="f2kl-t"><b>${e(x.t)}</b><span>${e(x.txt)}</span></span><span class="f2kl-k"><button type="button" class="f2kl-ja" data-f2kolla="ok" data-k="${x.k}" aria-label="${e(x.t)}: det stämmer">${ik(bock, 15)}Det stämmer</button><button type="button" class="f2kl-visa" data-f2kolla="visa" data-k="${x.k}" aria-label="${e(x.t)}: ${x.visa || "visa i ritningen"}">${x.visa || "Visa"}${ik("M5 12h13M13 6l6 6-6 6", 15)}</button></span></div>`).join("");
+  const gron = andrade.length ? `<div class="f2kl-r andrat"><span class="f2kl-i">${ik(bock, 16)}</span><span class="f2kl-t"><b>Ändrat av dig</b><span>${e((t => t.charAt(0).toUpperCase() + t.slice(1))(f2KollaLista.join(andrade.map(x => x.t.toLowerCase()))))}</span></span></div>` : "";
+  const allaKlara = klara === lista.length;
+  return `<div class="f2kl${allaKlara ? " klar" : ""}" role="region" aria-labelledby="f2kl-h"><div class="f2kl-top"><h3 id="f2kl-h">${allaKlara ? "Allt är genomgånget" : "Innan du skickar"}</h3><span class="f2kl-n">${klara} av ${lista.length} klara</span></div>
+    <p class="f2kl-p">${allaKlara ? "Tack! Du har tittat på allt som avgör ritningen. Säljaren ser exakt vad du har bestämt." : "Showroomet har föreslagit det här. Stämmer det, eller vill du titta på det?"}</p>${rader}${gron}
+    <p class="f2kl-f">${ik("M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z", 17)}<span>Frivilligt: <button type="button" class="f2kl-l" data-wjump="p-stolpe">Stolpar, dekor och tillval</button>. Eller skicka som det är, säljaren går igenom resten med dig.</span></p></div>` } catch (_) { return "" } }
+f2KollaLista.join = a => a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " och " + a[a.length - 1];
+function f2KollaOmrita() { const el = document.getElementById("q-f2-kolla"); if (el) el.innerHTML = f2KollaHtml() }
+function f2TillShow(oppna, text) { const PG = wizPages(), i = PG.findIndex(p => p.key === "f2show"); if (i < 0) return;
+  D.ui.view = "plan"; D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); renderWiz.dir = -1; S.wizStep = i; try { saveD() } catch (_) {} renderWiz();
+  setTimeout(() => { try { if (oppna) oppna() } catch (_) {} try { toast(text || "Klart? Tryck på Skicka in ritningen så kommer du tillbaka.") } catch (_) {} }, 350) }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2kolla]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  const k = b.dataset.k, f = f2St(), a = b.dataset.f2kolla; f.bekr = f.bekr || {};
+  if (a === "ok") { f.bekr[k] = Date.now(); try { saveD() } catch (_) {} f2KollaOmrita(); f2Track("Rita: innan du skickar", { k, val: "stammer" });
+    setTimeout(() => { const n = document.querySelector("#q-f2-kolla .f2kl-ja") || document.querySelector("#q-f2-kolla h3"); if (n) { if (n.tagName === "H3") n.setAttribute("tabindex", "-1"); n.focus({ preventScroll: true }) } }, 30); return }
+  if (a === "angra") { delete f.bekr[k]; try { saveD() } catch (_) {} f2KollaOmrita(); return }
+  if (a !== "visa") return; f2Track("Rita: innan du skickar", { k, val: "visa" }); const dr = D.drawing, L = layout(dr);
+  if (k === "matt") { const i = document.querySelector('#wiz [data-f2k="L"]'); if (i) { i.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => i.focus({ preventScroll: true }), 300) } return }
+  if (k === "boxar") { const o = L.find(o => o.m.t === "box"); f2TillShow(() => o && f2KortOppna(o.m.id), "Tryck på en box för att ändra storleken. Klart? Tryck på Skicka in ritningen."); return }
+  if (k === "dorr") { const o = L.find(o => o.m.t === "box"); f2TillShow(() => o && f2KortOppna(o.m.id), "Välj åt vilket håll dörren går, box för box. Klart? Tryck på Skicka in ritningen."); return }
+  if (k === "ingang") { const d = doors(dr)[0]; f2TillShow(() => d && f2KortOppna(d.id, "dorr"), "Flytta eller ändra ingången. Klart? Tryck på Skicka in ritningen."); return }
+  if (k === "rum") { const o = L.find(o => o.m.t === "room"); f2TillShow(() => o && f2KortOppna(o.m.id, "rum"), "Tryck på ett rum för att ändra det. Klart? Tryck på Skicka in ritningen."); return }
+  if (k === "fonster") { f2TillShow(null, "Dra ett fönster längs väggen för att flytta det. Klart? Tryck på Skicka in ritningen."); return } }, true);
+/* mejlet till Myrby i Exakt: vad kunden har ändrat, bekräftat och inte tittat på */
+{ const _pl4 = publicLines; publicLines = function (d) { const L = _pl4.apply(this, arguments);
+  try { if (!F2_VISNING || !d || !d.ui || d.ui.f2vag !== "exakt" || d !== D) return L; const i = L.findIndex(x => x[0] === "Stäm av"); const lista = f2KollaLista(); if (!lista.length) return L;
+    const namn = l => f2KollaLista.join(l.map(x => x.t.toLowerCase())), an = lista.filter(x => x.lage === "andrat"), ok = lista.filter(x => x.lage === "ok"), kv = lista.filter(x => x.lage === "kvar");
+    const rows = []; if (an.length) rows.push(["Ändrat av kunden", namn(an)]); if (ok.length) rows.push(["Bekräftat av kunden", namn(ok) + " (kunden har sagt att förslaget stämmer)"]);
+    rows.push(["Stäm av", kv.length ? kv.map(x => `${x.t}: ${x.txt.replace(/\.$/, "")}`).join(". ") + ". Förslag från showroomet, kunden har inte tittat på dem." : "Inget. Kunden har gått igenom allt."]);
+    if (i >= 0) L.splice(i, 1, ...rows); else { const j = L.findIndex(x => x[0] === "Ritad i"); L.splice(j >= 0 ? j + 1 : 0, 0, ...rows) } } catch (_) {} return L } }
+/* kortet står direkt under Det här skickar du, före namnet */
+if (typeof sendCard252 === "function") { const _sc = sendCard252; sendCard252 = function () { const h = _sc.apply(this, arguments); try { if (f2On() && F2_VISNING && f2Vag() === "exakt") { const c = f2KollaHtml(); if (c) return h + `<div id="q-f2-kolla">${c}</div>` } } catch (_) {} return h } }
+/* förklaringen av växeln hör till showroomet: byter kunden sida stängs den */
+setInterval(() => { try { const c = document.querySelector(".f2v-coach"); if (c && (wizPages()[S.wizStep] || {}).key !== "f2show") c.remove() } catch (_) {} }, 500);
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
