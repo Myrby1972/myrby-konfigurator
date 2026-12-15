@@ -13709,11 +13709,12 @@ document.addEventListener("click", e => {
     const rows = [["#", "Kundens svar"], ["Antal boxar", n + " st"], ["Önskade rum", q.rum.length ? q.rum.join(", ") : "Inga extra rum"]];
     if (n > 1 && !q.exakt) rows.push(["Stallets form", F2_FORM_MYRBY[f2Form(n, q.form)] || f2FormNamn(f2Form(n, q.form))]);
     if (hus) rows.push(["Byggnaden", hus]);
-    const k = q.kund; if (k) { if (k.vet) rows.push(["Kundens mått", "Vet inte än"]); else if (k.L || k.B) rows.push(["Kundens mått", k.ute ? `${k.L || "?"} × ${k.B || "?"} mm mätt på utsidan. Ritat som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan, med ${F2_VAGG / 10} cm vägg antagen. Stäm av väggtjockleken.` : `${k.L || "?"} × ${k.B || "?"} mm (ungefär, på insidan)`]);
+    const k = q.kund; if (k) { if (k.vet) rows.push(["Kundens mått", "Vet inte än"]); else if (k.L || k.B) rows.push(["Kundens mått", k.ute ? `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm mätt på utsidan. Ritat som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan, med ${F2_VAGG / 10} cm vägg antagen. Stäm av väggtjockleken.` : `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm (ungefär, på insidan)`]);
       if (k.sp && k.sp.length) rows.push(["Speciellt", k.sp.map(x => (F2_SPEC.find(y => y[0] === x) || [x, x])[1]).join(", ")]);
       if (k.txt && k.txt.trim()) rows.push(["Kunden skriver", k.txt.trim()]) }
-    if (F2_VISNING && q.andrat && !q.exakt) rows.push(["Placering", "Kunden har själv placerat boxar, rum och ingångar i ritningen. Ordningen är kundens önskemål, måtten är inte exakta."]);
-    rows.push(["Mått", F2_VISNING && !q.exakt ? "Bilden är ett förslag från showrummet. Ta fram exakta mått tillsammans med kunden." : q.exakt ? "Kunden har ritat efter egna mått" : q.andrat ? "Förslag från verktyget som kunden har byggt om. Stäm av mått och placering med kunden." : "Förslag från verktyget, inte uppmätt. Stäm av mått och placering med kunden."]);
+    const km = k && !k.vet && f2MattTal(k.L) && f2MattTal(k.B) && d.drawing;
+    if (F2_VISNING && q.andrat && !q.exakt) rows.push(["Placering", km ? "Kunden har själv placerat boxar, rum och ingångar i ritningen. Ordningen är kundens önskemål." : "Kunden har själv placerat boxar, rum och ingångar i ritningen. Ordningen är kundens önskemål, måtten är inte exakta."]);
+    rows.push(["Mått", F2_VISNING && km ? `Stallet är ritat i kundens mått, ${mm(+d.drawing.L)} × ${mm(+d.drawing.W)} mm på insidan. Boxarnas och rummens mått är showroomets förslag där kunden inte har ändrat dem.` : F2_VISNING && !q.exakt ? "Bilden är ett förslag från showrummet. Ta fram exakta mått tillsammans med kunden." : q.exakt ? "Kunden har ritat efter egna mått" : q.andrat ? "Förslag från verktyget som kunden har byggt om. Stäm av mått och placering med kunden." : "Förslag från verktyget, inte uppmätt. Stäm av mått och placering med kunden."]);
     const i = L.findIndex(x => x[0] === "#" && x[1] === "Stallinredning"); if (i >= 0) L.splice(i, 0, ...rows); else L.push(...rows) } catch (_) {}
   return L } }
 
@@ -15434,7 +15435,7 @@ function f2KollaLista() { const dr = D.drawing; if (!dr) return [];
   const storl = [...new Set(bx.map(o => `${mm(Math.round(inW246(dr, o.m) / 10) * 10)} × ${mm(Math.round((+o.m.d || 0) / 10) * 10)}`))];
   const { opt, nh } = f2DorrLage(), verb = opt ? "glider" : "öppnas", dtxt = !bx.length ? "" : nh === bx.length ? `Alla ${opt ? "skjutdörrar" : "dörrar"} ${verb} åt höger.` : nh === 0 ? `Alla ${opt ? "skjutdörrar" : "dörrar"} ${verb} åt vänster.` : `${bx.length - nh} ${verb} åt vänster, ${nh} åt höger.`;
   const ds = doors(dr), dnamn = d => (+d.w < 1100 ? "Enkeldörr" : +d.w < 2300 ? "Pardörr" : "Port") + " på " + (F2_VAGGNAMN[d.k] || "").toLowerCase();
-  const nf = wins(dr).length + L.filter(o => o.m.win).length, harMatt = !!(k.L && k.B);
+  const nf = Math.max(wins(dr).length, L.filter(o => o.m.win).length), harMatt = !!(k.L && k.B);
   const lista = [
     { k: "matt", t: "Stallets mått", txt: harMatt ? `${mm(f2Tal(k.L))} × ${mm(f2Tal(k.B))} mm${k.ute ? ", mätt på utsidan" : ""}` : "Inte ifyllt. Skriv dem längre ner på sidan om du vet dem.", andrat: harMatt, visa: "Skriv in" },
     bx.length && { k: "boxar", t: "Boxarnas storlek", txt: `${bx.length} ${bx.length === 1 ? "box" : "boxar"}, ` + (storl.length === 1 ? `${storl[0]} mm` : (() => { const b = bx.map(o => Math.round(inW246(dr, o.m) / 10) * 10), lo = Math.min(...b), hi = Math.max(...b); return lo === hi ? `${mm(lo)} mm breda` : `${mm(lo)} till ${mm(hi)} mm breda` })()), andrat: andr("boxar") },
@@ -15475,7 +15476,7 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
   if (k === "fonster") { f2TillShow(null, "Dra ett fönster längs väggen för att flytta det. Klart? Tryck på Skicka in ritningen."); return } }, true);
 /* mejlet till Myrby i Exakt: vad kunden har ändrat, bekräftat och inte tittat på */
 { const _pl4 = publicLines; publicLines = function (d) { const L = _pl4.apply(this, arguments);
-  try { if (!F2_VISNING || !d || !d.ui || d.ui.f2vag !== "exakt" || d !== D) return L; const i = L.findIndex(x => x[0] === "Stäm av"); const lista = f2KollaLista(); if (!lista.length) return L;
+  try { if (!F2_VISNING || !d || !d.ui || d.ui.f2vag !== "exakt" || !D || !D.ui || D.ui.f2vag !== "exakt" || (d !== D && d.source !== "myrby.com")) return L; const i = L.findIndex(x => x[0] === "Stäm av"); const lista = f2KollaLista(); if (!lista.length) return L;
     const namn = l => f2KollaLista.join(l.map(x => x.t.toLowerCase())), an = lista.filter(x => x.lage === "andrat"), ok = lista.filter(x => x.lage === "ok"), kv = lista.filter(x => x.lage === "kvar");
     const rows = []; if (an.length) rows.push(["Ändrat av kunden", namn(an)]); if (ok.length) rows.push(["Bekräftat av kunden", namn(ok) + " (kunden har sagt att förslaget stämmer)"]);
     rows.push(["Stäm av", kv.length ? kv.map(x => `${x.t}: ${x.txt.replace(/\.$/, "")}`).join(". ") + ". Förslag från showroomet, kunden har inte tittat på dem." : "Inget. Kunden har gått igenom allt."]);
