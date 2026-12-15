@@ -15376,23 +15376,24 @@ function f2ShowSynlig() { const c = document.getElementById("cfgcanvas"); return
 let f2PulsT = 0;
 setInterval(() => { try {
   if (!f2On() || !F2_VISNING) return;
-  if (f2Forst("f2Puls")) { const c = document.getElementById("cfgcanvas"); if (f2ShowSynlig() && c.classList.contains("v-plan") && c.querySelector("svg.pretty .rs-h,svg.pretty .f2-dhand")) {
-      f2Sett("f2Puls"); f2PulsT = Date.now(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { c.classList.add("f2-puls"); setTimeout(() => c.classList.remove("f2-puls"), 3600) } } return }
-  if (Date.now() - f2PulsT < 4200) return;
+  const annanCoach = [...document.querySelectorAll(".f2-coach,.f2-coach-ok")].some(x => x.offsetParent !== null);
+  if (f2Forst("f2Puls") && !annanCoach) { const c = document.getElementById("cfgcanvas"); if (f2ShowSynlig() && c.classList.contains("v-plan") && c.querySelector("svg.pretty .rs-h,svg.pretty .f2-dhand")) {
+      f2Sett("f2Puls"); f2PulsT = Date.now(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { c.classList.add("f2-puls"); setTimeout(() => c.classList.remove("f2-puls"), 3600) } return } }
+  if (Date.now() - f2PulsT < 4200 || annanCoach) return;
   if (f2Forst("f2VaxelSett") && f2ShowSynlig() && !document.querySelector(".f2v-coach") && (wizPages()[S.wizStep] || {}).key === "f2show") { const vx = document.querySelector(".f2v-top .f2v-vx"); if (vx && vx.offsetParent !== null) { f2Sett("f2VaxelSett"); f2VaxelCoach(vx) } }
 } catch (_) {} }, 900);
 function f2VaxelCoach(vx) { const ex = f2Vag() === "exakt", r = vx.getBoundingClientRect(), d = document.createElement("div");
   d.className = "f2v-coach"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Du ritar " + (ex ? "Exakt" : "Enkelt"));
   d.innerHTML = `<span class="f2v-cpil" aria-hidden="true"></span><b>Du ritar ${ex ? "Exakt" : "Enkelt"}</b><p>${ex ? "Stallets mått står överst i Dina val. Vill du hellre rita utan mått? Tryck på <b>Enkelt</b>, så finns ritningen kvar." : "Inga mått behövs. Har du stallets mått? Tryck på <b>Exakt</b>, så finns ritningen kvar och du kan skriva in dem."}</p>
-    <div><button type="button" class="f2v-cok" data-f2coach="ok">Uppfattat</button><button type="button" class="f2v-cbyt" data-f2coach="byt">Byt till ${ex ? "Enkelt" : "Exakt"}</button></div>`;
+    <div><button type="button" class="f2v-cok" data-f2vcoach="ok">Uppfattat</button><button type="button" class="f2v-cbyt" data-f2vcoach="byt">Byt till ${ex ? "Enkelt" : "Exakt"}</button></div>`;
   document.body.appendChild(d); const W = Math.min(380, innerWidth - 24), x = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2));
   Object.assign(d.style, { left: x + "px", top: (r.bottom + 12) + "px", width: W + "px" }); d.querySelector(".f2v-cpil").style.left = (r.left + r.width / 2 - x - 9) + "px";
   const stang = () => { d.remove(); removeEventListener("pointerdown", ute, true); removeEventListener("keydown", esc, true) };
   const ute = e => { if (!d.contains(e.target)) stang() }, esc = e => { if (e.key === "Escape") stang() };
   setTimeout(() => { addEventListener("pointerdown", ute, true); addEventListener("keydown", esc, true) }, 50);
-  d.__klick = b => { stang(); if (b.dataset.f2coach === "byt") f2SetVag(ex ? "enkelt" : "exakt", "coach") };
+  d.__klick = b => { stang(); if (b.dataset.f2vcoach === "byt") f2SetVag(ex ? "enkelt" : "exakt", "coach") };
   setTimeout(() => { try { d.querySelector(".f2v-cok").focus({ preventScroll: true }) } catch (_) {} }, 60); f2Track("Rita: växeln förklarad", {}) }
-addEventListener("click", e => { const b = e.target.closest && e.target.closest(".f2v-coach [data-f2coach]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const d = b.closest(".f2v-coach"); if (d && d.__klick) d.__klick(b) }, true);
+addEventListener("click", e => { const b = e.target.closest && e.target.closest(".f2v-coach [data-f2vcoach]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const d = b.closest(".f2v-coach"); if (d && d.__klick) d.__klick(b) }, true);
 
 /* ===== Exakt: Innan du skickar (Carl 15/12) =====
    När showroomet ritar stallet sparas en bild av förslaget (D.ui.f2.gen0). På sista sidan jämförs ritningen med den:
