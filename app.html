@@ -13265,6 +13265,36 @@ body.f2.f2railpg .f2v-top{display:flex}
 .f2p.rail .f2p-fr{font-size:14.5px;margin:10px 0 6px}
 @media (max-width:600px){.f2p-val{grid-template-columns:1fr}.f2p-mt input{width:118px}.f2p-mt .plus{padding-bottom:11px}}
 .f2p.rail{padding:12px}.f2p.rail>svg{display:none}.f2p.rail .f2p-k{gap:6px}
+/* Fönster (Carl 15/12, tavla 3): tryck, dra, kort, kryss och knappen Fönster */
+body.f2.f2-vis #cfgcanvas.v-plan>svg.pretty [data-wwin],body.f2.f2-vis #cfgcanvas.v-plan>svg.pretty [data-wwin] *{pointer-events:auto;cursor:grab}
+body.f2.f2-vis #cfgcanvas.v-plan>svg.pretty [data-wwin]:hover line:nth-of-type(2){stroke:#d8b257}
+#cfgcanvas [data-wwin].f2-kortvald line:nth-of-type(1){stroke:#f6e7bf}
+#cfgcanvas [data-wwin].f2-kortvald line:nth-of-type(2){stroke:#d8b257}
+#cfgcanvas [data-wwin].f2-kortvald line:nth-of-type(3){stroke:#8a6d2f}
+#cfgcanvas svg.pretty .f2-fonx{pointer-events:all;cursor:pointer;outline:none}
+#cfgcanvas svg.pretty .f2-fonx .f2-bx-hit{fill:transparent;stroke:none}
+#cfgcanvas svg.pretty .f2-fonx .f2-bx-ring{fill:#fff;opacity:.95;filter:drop-shadow(0 2px 4px rgba(120,20,15,.35))}
+#cfgcanvas svg.pretty .f2-fonx .f2-bx{fill:#c62f24;transition:fill .15s}
+#cfgcanvas svg.pretty .f2-fonx .f2-bx-x{stroke:#fff;fill:none;stroke-linecap:round}
+#cfgcanvas svg.pretty .f2-fonx:hover .f2-bx,#cfgcanvas svg.pretty .f2-fonx:focus-visible .f2-bx{fill:#9e1e16}
+#cfgcanvas svg.pretty .f2-fonx:focus-visible .f2-bx-ring{stroke:#23412a;stroke-width:3px;vector-effect:non-scaling-stroke}
+.f2-sek[data-f2sek=fonster] .f2-fonic{background:#eef2ea;display:grid;place-items:center}
+.f2-sek[data-f2sek=fonster] .f2-fonic svg{width:70%;height:70%;fill:none;stroke:#23412a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.f2-sek[data-f2sek=fonster] .f2-fonic svg .gl{stroke:#6fa3b8;stroke-width:2.6}
+.f2-fontips{margin:10px 2px 2px;font-size:13.5px;line-height:1.4;color:#d7dccf}
+#wiz .f2-fonbtn[aria-pressed=true]{background:#23412a;color:#fff;box-shadow:0 0 0 3px #d8b257}
+#wiz .f2-fonbtn[aria-pressed=true] i{background:#d8b257}
+#wiz .f2-fonbtn[aria-pressed=true] small{color:#e9cf8f}
+#cfgcanvas>.f2-fonrad{position:absolute;left:14px;top:14px;z-index:8;display:flex;align-items:center;gap:10px;max-width:calc(100% - 28px);margin:0;padding:7px 10px 7px 8px;border-radius:999px;background:#23412a;color:#fff;font-size:.86rem;box-shadow:0 8px 20px rgba(20,40,25,.22)}
+#cfgcanvas>.f2-fonrad i{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:#d8b257;color:#1b2e20}
+#cfgcanvas>.f2-fonrad button{min-height:32px;padding:0 6px;border:0;background:none;color:#f3ecdd;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#cfgcanvas>.f2-fonrad button:focus-visible{outline:2px solid #d8b257;outline-offset:2px;border-radius:6px}
+body.f2-fonlage #cfgcanvas>.f2-exempel{display:none!important}
+body.f2-fonlage #cfgcanvas.v-plan{cursor:crosshair}
+body.f2-fonlage #cfgcanvas.v-plan>svg.pretty *{cursor:crosshair!important}
+#cfgcanvas svg.pretty .f2-fonprev-b{stroke:#f6e7bf;stroke-width:330;stroke-dasharray:120 80}
+#cfgcanvas svg.pretty .f2-fonprev-g{stroke:#d8b257;stroke-width:150;opacity:.9}
+#cfgcanvas svg.pretty .f2-fonprev.krock .f2-fonprev-b{stroke:#f3d3cf}#cfgcanvas svg.pretty .f2-fonprev.krock .f2-fonprev-g{stroke:#c62f24}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -14912,12 +14942,12 @@ function f2Restbit(dr) {
    Eget mått, dörrens håll och Ta bort. Inget stoppar: mått utanför frontens standard får samma lugna rad som i ritningen.
    Allt går att ångra. Klar, Esc eller ett tryck på tom yta stänger kortet. */
 const F2_BOXMATT = [3000, 3500, 4000];
-function f2KortBox() { try { const id = D.ui && D.ui.f2kort; if (!id || D.ui.f2kortT === "dorr" || !D.drawing || D.ui.view !== "plan") return null;
+function f2KortBox() { try { const id = D.ui && D.ui.f2kort; if (!id || D.ui.f2kortT === "dorr" || D.ui.f2kortT === "fon" || !D.drawing || D.ui.view !== "plan") return null;
   const o = layout(D.drawing).find(o => o.m && o.m.id === id && o.m.t === "box" && (o.k === "N" || o.k === "S")); return o || null } catch (_) { return null } }
 function f2KortOppna(id, typ) { D.ui.f2kort = id; D.ui.f2kortT = typ || "box"; document.body.classList.add("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera();
   f2Track("Rita: boxkort", {}) }
 function f2KortStang() { if (!D.ui.f2kort) return; D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera() }
-function f2KortMarkera() { const id = D.ui && D.ui.f2kort, t = D.ui && D.ui.f2kortT, sel = !id ? "" : t === "dorr" ? `#cfgcanvas .f2-dhand[data-door="${id}"]` : t === "rum" ? f2RumSel() : `#cfgcanvas [data-bmove$="|${id}"]`;
+function f2KortMarkera() { const id = D.ui && D.ui.f2kort, t = D.ui && D.ui.f2kortT, sel = !id ? "" : t === "dorr" ? `#cfgcanvas .f2-dhand[data-door="${id}"]` : t === "rum" ? f2RumSel() : t === "fon" ? f2FonSel() : `#cfgcanvas [data-bmove$="|${id}"]`;
   document.querySelectorAll("#cfgcanvas .f2-kortvald").forEach(x => { if (!sel || !x.matches(sel)) x.classList.remove("f2-kortvald") }); if (sel) document.querySelectorAll(sel).forEach(x => x.classList.add("f2-kortvald")) }
 /* invändigt mått: bredden i raden räknas fram så att måttet innanför väggarna blir det kunden valde */
 function f2SattInre(dr, m, v) { for (let i = 0; i < 4; i++) { const d = v - inW246(dr, m); if (Math.abs(d) < 1) break; m.w = Math.round(+m.w + d) } }
@@ -14968,8 +14998,8 @@ document.addEventListener("keydown", e => { const el = e.target.closest && e.tar
   else if (e.key === "Escape" && D.ui && D.ui.f2kort && !(e.target.closest && e.target.closest("input,textarea"))) f2KortStang() }, true);
 document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2kbw],[data-f2kdw]"); if (el) f2KortInput(el) }, true);
 /* ett tryck på tom yta i ritningen, eller byte av vy, stänger kortet */
-addEventListener("pointerdown", e => { if (!D.ui || !D.ui.f2kort) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (c && !e.target.closest("[data-bmove],[data-mod],[data-rsedge],.f2-boxx,.f2-dhand,[data-drag],[data-door],button")) f2KortStang() }, true);
-try { new MutationObserver(() => { if (!D.ui || !D.ui.f2kort) return; if (D.ui.view !== "plan" || !(f2KortBox() || f2KortDorr() || f2KortRum())) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } else { f2KortMarkera(); f2DKortFolj() } }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+addEventListener("pointerdown", e => { if (!D.ui || !D.ui.f2kort) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (c && !e.target.closest("[data-bmove],[data-mod],[data-rsedge],.f2-boxx,.f2-dhand,[data-drag],[data-door],[data-wwin],.f2-fonx,button")) f2KortStang() }, true);
+try { new MutationObserver(() => { if (!D.ui || !D.ui.f2kort) return; if (D.ui.view !== "plan" || !(f2KortBox() || f2KortDorr() || f2KortRum() || f2KortFon())) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } else { f2KortMarkera(); f2DKortFolj() } }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 
 
 /* ================= Ingångskortet (Carl 14/12, tavla 10 i designskissen) =================
@@ -15764,6 +15794,150 @@ addEventListener("popstate", e => { const s = e.state; if (!s || !s.f2h || !f2On
       else { if (s.q === 0) { st.introSett = 0; st.steg = 0 } else { st.introSett = 1; st.steg = s.q } q255Render() } }
     else { if (q) q255Close(); const PG = wizPages(); S.wizStep = Math.max(0, Math.min(PG.length - 1, s.w)); renderWiz.dir = -1; renderWiz(); try { saveD() } catch (_) {} }
     f2Track("Rita: webbläsarens pilar", { till: f2HistNyckel(s) }) } catch (_) {} finally { setTimeout(() => { f2HistTyst = 0 }, 150) } });
+
+/* ===== Fönster (Carl 15/12, tavla 3 i designskissen) =====
+   Dina val får en rad Fönster med tre val: Ett per box (som förut), Inga fönster och Jag placerar själv.
+   I ritningen går ett fönster att trycka på: guldmarkering, ett kryss som tar bort det och fönsterkortet med bredd, flytta 500 mm och Ta bort.
+   Fönster går också att dra längs väggen, och knappen Fönster under ritningen lägger till ett där kunden trycker på en yttervägg.
+   Ändrar kunden ett fönster blir valet Egna: fönstren följer då inte längre boxarna (dr.winBox), utan står där kunden satte dem.
+   Läget sparas i dr.fonVal = "per" | "inga" | "egen". */
+const F2_FONMATT = [600, 1000, 1200], F2_FONSTEG = 500;
+function f2FonVal(dr) { dr = dr || D.drawing; if (!dr) return "per"; if (dr.fonVal) return dr.fonVal; return dr.winBox ? "per" : wins(dr).length ? "egen" : "inga" }
+function f2FonTxt(dr) { const v = f2FonVal(dr), n = wins(dr).length; return v === "inga" || !n ? "Inga fönster" : v === "per" ? `Ett per box, ${n} st` : `Egna, ${n} st` }
+/* fönstren blir kundens egna: de följer inte längre boxarna */
+function f2FonEgen(dr) { wins(dr).forEach(x => { delete x.box }); dr.winBox = false; dr.fonVal = "egen" }
+function f2FonOmrita() { try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { try { wizRefresh() } catch (_) {} } try { f2KortOmrita() } catch (_) {} }
+function f2FonAngra(snap) { D.drawing = JSON.parse(snap); const id = D.ui.f2kort; if (D.ui.f2kortT === "fon" && !wins(D.drawing).some(x => x.id === id)) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } f2FonOmrita() }
+function f2FonRort() { try { const st = f2St(); st.rort = Object.assign({}, st.rort, { fonster: true }); st.andrat = true } catch (_) {} }
+/* var fönstret sitter, i ord: "i box 3", "i spolspiltan" */
+function f2FonVar(dr, x) { try { const o = layout(dr).find(o => o.m && (o.m.t === "box" || o.m.t === "room") && o.k === x.k && +x.p >= o.start && +x.p <= o.start + (+o.m.w));
+  return !o ? "" : o.m.t === "box" ? `i box ${o.nr || ""}`.trim() : `i ${f2RumBest(o.m.name)}` } catch (_) { return "" } }
+function f2FonSatt(val) { const dr = D.drawing; if (!dr || f2FonVal(dr) === val) return; const snap = JSON.stringify(dr);
+  if (val === "per") { dr.wins = []; applyBoxWins(dr); S.winPulse = { ids: wins(dr).map(x => x.id), t: Date.now() } }
+  else if (val === "inga") { dr.wins = []; dr.winBox = false }
+  else { if (!wins(dr).length) applyBoxWins(dr); f2FonEgen(dr) }
+  dr.fonVal = val; f2FonRort(); if (D.ui.f2kortT === "fon") { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") }
+  f2FonOmrita();
+  toastAct174(val === "per" ? `Ett fönster i varje box, ${wins(dr).length} st.` : val === "inga" ? "Inga fönster i stallet." : "Tryck på ett fönster för att ändra det, eller på knappen Fönster för att lägga till.", "Ångra", () => f2FonAngra(snap));
+  f2Track("Rita: fönster", { val }) }
+/* Dina val: raden Fönster under Stallet */
+const F2_FONIC = { per: '<svg viewBox="0 0 40 28"><rect x="3" y="3" width="34" height="22" rx="1"/><path d="M14 3v22M26 3v22"/><path class="gl" d="M6 3h5M17 3h6M29 3h5"/></svg>',
+  inga: '<svg viewBox="0 0 40 28"><rect x="3" y="3" width="34" height="22" rx="1"/><path d="M14 3v22M26 3v22"/></svg>',
+  egen: '<svg viewBox="0 0 40 28"><rect x="3" y="3" width="34" height="22" rx="1"/><path d="M14 3v22M26 3v22"/><path class="gl" d="M29 3h5"/><path d="M20 10v8M16 14h8"/></svg>' };
+function f2FonRad() { const dr = D.drawing; if (!dr) return ""; const v = f2FonVal(dr);
+  const k = (val, t) => `<button type="button" class="f2-fr" data-f2fonval="${val}" aria-pressed="${v === val}"><span class="f2-fi f2-fonic" aria-hidden="true">${F2_FONIC[val]}</span><b>${t}</b></button>`;
+  return f2Rad("fonster", "Fönster", f2FonTxt(dr), `<div class="f2-frs">${k("per", "Ett per box")}${k("inga", "Inga fönster")}${k("egen", "Jag placerar själv")}</div>
+    <p class="f2-fontips">Tryck på ett fönster i ritningen för att ändra eller ta bort det. Du kan också dra det längs väggen.</p>`) }
+{ const _rr6 = f2RailHtml; f2RailHtml = function () { let h = _rr6.apply(this, arguments);
+  try { if (D.drawing && !D.ui.f2kort && h.includes('class="f2-stall') && !h.includes('data-f2sek="fonster"')) { const i = h.indexOf('class="f2-stall'), j = h.lastIndexOf("<div", i), slut = f2DivSlut(h, j); if (slut > 0) h = h.slice(0, slut) + f2FonRad() + h.slice(slut) } } catch (_) {} return h } }
+/* var en <div> slutar, med inre div:ar räknade */
+function f2DivSlut(h, a) { let d = 0, i = a; const re = /<div\b|<\/div>/g; re.lastIndex = a; let m; while ((m = re.exec(h))) { d += m[0] === "</div>" ? -1 : 1; if (d === 0) return m.index + 6 } return -1 }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fonval]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); f2FonSatt(b.dataset.f2fonval) }, true);
+
+/* fönsterkortet */
+function f2KortFon() { try { if (!D.ui || D.ui.f2kortT !== "fon" || !D.drawing || D.ui.view !== "plan") return null; const i = wins(D.drawing).findIndex(x => x.id === D.ui.f2kort); return i < 0 ? null : { x: wins(D.drawing)[i], i } } catch (_) { return null } }
+function f2FonSel() { const f = f2KortFon(); return f ? `#cfgcanvas [data-wwin="${f.i}"]` : "#f2-inget" }
+function f2FonLangd(dr, k) { return k === "N" || k === "S" ? +dr.L : +dr.W }
+function f2FKortHtml(f) { const dr = D.drawing, x = f.x, w = Math.round(+x.w || WIN_W), e = f2Esc;
+  const ik = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, ok = `<span class="f2k-bock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
+  const q = (n, t) => `<p class="f2k-q"><i>${n}</i><span>${t}</span></p>`, iB = F2_FONMATT.some(v => Math.abs(v - w) < 10), var_ = f2FonVar(dr, x);
+  const forst = winClamp(dr, x.k, +x.p - F2_FONSTEG, w) >= +x.p, sist = winClamp(dr, x.k, +x.p + F2_FONSTEG, w) <= +x.p;
+  return `<div class="f2rail-in f2k f2k-ny f2k-rum f2k-fon"><button type="button" class="f2k-bak" data-f2kort="stang">${ik("M15 5l-7 7 7 7")}Tillbaka till Dina val</button>
+    <div class="f2k-ark"><p class="f2k-du">Du har valt</p><h3 class="f2k-h">Fönster</h3><p class="f2k-sub">${e(F2_VAGGNAMN[x.k] || "")}${var_ ? " · " + e(var_) : ""} · ${mm(w)} mm brett</p>
+    ${q(1, "Hur brett ska fönstret vara?")}<div class="f2k-chips">${F2_FONMATT.map(v => { const on = Math.abs(v - w) < 10; return `<button type="button" class="f2k-chip" data-f2fb="${v}" aria-pressed="${on}"><b>${mm(v)}</b>${v === WIN_W ? "<small>Vanligast</small>" : ""}${on ? ok : ""}</button>` }).join("")}</div>
+    <div class="f2k-egen"><label class="f2k-in"><span class="f2k-sr">Eget mått för fönstrets bredd i millimeter</span><input type="text" inputmode="numeric" data-f2fbw value="${iB ? "" : mm(w)}" placeholder="Annat mått, t.ex. 800"><i>mm</i></label><button type="button" class="f2k-ok" data-f2fok>OK</button></div>
+    ${q(2, "Vill du flytta fönstret?")}<div class="f2k-chips f2k-2 f2k-flytt"><button type="button" class="f2k-chip" data-f2fflytt="-1" ${forst ? "disabled" : ""}>${ik("M19 12H5M11 6l-6 6 6 6")}<b>Åt vänster</b></button><button type="button" class="f2k-chip" data-f2fflytt="1" ${sist ? "disabled" : ""}><b>Åt höger</b>${ik("M5 12h14M13 6l6 6-6 6")}</button></div>
+    <p class="f2k-tips">Eller dra fönstret längs väggen i ritningen.</p></div>
+    <div class="f2k-fot"><button type="button" class="f2k-klar" data-f2kort="stang">${ik("M5 12.5l4.5 4.5L19 7.5")}Klar</button><button type="button" class="f2k-bort" data-f2fbort>${ik("M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6")}Ta bort fönstret</button></div></div>` }
+{ const _rr7 = f2RailHtml; f2RailHtml = function () { const f = f2KortFon(); if (f) { try { return f2FKortHtml(f) } catch (_) {} } return _rr7.apply(this, arguments) } }
+{ const _ko2 = f2KortOppna; f2KortOppna = function (id, typ) { if (typ !== "fon") return _ko2.apply(this, arguments); D.ui.f2kort = id; D.ui.f2kortT = "fon"; document.body.classList.add("f2-kortpa");
+  try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera(); f2Track("Rita: fönsterkort", {}) } }
+function f2FonAndra(fn, kvitto) { const dr = D.drawing, f = f2KortFon(); if (!dr || !f) return; const snap = JSON.stringify(dr);
+  f2FonEgen(dr); fn(dr, f.x); f2FonRort(); f2FonOmrita(); toastAct174(kvitto, "Ångra", () => f2FonAngra(snap)) }
+function f2FonBredd(v) { v = Math.round(v); if (!(v >= 400 && v <= 3000)) { try { toast("Skriv bredden i millimeter, mellan 400 och 3 000") } catch (_) {} return }
+  f2FonAndra((dr, x) => { x.w = v; x.p = winClamp(dr, x.k, +x.p, v) }, `Fönstret är nu ${mm(v)} mm brett`); f2Track("Rita: fönsterkort", { bredd: v }) }
+function f2FonBort(id) { const dr = D.drawing; if (!dr) return; const snap = JSON.stringify(dr); if (!wins(dr).some(x => x.id === id)) return;
+  f2FonEgen(dr); dr.wins = wins(dr).filter(x => x.id !== id); if (!dr.wins.length) dr.fonVal = "inga";
+  if (D.ui.f2kort === id) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") } f2FonRort(); f2FonOmrita();
+  toastAct174(`Fönstret är borttaget. ${dr.wins.length ? `${dr.wins.length} kvar.` : "Inga fönster kvar."}`, "Ångra", () => f2FonAngra(snap)); f2Track("Rita: ta bort fönster", {}) }
+addEventListener("mousedown", e => { if (e.target.closest && e.target.closest("[data-f2fok]")) e.preventDefault() }, true);
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fb],[data-f2fok],[data-f2fflytt],[data-f2fbort]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return;
+  const f = f2KortFon(); if (!f) return;
+  if (b.dataset.f2fb) { f2FonBredd(+b.dataset.f2fb); return }
+  if (b.hasAttribute("data-f2fok")) { const i = b.parentElement && b.parentElement.querySelector("input"), v = i && f2Tal(i.value); if (!v) { if (i) i.focus(); try { toast("Skriv måttet i millimeter, till exempel 800") } catch (_) {} return } f2FonBredd(v); return }
+  if (b.dataset.f2fflytt) { const dir = +b.dataset.f2fflytt;
+    f2FonAndra((dr, x) => { x.p = winClamp(dr, x.k, +x.p + dir * F2_FONSTEG, +x.w || WIN_W) }, `Fönstret är flyttat ${mm(F2_FONSTEG)} mm ${dir < 0 ? "åt vänster" : "åt höger"}`);
+    f2Track("Rita: flytta med knapp", { dir, fonster: 1 }); setTimeout(() => { const n = document.querySelector(`.f2k-fon [data-f2fflytt="${dir}"]:not([disabled])`) || document.querySelector(".f2k-fon [data-f2fflytt]:not([disabled])"); if (n) n.focus() }, 60); return }
+  if (b.hasAttribute("data-f2fbort")) f2FonBort(f.x.id) }, true);
+document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-f2fbw]"); if (el && e.key === "Enter") { e.preventDefault(); const v = f2Tal(el.value); if (v) f2FonBredd(v) } }, true);
+document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2fbw]"); if (el) { const v = f2Tal(el.value); if (v) f2FonBredd(v) } }, true);
+
+/* kryss på det valda fönstret, samma som på boxar och rum */
+function f2FonKryss() { try { const sv = document.querySelector("#cfgcanvas.v-plan>svg.pretty"); if (!sv) return; const f = f2KortFon(), har = sv.querySelector(".f2-fonx");
+  if (!f) { if (har) har.remove(); return } if (har && har.dataset.f2fx === f.x.id + ":" + f.x.p + ":" + f.x.w + ":" + f.x.k) return; if (har) har.remove();
+  const g0 = sv.querySelector(`[data-wwin="${f.i}"]`), l = g0 && g0.querySelector("line"); if (!l) return; const m = sv.getScreenCTM(); if (!m || !m.a) return;
+  const s = 1 / Math.abs(m.a), r = 13 * s, x1 = +l.getAttribute("x1"), y1 = +l.getAttribute("y1"), x2 = +l.getAttribute("x2"), y2 = +l.getAttribute("y2"), h = Math.abs(y2 - y1) < 1;
+  const x = h ? Math.max(x1, x2) + r * 2.1 : x1, y = h ? y1 : Math.max(y1, y2) + r * 2.1, a = r * .42, ns = "http://www.w3.org/2000/svg", g = document.createElementNS(ns, "g");
+  g.setAttribute("class", "f2-fonx"); g.setAttribute("data-f2fx", f.x.id + ":" + f.x.p + ":" + f.x.w + ":" + f.x.k); g.setAttribute("role", "button"); g.setAttribute("tabindex", "0"); g.setAttribute("aria-label", "Ta bort fönstret");
+  g.innerHTML = `<title>Ta bort fönstret</title><circle class="f2-bx-hit" cx="${x}" cy="${y}" r="${22 * s}"/><circle class="f2-bx-ring" cx="${x}" cy="${y}" r="${r * 1.3}"/><circle class="f2-bx" cx="${x}" cy="${y}" r="${r}"/><path class="f2-bx-x" d="M${x - a} ${y - a}L${x + a} ${y + a}M${x + a} ${y - a}L${x - a} ${y + a}" stroke-width="${2.4 * s}"/>`;
+  sv.appendChild(g) } catch (_) {} }
+{ const _km2 = f2KortMarkera; f2KortMarkera = function () { const r = _km2.apply(this, arguments); f2FonKryss(); return r } }
+let f2FxT = 0; try { new MutationObserver(() => { if (f2FxT) return; f2FxT = setTimeout(() => { f2FxT = 0; const sv = document.querySelector("#cfgcanvas>svg.pretty"); if (!sv) return; const f = f2KortFon(), har = sv.querySelector(".f2-fonx");
+  if (f ? !har || har.dataset.f2fx !== f.x.id + ":" + f.x.p + ":" + f.x.w + ":" + f.x.k : har) f2FonKryss(); if (f) { const g = sv.querySelector(`[data-wwin="${f.i}"]`); if (g && !g.classList.contains("f2-kortvald")) f2KortMarkera() } }, 50) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+document.addEventListener("pointerdown", e => { const g = e.target.closest && e.target.closest("#cfgcanvas .f2-fonx"); if (!g) return; e.preventDefault(); e.stopPropagation(); f2FonBort(g.dataset.f2fx.split(":")[0]) }, true);
+document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("#cfgcanvas .f2-fonx"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); f2FonBort(g.dataset.f2fx.split(":")[0]) } }, true);
+
+/* tryck och dra i ritningen: ett tryck öppnar kortet, ett drag flyttar fönstret (verktyget flyttar det, här blir det kundens eget och går att ångra) */
+{ let ner = null;
+  addEventListener("pointerdown", e => { ner = null; const t = e.target.closest && e.target.closest("#cfgcanvas svg.pretty [data-wwin]"); if (!t || e.button > 0 || !f2PlanOn() || document.body.classList.contains("f2-fonlage")) return;
+    const x = wins(D.drawing)[+t.dataset.wwin]; if (x) ner = { x: e.clientX, y: e.clientY, id: x.id, snap: JSON.stringify(D.drawing), on: false } }, true);
+  addEventListener("pointermove", e => { if (!ner || ner.on || Math.hypot(e.clientX - ner.x, e.clientY - ner.y) < 6) return; ner.on = true; f2FonEgen(D.drawing) }, true);
+  addEventListener("pointerup", e => { const n = ner; ner = null; if (!n) return;
+    setTimeout(() => { const dr = D.drawing; if (!dr) return; const x = wins(dr).find(w => w.id === n.id); if (!x) return;
+      if (!n.on) { f2KortOppna(n.id, "fon"); return }
+      f2FonEgen(dr); f2FonRort(); f2FonOmrita(); toastAct174(`Fönstret sitter nu på ${(F2_VAGGNAMN[x.k] || "väggen").toLowerCase()}${f2FonVar(dr, x) ? ", " + f2FonVar(dr, x) : ""}.`, "Ångra", () => f2FonAngra(n.snap)); f2Track("Rita: dra fönster", {}) }, 0) }, true) }
+
+/* knappen Fönster under ritningen: tryck, och sedan på en yttervägg där fönstret ska sitta */
+const F2_FONBTNIC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 12h16M12 5v14"/></svg>';
+function f2FonKnapp() { const add = document.querySelector("#cfgplan .crow194 .add194"); if (!add || add.querySelector("[data-f2fon]") || !add.querySelector(".f2-ingbtn")) return;
+  add.insertAdjacentHTML("beforeend", `<button type="button" class="f2-ingbtn f2-fonbtn" data-f2fon title="Lägg till ett fönster i stallet" aria-pressed="false"><i aria-hidden="true">${F2_FONBTNIC}</i><span><b>Fönster</b><small>Lägg till ett fönster</small></span></button>`); f2FonLageVisa() }
+try { new MutationObserver(() => f2FonKnapp()).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+function f2FonPunkt(e) { const sv = document.querySelector("#cfgcanvas.v-plan>svg.pretty"); if (!sv) return null; const m = sv.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return { x: p.x, y: p.y } }
+/* närmaste yttervägg och läget längs den. Där en ingång sitter går det inte. */
+function f2FonPlats(dr, pt) { const dd = { N: Math.abs(pt.y), S: Math.abs(dr.W - pt.y), W: Math.abs(pt.x), E: Math.abs(dr.L - pt.x) }, k = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
+  const p = winClamp(dr, k, (k === "N" || k === "S") ? pt.x : pt.y, WIN_W), krock = doors(dr).some(d => d.k === k && p + WIN_W / 2 > +d.p - 100 && p - WIN_W / 2 < +d.p + (+d.w || 0) + 100); return { k, p, krock } }
+function f2FonLage(pa) { document.body.classList.toggle("f2-fonlage", !!pa); if (pa) { try { f2KortStang() } catch (_) {} } f2FonLageVisa(); if (!pa) { const g = document.querySelector("#cfgcanvas .f2-fonprev"); if (g) g.remove() } }
+function f2FonLageVisa() { const pa = document.body.classList.contains("f2-fonlage"), b = document.querySelector("[data-f2fon]"), cv = document.getElementById("cfgcanvas");
+  if (b) { b.setAttribute("aria-pressed", pa); const s = b.querySelector("small"); if (s) s.textContent = pa ? "Tryck på en vägg" : "Lägg till ett fönster" }
+  const r = cv && cv.querySelector(".f2-fonrad"); if (pa && cv && !r) cv.insertAdjacentHTML("beforeend", `<div class="f2-fonrad" role="status"><i aria-hidden="true">${F2_FONBTNIC}</i><b>Tryck på en vägg där fönstret ska sitta.</b><button type="button" data-f2fonavbryt>Avbryt</button></div>`); else if (!pa && r) r.remove() }
+try { new MutationObserver(() => { if (document.body.classList.contains("f2-fonlage") && !document.querySelector("#cfgcanvas .f2-fonrad")) f2FonLageVisa() }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fon],[data-f2fonavbryt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute("data-f2fonavbryt")) { f2FonLage(false); return }
+  if (D.ui.view !== "plan") { const v = document.querySelector('#cfgplan [data-view="plan"]'); if (v) v.click() } f2FonLage(!document.body.classList.contains("f2-fonlage")); f2Track("Rita: fönsterknapp", {}) }, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("f2-fonlage")) { e.preventDefault(); e.stopImmediatePropagation(); f2FonLage(false) } }, true);
+addEventListener("pointermove", e => { if (!document.body.classList.contains("f2-fonlage") || !D.drawing) return; const sv = document.querySelector("#cfgcanvas.v-plan>svg.pretty"); if (!sv) return;
+  const pt = f2FonPunkt(e), ute = !(e.target.closest && e.target.closest("#cfgcanvas")); let g = sv.querySelector(".f2-fonprev"); if (!pt || ute) { if (g) g.remove(); return }
+  const dr = D.drawing, pl = f2FonPlats(dr, pt), [cx, cy] = fanXY(dr, pl, 230), h = pl.k === "N" || pl.k === "S", a = h ? [cx - WIN_W / 2, cy] : [cx, cy - WIN_W / 2], b = h ? [cx + WIN_W / 2, cy] : [cx, cy + WIN_W / 2];
+  if (!g) { g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "f2-fonprev"); g.setAttribute("pointer-events", "none"); sv.appendChild(g) }
+  g.classList.toggle("krock", pl.krock); g.innerHTML = `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="f2-fonprev-b"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="f2-fonprev-g"/>` }, true);
+addEventListener("pointerdown", e => { if (!document.body.classList.contains("f2-fonlage")) return; const c = e.target.closest && e.target.closest("#cfgcanvas"); if (!c) { if (!(e.target.closest && e.target.closest("[data-f2fon]"))) f2FonLage(false); return }
+  if (e.target.closest("button,.f2-fonrad")) return; e.preventDefault(); e.stopPropagation(); const dr = D.drawing, pt = f2FonPunkt(e); if (!dr || !pt) return;
+  const pl = f2FonPlats(dr, pt); if (pl.krock) { try { toast("Där sitter en ingång. Tryck på en annan del av väggen.") } catch (_) {} return }
+  const snap = JSON.stringify(dr); f2FonEgen(dr); const id = addWindow(dr, pl.k, pl.p); S.winPulse = { id, t: Date.now() }; f2FonRort(); f2FonLage(false); f2FonOmrita();
+  setTimeout(() => f2KortOppna(id, "fon"), 0);
+  toastAct174(`Fönster tillagt på ${(F2_VAGGNAMN[pl.k] || "väggen").toLowerCase()}. Dra det dit du vill ha det.`, "Ångra", () => f2FonAngra(snap)); f2Track("Rita: lägg till fönster", { vagg: pl.k }) }, true);
+
+/* ritas stallet om efter svaren följer fönstren boxarna igen, utom när kunden har valt Inga fönster */
+{ const _g6 = f2Gen; f2Gen = function () { const fore = D.drawing && D.drawing.fonVal; const r = _g6.apply(this, arguments);
+  try { const dr = D.drawing; if (dr) { if (fore === "inga") { dr.wins = []; dr.winBox = false; dr.fonVal = "inga" } else delete dr.fonVal } } catch (_) {} return r } }
+/* Innan du skickar och mejlet: fönstren beskrivs efter kundens val */
+{ const _kl = f2KollaLista; f2KollaLista = function () { const L = _kl.apply(this, arguments); try { const dr = D.drawing, x = L.find(r => r.k === "fonster"); if (x && dr) { const v = f2FonVal(dr), n = wins(dr).length;
+  x.txt = !n ? "Inga fönster." : v === "per" ? `${n} fönster, ett i varje box.` : `${n} fönster, placerade av dig.`; if (dr.fonVal && dr.fonVal !== "per") x.andrat = true; if (x.andrat) x.lage = "andrat" } } catch (_) {} return L }; f2KollaLista.join = _kl.join }
+function f2FonMejl(dr) { const W = wins(dr), v = f2FonVal(dr); if (!W.length) return "Inga fönster."; if (v === "per") return `${W.length} st, ett i varje box, ${mm(WIN_W)} mm.`;
+  const delar = ["N", "S", "W", "E"].map(k => { const ws = W.filter(x => x.k === k).sort((a, b) => a.p - b.p); if (!ws.length) return "";
+    return `${F2_VAGGNAMN[k]}: ` + ws.map(x => `${f2FonVar(dr, x) || mm(Math.round(+x.p)) + " mm från hörnet"}, ${mm(Math.round(+x.w || WIN_W))} mm`).join("; ") }).filter(Boolean);
+  return `${W.length} st, placerade av kunden. ${delar.join(". ")}.` }
+{ const _pl4 = publicLines; publicLines = function (d) { const L = _pl4.apply(this, arguments); try { const dr = d && d.drawing; if (dr && dr.walls) { const r = L.find(x => Array.isArray(x) && x[0] === "Fönster"); const t = f2FonMejl(dr); if (r) r[1] = t; else L.push(["Fönster", t]) } } catch (_) {} return L } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
