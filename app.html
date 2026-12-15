@@ -13346,7 +13346,7 @@ function f2Show() {
   return `<h2 class="f2-sr-only">Ditt digitala showroom</h2>
         <button type="button" class="f2railbtn f2-mobil" data-f2railbtn aria-expanded="false">${F2_OK}${F2_VISNING ? "Dina val" : "Dina val och dra in"}</button>
     <div class="f2-cta${st.merOpen ? " liten" : ""}"><p class="f2-cta-k">Nästa steg</p><b class="f2-cta-t">Känns det här som ditt stall?</b>
-      <p>En stallplanerare ringer upp, tar fram exakta mått med dig och skickar ett förslag ${(() => { try { return f2Esc(sv233()) } catch (_) { return "inom 1 till 5 arbetsdagar" } })()}.</p>
+      <p>En stallplanerare återkommer med ett skräddarsytt förslag, eller ringer upp om något behöver stämmas av, ${(() => { try { return f2Esc(sv233()) } catch (_) { return "inom 1 till 5 arbetsdagar" } })()}.</p>
       <button type="button" class="f2-cta-b" data-f2send>Skicka in ritningen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       <ul class="f2-tryggt"><li>${F2_OK}Kostnadsfritt</li><li>${F2_OK}Inget är bindande</li><li>${F2_OK}Personlig stallplanerare</li></ul>
       <div class="f2-inte" aria-hidden="true">Inte redo än?</div>
@@ -13480,7 +13480,7 @@ function f2HusHtml() { const v = D.ui.q255 && D.ui.q255.hus, k = f2Kund();
   const hus = `<div class="f2-hus">${F2_HUS.map(([key, t, sm]) => `<button type="button" class="f2-hk" data-f2hus="${key}" aria-pressed="${v === key}"><b>${t}</b><small>${sm}</small>${v === key ? `<span class="f2-ck">${F2_OK}</span>` : ""}</button>`).join("")}</div>`;
   if (!F2_VISNING) return `<h2>Finns stallet redan?</h2><p class="lead">Då vet vår säljare hur vi ska tänka kring mått och montering.</p>${hus}`;
   return `<div class="f2-om"><p class="f2-om-k">Om ditt stall · frivilligt</p><h3>Finns stallet redan?</h3>${hus}
-    <h3>Ungefärliga mått på insidan</h3><p class="f2-om-u">Skriv det du vet. Exakta mått tar vi fram tillsammans när vi ringer.</p>
+    <h3>Ungefärliga mått på insidan</h3><p class="f2-om-u">Skriv det du vet. Exakta mått tar vi fram tillsammans.</p>
     <div class="f2-mt"><label><span>Längd</span><span class="f2-in"><input type="text" inputmode="numeric" data-f2k="L" value="${f2Esc(k.L)}" placeholder="t.ex. 20 000" ${k.vet ? "disabled" : ""} aria-label="Stallets längd i millimeter"><i>mm</i></span></label><b aria-hidden="true">×</b><label><span>Bredd</span><span class="f2-in"><input type="text" inputmode="numeric" data-f2k="B" value="${f2Esc(k.B)}" placeholder="t.ex. 10 000" ${k.vet ? "disabled" : ""} aria-label="Stallets bredd i millimeter"><i>mm</i></span></label></div>
     <label class="f2-vet"><input type="checkbox" data-f2k="vet" ${k.vet ? "checked" : ""}><span>Jag vet inte måtten än</span></label>
     <h3>Är något speciellt med ditt stall?</h3>
@@ -13574,7 +13574,7 @@ function f2RailHtml(k) {
   /* visningsläget: i stället för Dra in förklaras hur det går till efter att kunden har skickat in */
   if (F2_VISNING) return `<div class="f2rail-in"><p class="f2rail-h">Dina val</p><div class="f2-seks">${rader}</div><p class="f2-ok">${F2_OK}<span>Allt går att ändra. Inget är bindande.</span></p>
     <div class="f2-saw"><p class="f2rail-h">Så går det till</p>
-    <ol class="f2-sa"><li><b>Välj utseende</b><span>Front, väggar, färg och detaljer här i showrummet.</span></li><li><b>Skicka in</b><span>Det tar en minut. Allt du har valt följer med.</span></li><li><b>Vi ringer upp</b><span>Vi tar fram exakta mått tillsammans och skickar ett förslag.</span></li></ol><p class="f2-saring">Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p></div></div>`;
+    <ol class="f2-sa"><li><b>Välj utseende</b><span>Front, väggar, färg och detaljer här i showrummet.</span></li><li><b>Skicka in</b><span>Det tar en minut. Allt du har valt följer med.</span></li><li><b>Vi återkommer</b><span>Med ett skräddarsytt förslag, eller ett samtal om något behöver stämmas av.</span></li></ol><p class="f2-saring">Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p></div></div>`;
   return `<div class="f2rail-in"><p class="f2rail-h">Dina val</p><div class="f2-seks">${rader}</div><p class="f2-ok">${F2_OK}<span>Allt går att ändra. Inget är bindande.</span></p>
     <hr><p class="f2rail-h">Dra in i ritningen</p>
     ${plan ? `<p class="f2-small">Dra en del till ritningen, eller tryck så hamnar den där det finns plats. Tryck på en box i ritningen för att flytta eller ta bort den.</p>` : `<div class="f2-tor"><span>Du ändrar stallet i <b>Ritning</b>. I ${D.ui.view === "walk" ? "stallgången" : "3D"} ser du hur det blir.</span><button type="button" data-view="plan">Byt till Ritning</button></div>`}
@@ -15009,7 +15009,7 @@ const F2V_RULER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17
     + kort("exakt", "f2h-kx", `${F2V_RULER}Har du måtten?`, "5 till 10 min", "Exakt", "Skriv in stallets längd och bredd, så ritas stallet i rätt storlek med alla mått.", "Börja exakt") + `</div>`
     + `<p class="f2h-byt"><i>${ik("M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7")}</i><span><b>Du kan byta när du vill.</b> Växeln sitter överst i showroomet, och ritningen följer med.</span></p>`;
   h = h.replace('<p class="f2h-k">Myrbys digitala showroom · tar 2 minuter</p>', '<p class="f2h-k">Myrbys digitala showroom</p>')
-    .replace(/<p class="f2h-lead">[\s\S]*?<\/p>/, '<p class="f2h-lead">Rita ditt stall och se det i fotorealistisk 3D. Vi ringer sedan upp och tar fram ett förslag.</p>')
+    .replace(/<p class="f2h-lead">[\s\S]*?<\/p>/, '<p class="f2h-lead">Rita ditt stall och gå runt i det i fotorealistisk 3D. Byt front, färg och detaljer och se det direkt.</p>')
     .replace(/<ul class="f2h-lista">[\s\S]*?<\/ul>/, "")
     .replace(/<div class="f2h-cta">[\s\S]*?<\/button><button type="button" class="f2h-bok"[\s\S]*?<\/button><\/div>/, val)
     .replace(/<p class="f2h-tr">[\s\S]*?<\/p>/, '<p class="f2h-tr">Kostnadsfritt och inget är bindande. Hellre prata? <button type="button" class="f2h-boklank" data-bok258="oppna" aria-haspopup="dialog">Boka en stallplanerare</button> eller ring <a href="tel:+4617185790">0171-857 90</a></p>');
@@ -15473,6 +15473,63 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 if (typeof sendCard252 === "function") { const _sc = sendCard252; sendCard252 = function () { const h = _sc.apply(this, arguments); try { if (f2On() && F2_VISNING && f2Vag() === "exakt") { const c = f2KollaHtml(); if (c) return h + `<div id="q-f2-kolla">${c}</div>` } } catch (_) {} return h } }
 /* förklaringen av växeln hör till showroomet: byter kunden sida stängs den */
 setInterval(() => { try { const c = document.querySelector(".f2v-coach"); if (c && (wizPages()[S.wizStep] || {}).key !== "f2show") c.remove() } catch (_) {} }, 500);
+
+/* ===== Kundens mått styr stallet (Carl 15/12: "Otroligt viktigt att måtten ändras enligt vad kunden säger") =====
+   Har kunden skrivit stallets längd och bredd (inuti) blir ritningen exakt så stor, var kunden än skrev dem: fråga 1, Dina val eller sista sidan.
+   Ryms inte boxarna blir de smalare (raden fylls jämnt), räcker inte bredden blir boxarna grundare så att stallgången får plats.
+   Automatiken som annars gör stallet längre eller kortare får aldrig ändra kundens mått. Drar kunden själv i stallets ytterväggar blir det nya måttet kundens. */
+const F2M = { minBox: 2200, minRum: 1500, minGang: 2000, minDjup: 2500 };
+function f2MattTal(s) { const n = f2Tal(s); if (!n) return 0; return n < 100 ? n * 1000 : n }
+function f2MattLas() { try { if (!f2On() || !F2_VISNING) return null; const k = f2Kund(); if (k.vet) return null;
+  const L = f2MattTal(k.L), W = f2MattTal(k.B), m = { L: L >= 4000 && L <= 80000 ? Math.round(L) : 0, W: W >= 4000 && W <= 40000 ? Math.round(W) : 0 }; return m.L || m.W ? m : null } catch (_) { return null } }
+function f2MattPassa(dr, m) { m = m || f2MattLas(); if (!dr || !dr.walls || !m) return null; const fore = JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]); let smalare = false, grundare = false;
+  if (m.L) dr.L = m.L; if (m.W) dr.W = m.W;
+  /* bredden: boxarnas djup och en stallgång på minst 2 meter */
+  try { const rader = ["N", "S"].filter(k => (dr.walls[k] || []).some(x => x.t !== "gap")), dj = k => Math.max(0, ...(dr.walls[k] || []).filter(x => x.t !== "gap").map(x => +x.d || 0));
+    const summa = rader.reduce((a, k) => a + dj(k), 0);
+    if (rader.length && summa + F2M.minGang > +dr.W) { const nytt = Math.max(F2M.minDjup, Math.floor((+dr.W - F2M.minGang) / rader.length / 10) * 10);
+      rader.forEach(k => { if (dj(k) > nytt) { (dr.walls[k] || []).forEach(x => { if (x.t !== "gap" && +x.d > nytt) x.d = nytt }); if (dr.cfg && dr.cfg[k]) dr.cfg[k].d = nytt; grundare = true } }) } } catch (_) {}
+  /* längden: boxarna behåller sina mått och resten blir ledig yta. Ryms de inte fylls raden jämnt. */
+  try { ["N", "S", "W", "E"].forEach(k => { const c = dr.cfg && dr.cfg[k]; if (c && c.auto && c.mode === "lika") c.mode = "fast" }); autoAll(dr) } catch (_) {}
+  ["N", "S", "W", "E"].forEach(k => { try { const c = dr.cfg && dr.cfg[k], ms = dr.walls[k] || []; if (!ms.length) return;
+    let over = used(dr, k) - wallLen2(dr, k); if (over <= 1) return;
+    if (c && c.auto && c.mode !== "lika") { c.mode = "lika"; autoFill(dr, k); over = used(dr, k) - wallLen2(dr, k); smalare = true }
+    for (let i = ms.length - 1; i >= 0 && over > 1; i--) if (ms[i].t === "gap") { const t = Math.min(+ms[i].w || 0, over); ms[i].w = (+ms[i].w || 0) - t; over -= t; if (+ms[i].w < 50) ms.splice(i, 1) }
+    for (const [typ, min] of [["box", F2M.minBox], ["room", F2M.minRum]]) for (let g = 0; g < 6 && over > 1; g++) { const kan = ms.filter(x => x.t === typ && +x.w > min); if (!kan.length) break;
+      const per = Math.ceil(over / kan.length / 10) * 10; kan.forEach(x => { if (over <= 1) return; const t = Math.min(per, +x.w - min, Math.ceil(over)); x.w = +x.w - t; over -= t; smalare = true }) }
+  } catch (_) {} });
+  try { f2RestSist(dr) } catch (_) {}
+  const kvar = ["N", "S", "W", "E"].some(k => { try { return used(dr, k) - wallLen2(dr, k) > 1 } catch (_) { return false } });
+  return { andrat: fore !== JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]), smalare, grundare, kvar } }
+function f2MattBesked(r, m) { if (!r) return; try { if (r.kvar) toast(`Allt får inte plats i ${mm(m.L || D.drawing.L)} × ${mm(m.W || D.drawing.W)} mm. Ta bort en box eller ett rum, eller ändra måtten.`);
+  else if (r.smalare && r.grundare) toast("Boxarna är anpassade efter dina mått: lite smalare och grundare.");
+  else if (r.smalare) toast(`Boxarna är lite smalare så att allt ryms i ${mm(m.L || D.drawing.L)} mm.`);
+  else if (r.grundare) toast("Boxarna är lite grundare så att stallgången ryms i bredden.") } catch (_) {} }
+/* ritningen ritas om, och kunden kan skriva vidare i samma fält */
+function f2MattRita() { const a = document.activeElement, key = a && a.dataset && a.dataset.f2k, pos = a && typeof a.selectionStart === "number" ? a.selectionStart : null;
+  try { cfgPanelRefresh() } catch (_) { try { wizRefresh() } catch (_) {} }
+  if (key && !(a.closest && a.closest("#q255"))) setTimeout(() => { const n = [...document.querySelectorAll(`[data-f2k="${key}"]`)].find(x => x.offsetParent !== null); if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (pos != null) try { n.setSelectionRange(pos, pos) } catch (_) {} } }, 0) }
+/* kunden har skrivit ett mått: rita om med en gång (efter en kort paus i skrivandet) */
+function f2MattNu(tyst) { const m = f2MattLas(); if (!m || !D.drawing || !f2St().gen) return; const r = f2MattPassa(D.drawing, m); f2St().sig = f2Sig();
+  if (!r || !r.andrat) return; f2MattVakt.tyst = true; try { saveD() } finally { f2MattVakt.tyst = false } f2MattRita(); if (!tyst) f2MattBesked(r, m); f2Track("Rita: kundens mått", { L: m.L, W: m.W }) }
+document.addEventListener("input", e => { const el = e.target.closest && e.target.closest('[data-f2k="L"],[data-f2k="B"],[data-f2k="vet"]'); if (!el || !f2On()) return;
+  clearTimeout(f2MattNu.t); f2MattNu.t = setTimeout(() => f2MattNu(), 800) }, true);
+document.addEventListener("change", e => { const el = e.target.closest && e.target.closest('[data-f2k="L"],[data-f2k="B"]'); if (!el || !f2On()) return; clearTimeout(f2MattNu.t); f2MattNu() }, true);
+document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest('[data-f2k="L"],[data-f2k="B"]'); if (!el || e.key !== "Enter" || !f2On()) return; e.preventDefault(); clearTimeout(f2MattNu.t); f2MattNu() }, true);
+/* ytterväggarna: drar kunden själv i dem blir det nya måttet kundens */
+let f2MattDrar = 0;
+addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("[data-rsouter]")) f2MattDrar = 1 }, true);
+addEventListener("pointerup", () => { if (f2MattDrar === 1) { f2MattDrar = 2; setTimeout(() => { f2MattDrar = 0 }, 600) } }, true);
+/* vakten: varje gång ritningen sparas ser den till att stallet har kundens mått */
+function f2MattVakt() { if (f2MattVakt.tyst || f2MattVakt.kor || !D.drawing || !f2St || !D.ui || !D.ui.f2 || !D.ui.f2.gen) return; const m = f2MattLas(); if (!m) return;
+  const dr = D.drawing;
+  if (f2MattDrar) { const k = f2Kund(); if (m.L && +dr.L !== m.L) k.L = mm(+dr.L); if (m.W && +dr.W !== m.W) k.B = mm(+dr.W); return }
+  const fel = (m.L && +dr.L !== m.L) || (m.W && +dr.W !== m.W) || ["N", "S"].some(k => { try { return used(dr, k) - wallLen2(dr, k) > 1 } catch (_) { return false } });
+  if (!fel) return; f2MattVakt.kor = true;
+  try { const r = f2MattPassa(dr, m); if (r && r.andrat) { saveD(); clearTimeout(f2MattVakt.t); f2MattVakt.t = setTimeout(() => { f2MattRita(); f2MattBesked(r, m) }, 0) } } catch (_) {} finally { f2MattVakt.kor = false } }
+{ const _rr2 = renderResume; renderResume = function () { const r = _rr2.apply(this, arguments); try { f2MattVakt() } catch (_) {} return r } }
+/* showroomets första förslag ritas direkt i kundens mått */
+{ const _g3 = f2Gen; f2Gen = function () { const r = _g3.apply(this, arguments); try { const m = f2MattLas(); if (m && D.drawing) { f2MattPassa(D.drawing, m); const st = f2St(); st.sig = f2Sig(); st.gen0 = null } } catch (_) {} return r } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
