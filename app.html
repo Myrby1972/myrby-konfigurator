@@ -13218,6 +13218,31 @@ body.f2.f2railpg .f2v-top{display:flex}
 .f2-ute-r{margin-top:10px}.f2-ute-r label{font-size:15px}
 .f2-ute-k{margin-top:10px}
 @media (max-width:900px){#q255 .f2-ute-q{margin-left:0}}
+
+/* får det plats? */
+.f2p{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;font-size:15.5px;line-height:1.4}
+.f2p>svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.f2p p{margin:0}.f2p b{font-weight:800}
+.f2p.ok{background:#eef3ea;color:#23412a;box-shadow:inset 0 0 0 1.5px #cfdcc8}
+.f2p.varn{background:#fdf1dc;color:#5a3d0a;box-shadow:inset 0 0 0 2px #e2b85c}
+.f2p-k{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.f2p-b{min-height:42px;padding:0 16px;border-radius:999px;border:0;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;background:#fff;color:#23412a;box-shadow:inset 0 0 0 2px #23412a}
+.f2p-b.prim{background:#23412a;color:#fff;box-shadow:none}
+.f2p-b:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+#q255 .f2p{flex-basis:100%;align-self:stretch;width:100%;box-sizing:border-box}
+.f2p.rail{margin:10px 0 0;font-size:14.5px}.f2p.rail .f2p-b{min-height:40px;padding:0 12px;font-size:14.5px}
+/* Får det plats: kundens eget boxdjup (Carl 15/12) */
+.f2p>div{flex:1;min-width:0}
+.f2p-dj{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:10px}
+.f2p-dj label{display:flex;flex-direction:column;gap:3px;font-size:13.5px;font-weight:800}
+.f2p-in{position:relative;display:block}
+.f2p-in input{width:150px;height:44px;box-sizing:border-box;padding:0 40px 0 12px;border-radius:12px;border:0;box-shadow:inset 0 0 0 2px #cdbf9f;background:#fff;font:inherit;font-size:16px;font-weight:700;color:#1d2e22}
+.f2p-in input:focus{outline:none;box-shadow:inset 0 0 0 2px #23412a}
+.f2p-in i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:#7a7060}
+.f2p-dj .f2p-b{min-height:44px}
+.f2p-l{min-height:44px;padding:0 6px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.f2p-fel{margin:8px 0 0!important;font-size:14px;font-weight:700;color:#9c2b1f}
+.f2p.ok .f2p-in input{box-shadow:inset 0 0 0 2px #b9cdb2}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13709,7 +13734,7 @@ document.addEventListener("click", e => {
     const rows = [["#", "Kundens svar"], ["Antal boxar", n + " st"], ["Önskade rum", q.rum.length ? q.rum.join(", ") : "Inga extra rum"]];
     if (n > 1 && !q.exakt) rows.push(["Stallets form", F2_FORM_MYRBY[f2Form(n, q.form)] || f2FormNamn(f2Form(n, q.form))]);
     if (hus) rows.push(["Byggnaden", hus]);
-    const k = q.kund; if (k) { if (k.vet) rows.push(["Kundens mått", "Vet inte än"]); else if (k.L || k.B) rows.push(["Kundens mått", k.ute ? `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm mätt på utsidan. Ritat som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan, med ${F2_VAGG / 10} cm vägg antagen. Stäm av väggtjockleken.` : `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm (ungefär, på insidan)`]);
+    const k = q.kund; if (k) { if (k.vet) rows.push(["Kundens mått", "Vet inte än"]); else if (k.L || k.B) rows.push(["Kundens mått", k.ute ? `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm mätt på utsidan. Ritat som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan, med ${F2_VAGG / 10} cm vägg antagen. Stäm av väggtjockleken.` : `${f2MattTal(k.L) ? mm(f2MattTal(k.L)) : "?"} × ${f2MattTal(k.B) ? mm(f2MattTal(k.B)) : "?"} mm (ungefär, på insidan)`]); if (!k.vet && +k.djup) rows.push(["Boxdjup", `${mm(+k.djup)} mm, kundens eget val för att få plats med två rader. Stäm av.`]);
       if (k.sp && k.sp.length) rows.push(["Speciellt", k.sp.map(x => (F2_SPEC.find(y => y[0] === x) || [x, x])[1]).join(", ")]);
       if (k.txt && k.txt.trim()) rows.push(["Kunden skriver", k.txt.trim()]) }
     const km = k && !k.vet && f2MattTal(k.L) && f2MattTal(k.B) && d.drawing;
@@ -15491,11 +15516,15 @@ setInterval(() => { try { const c = document.querySelector(".f2v-coach"); if (c 
    Ryms inte boxarna blir de smalare (raden fylls jämnt), räcker inte bredden blir boxarna grundare så att stallgången får plats.
    Automatiken som annars gör stallet längre eller kortare får aldrig ändra kundens mått. Drar kunden själv i stallets ytterväggar blir det nya måttet kundens. */
 const F2M = { minBox: 2200, minRum: 1500, minGang: 2000, minDjup: 2500 };
+/* boxdjup som kunden själv väljer för att få två rader (Carl 15/12) */
+const F2D = { min: 2000, max: 4500 };
 function f2MattTal(s) { const n = f2Tal(s); if (!n) return 0; return n < 100 ? n * 1000 : n }
 function f2MattLas() { try { if (!f2On() || !F2_VISNING) return null; const k = f2Kund(); if (k.vet) return null;
-  const av = k.ute ? 2 * F2_VAGG : 0, L = f2MattTal(k.L) - (f2MattTal(k.L) ? av : 0), W = f2MattTal(k.B) - (f2MattTal(k.B) ? av : 0), m = { L: L >= 4000 && L <= 80000 ? Math.round(L) : 0, W: W >= 4000 && W <= 40000 ? Math.round(W) : 0 }; return m.L || m.W ? m : null } catch (_) { return null } }
+  const av = k.ute ? 2 * F2_VAGG : 0, L = f2MattTal(k.L) - (f2MattTal(k.L) ? av : 0), W = f2MattTal(k.B) - (f2MattTal(k.B) ? av : 0), m = { L: L >= 4000 && L <= 80000 ? Math.round(L) : 0, W: W >= 4000 && W <= 40000 ? Math.round(W) : 0 }; const dj = +k.djup || 0; if (dj >= F2D.min && dj <= F2D.max) m.djup = dj; return m.L || m.W ? m : null } catch (_) { return null } }
 function f2MattPassa(dr, m) { m = m || f2MattLas(); if (!dr || !dr.walls || !m) return null; const fore = JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]); let smalare = false, grundare = false;
   if (m.L) dr.L = m.L; if (m.W) dr.W = m.W;
+  /* kundens eget boxdjup gäller båda långsidorna */
+  if (m.djup) try { ["N", "S"].forEach(k => { const ms = (dr.walls[k] || []).filter(x => x.t === "box" || x.t === "room"); if (!ms.length) return; ms.forEach(x => { if (+x.d !== m.djup) { x.d = m.djup; grundare = true } }); if (dr.cfg && dr.cfg[k]) dr.cfg[k].d = m.djup }) } catch (_) {}
   /* bredden: boxarnas djup och en stallgång på minst 2 meter */
   try { const rader = ["N", "S"].filter(k => (dr.walls[k] || []).some(x => x.t !== "gap")), dj = k => Math.max(0, ...(dr.walls[k] || []).filter(x => x.t !== "gap").map(x => +x.d || 0));
     const summa = rader.reduce((a, k) => a + dj(k), 0);
@@ -15554,6 +15583,108 @@ function f2UteTips() { const k = f2Kund(); document.querySelectorAll(".f2-ute").
   const t = d.querySelector(".f2-ute-t"); if (t) t.textContent = k.ute ? (f2MattTal(k.L) && f2MattTal(k.B) ? `Vi drar av ${F2_VAGG / 10} cm per vägg. Ritas som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan.` : `Vi drar av ${F2_VAGG / 10} cm per vägg.`) : "" }) }
 document.addEventListener("input", e => { if (e.target.closest && e.target.closest('[data-f2k="L"],[data-f2k="B"]') && f2Kund().ute) setTimeout(f2UteTips, 0) }, true);
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches('[data-f2k="ute"]') && !e.target.closest("#wiz")) e.target.dispatchEvent(new Event("input", { bubbles: true })) }, true);
+
+/* ===== Får det plats? (Carl 15/12) =====
+   När kunden har skrivit stallets mått räknar verktyget direkt i fråga 1 om boxarna och rummen ryms, och säger det i klartext:
+   ryms allt, blir boxarna grundare, får två rader inte plats i bredden, eller får inte alla boxar plats i längden. Med knappar för att välja en rad eller ändra måtten.
+   I showroomet visas samma besked i Dina val om ritningen har färre boxar än kunden bad om. */
+const F2P = { bw: 3000, djup: 3500, djupMin: 2500, gangRek: 2500, gangMin: 2000 };
+function f2Plats(n, rum, form, L, W, djupK) { const f = f2Form(n, form), rader = f === "en" ? 1 : 2, rw = (rum || []).reduce((a, r) => a + f2RoomW(r), 0);
+  const maxEn = Math.max(0, Math.floor((L - rw) / F2P.bw)), maxTva = Math.max(0, Math.floor((2 * L - rw) / F2P.bw));
+  const minW = rader * F2P.djupMin + F2P.gangMin, ut = { n, rader, L, W, maxEn, maxTva, minW2: 2 * F2P.djupMin + F2P.gangMin };
+  /* det djup boxarna behöver ha för att två rader och en stallgång på 2 meter ska rymmas */
+  ut.behov = Math.floor((W - F2P.gangMin) / 2 / 50) * 50; ut.enOk = W >= F2P.djupMin + F2P.gangMin;
+  if (rader === 2 && djupK) { ut.djupK = djupK; ut.djup = djupK; ut.gang = W - 2 * djupK; if (ut.gang < F2P.gangMin) { ut.fel = "bredd2"; return ut }
+    if (n > maxTva) { ut.fel = "langd"; ut.max = maxTva; return ut } ut.ok = true; return ut }
+  if (W < minW) { ut.fel = rader === 2 ? "bredd2" : "bredd1"; ut.enOk = W >= F2P.djupMin + F2P.gangMin; return ut }
+  let djup = Math.min(F2P.djup, Math.floor((W - F2P.gangRek) / rader / 50) * 50); if (djup < F2P.djupMin) djup = F2P.djupMin; djup = Math.min(djup, Math.floor((W - F2P.gangMin) / rader / 50) * 50);
+  ut.djup = djup; ut.gang = W - rader * djup;
+  const max = rader === 1 ? maxEn : maxTva; if (n > max) { ut.fel = "langd"; ut.max = max; return ut }
+  ut.ok = true; return ut }
+function f2PlatsHtml(p, var_) { if (!p) return ""; const ik = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, e = mm;
+  const btn = (attr, t, prim) => `<button type="button" class="f2p-b${prim ? " prim" : ""}" ${attr}>${t}</button>`, rumTxt = (f2St().rum || []).length ? " och rummen" : "";
+  /* boxdjupet: kunden kan skriva ett eget, och ser direkt hur bred stallgången blir */
+  const djupFalt = (v, fel) => `<div class="f2p-dj"><label><span>Boxdjup</span><span class="f2p-in"><input type="text" inputmode="numeric" data-f2djup value="${v ? e(v) : ""}" placeholder="t.ex. ${e(p.behov >= F2D.min ? p.behov : 3000)}" aria-label="Boxarnas djup i millimeter"><i>mm</i></span></label><button type="button" class="f2p-b prim" data-f2plats="djupok">OK</button>${p.djupK ? `<button type="button" class="f2p-l" data-f2plats="djupbort">Vanligt djup</button>` : ""}</div>${fel ? `<p class="f2p-fel">${fel}</p>` : ""}`;
+  if (p.ok) { const djTxt = p.djupK ? `. Boxarna är ${e(p.djup)} mm djupa, ditt val, och stallgången ${e(p.gang)} mm.` : p.djup < F2P.djup ? `. Boxarna blir ${e(p.djup)} mm djupa så att stallgången blir ${e(p.gang)} mm.` : `, stallgång ${e(p.gang)} mm.`;
+    return `<div class="f2p ok" role="status">${ik("M5 12.5l4.5 4.5L19 7.5")}<div><p><b>Det får plats.</b> ${p.n} boxar i ${p.rader === 1 ? "en rad" : "två rader"}${djTxt}</p>${p.rader === 2 && (p.djupK || p.djup < F2P.djup) ? djupFalt(p.djup) : ""}</div></div>` }
+  let txt = "", knappar = "", falt = "";
+  if (p.fel === "bredd2") { const n1 = Math.min(p.n, p.maxEn), kan = p.behov >= F2D.min;
+    if (p.djupK) txt = `<b>Med ${e(p.djupK)} mm djupa boxar blir stallgången bara ${e(Math.max(0, p.gang))} mm.</b> Den behöver vara minst ${e(F2P.gangMin)} mm. ` + (kan ? `För två rader i ${e(p.W)} mm får boxarna vara högst ${e(p.behov)} mm djupa.` : "");
+    else txt = `<b>Två rader får inte plats med vanliga boxar i ${e(p.W)} mm bredd.</b> ` + (kan ? `För två rader behöver boxarna vara högst ${e(p.behov)} mm djupa, så att stallgången blir ${e(F2P.gangMin)} mm. Vanligast är ${e(F2P.djup)} mm.` : `Två rader kräver minst ${e(2 * F2D.min + F2P.gangMin)} mm, även med de grundaste boxarna.`)
+      + (p.enOk ? (n1 >= p.n ? ` I en rad får alla ${p.n} boxar${rumTxt} plats.` : n1 > 0 ? ` I en rad får ${n1} av ${p.n} boxar${rumTxt} plats.` : "") : "");
+    if (kan && !p.djupK) knappar += btn(`data-f2plats="djup" data-v="${p.behov}"`, `Två rader, ${e(p.behov)} mm djupa boxar`, true);
+    if (p.enOk && n1 > 0) knappar += btn(`data-f2plats="en" data-n="${n1}"`, n1 >= p.n ? "Välj en rad" : `En rad med ${n1} boxar`, !kan || !!p.djupK);
+    knappar += btn(`data-f2plats="matt" data-k="B"`, "Ändra bredden");
+    if (kan) falt = djupFalt(p.djupK || "") }
+  else if (p.fel === "bredd1") { txt = `<b>Stallet är för smalt.</b> En rad boxar och en stallgång kräver minst ${e(F2P.djupMin + F2P.gangMin)} mm.`; knappar = btn(`data-f2plats="matt" data-k="B"`, "Ändra bredden", true) }
+  else if (p.fel === "langd") { txt = `<b>${p.n} boxar${rumTxt} får inte plats i ${e(p.L)} mm längd.</b> ` + (p.max > 0 ? `Det ryms ${p.max} boxar${rumTxt} i ${p.rader === 1 ? "en rad" : "två rader"}.` : "");
+    if (p.max > 0) knappar += btn(`data-f2plats="antal" data-n="${p.max}"`, `${p.max} boxar`, true);
+    if (p.rader === 1 && p.maxTva > p.max && p.W >= p.minW2) knappar += btn(`data-f2plats="tva"`, "Två rader");
+    knappar += btn(`data-f2plats="matt" data-k="L"`, "Ändra längden") }
+  return `<div class="f2p varn" role="status">${ik("M12 8v5M12 16.5h.01M10.3 3.9L2.5 18a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z")}<div><p>${txt}</p><div class="f2p-k">${knappar}</div>${falt}</div></div>` }
+function f2PlatsNu() { const m = f2MattLas(); if (!m || !m.L || !m.W) return null; const st = window.__q255S; const n = st && st.n ? st.n : f2St().n, form = st ? st.form : (D.ui.q255 || {}).form;
+  const rum = st && st.rum ? Object.keys(st.rum).filter(k => st.rum[k] && F2_RUMK[k]).map(k => F2_RUMK[k]) : f2St().rum;
+  return f2Plats(n, rum, form, m.L, m.W, m.djup) }
+function f2PlatsQ() { const q = document.getElementById("q255"); if (!q || !window.__q255S || window.__q255S.steg !== 1) return; const mat = q.querySelector(".f2v-matt"); if (!mat) return;
+  let el = q.querySelector(".f2p"); const h = f2PlatsHtml(f2PlatsNu(), "q"); if (!h) { if (el) el.remove(); f2PlatsQ.sist = ""; return }
+  if (el) el.outerHTML = h; else mat.insertAdjacentHTML("afterend", h);
+  /* ett nytt besked ska synas: rulla fram det om det hamnade under kanten */
+  const ny = q.querySelector(".f2p"), sig = ny.className + ny.textContent.slice(0, 40); if (sig !== f2PlatsQ.sist) { f2PlatsQ.sist = sig; const b = ny.getBoundingClientRect(), fot = q.querySelector(".q255-foot,.f2n-foot,footer"), botten = fot ? fot.getBoundingClientRect().top : innerHeight;
+    if (b.bottom > botten - 8) ny.scrollIntoView({ block: "nearest", behavior: "smooth" }) } }
+{ const _qr3 = q255Render; q255Render = function () { const r = _qr3.apply(this, arguments); try { f2PlatsQ() } catch (_) {} return r } }
+document.addEventListener("input", e => { if (e.target.closest && e.target.closest('#q255 [data-f2k]')) { clearTimeout(f2PlatsQ.t); f2PlatsQ.t = setTimeout(() => { try { f2PlatsQ() } catch (_) {} }, 250) } }, true);
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2plats]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); const a = b.dataset.f2plats;
+  if (a === "matt") { const i = [...document.querySelectorAll(`[data-f2k="${b.dataset.k}"]`)].find(x => x.offsetParent !== null); if (i) { i.focus(); i.select && i.select() } return }
+  if (a === "djup" || a === "djupok" || a === "djupbort") { const k = f2Kund(); let v = 0;
+    if (a === "djup") v = +b.dataset.v; else if (a === "djupok") { const i = b.closest(".f2p").querySelector("[data-f2djup]"); v = f2DjupTal(i && i.value) }
+    if (a !== "djupbort" && !(v >= F2D.min && v <= F2D.max)) { f2DjupFel(b, `Skriv djupet i millimeter, mellan ${mm(F2D.min)} och ${mm(F2D.max)}.`); return }
+    const m = f2MattLas(); if (a !== "djupbort" && m && m.W && m.W - 2 * v < F2P.gangMin) { f2DjupFel(b, `Då blir stallgången bara ${mm(Math.max(0, m.W - 2 * v))} mm. Den behöver vara minst ${mm(F2P.gangMin)} mm, så boxarna får vara högst ${mm(Math.floor((m.W - F2P.gangMin) / 2 / 50) * 50)} mm djupa.`); return }
+    if (a === "djupbort") delete k.djup; else k.djup = v;
+    const qs = window.__q255S, iQ = !!(b.closest("#q255") && qs); f2Track("Rita: boxdjup", { djup: k.djup || 0, fran: iQ ? "fraga1" : "showroom" });
+    if (a === "djupbort" && D.drawing) ["N", "S"].forEach(r => { (D.drawing.walls[r] || []).forEach(x => { if (x.t === "box" || x.t === "room") x.d = F2P.djup }); if (D.drawing.cfg && D.drawing.cfg[r]) D.drawing.cfg[r].d = F2P.djup });
+    if (iQ) { if (a !== "djupbort" && qs.form === "en") qs.form = "tva"; qs.svar[1] = 1; try { saveD() } catch (_) {} if (f2St().gen) { try { f2MattNu(true) } catch (_) {} } q255Render() }
+    /* i showroomet ritas stallet om med kundens antal boxar och det nya djupet */
+    else { const st0 = f2St(), hand = st0.gen && st0.exakt && D.drawing && st0.sig !== f2Sig(); f2Set(st => { if (a !== "djupbort" && f2Form(st.n, st.form) === "en") st.form = "tva" }); if (hand) return }
+    try { toast(a === "djupbort" ? "Boxarna har vanligt djup igen." : `Boxarna är ${mm(v)} mm djupa. Alla boxar får plats i två rader.`) } catch (_) {} return }
+  if (a === "en" && !b.closest("#q255")) { const n1 = +b.dataset.n; f2Track("Rita: får det plats", { val: "en", fran: "showroom" }); f2Set(st => { st.form = "en"; if (n1) st.n = n1 }); return }
+  if (b.closest("#q255")) { const st = window.__q255S; if (!st) return;
+    if (a === "en") { st.form = "en"; if (+b.dataset.n) st.n = +b.dataset.n } else if (a === "tva") st.form = "tva"; else if (a === "antal") st.n = +b.dataset.n;
+    st.svar[1] = 1; f2Track("Rita: får det plats", { val: a, n: st.n }); q255Render(); return }
+  /* i showroomet: öppna fråga 1 där förslagen finns */
+  f2Track("Rita: får det plats", { val: "visa", fran: "showroom" }); try { q255Open(1) } catch (_) {} }, true);
+/* boxdjup: "2 000", "2000" eller meter som "2,1" och "2.1" */
+const f2DjupTal = t => { const x = String(t || "").replace(/\s/g, "").replace(",", "."), n = parseFloat(x); if (!(n > 0)) return 0; return Math.round(n < 10 ? n * 1000 : n) };
+function f2DjupFel(b, t) { const f = b.closest(".f2p"); if (!f) return; let p = f.querySelector(".f2p-fel"); if (!p) { p = document.createElement("p"); p.className = "f2p-fel"; f.querySelector(".f2p-dj").after(p) } p.textContent = t; const i = f.querySelector("[data-f2djup]"); if (i) { i.focus(); i.select && i.select() } }
+document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest("[data-f2djup]"); if (!i || e.key !== "Enter") return; e.preventDefault(); const b = i.closest(".f2p").querySelector('[data-f2plats="djupok"]'); if (b) b.click() }, true);
+document.addEventListener("input", e => { const i = e.target.closest && e.target.closest("[data-f2djup]"); if (!i) return; const v = i.value.replace(/[^0-9 ,.]/g, ""); if (v !== i.value) i.value = v; e.stopPropagation() }, true);
+/* i showroomet: säg till om ritningen har färre boxar än kunden bad om */
+{ const _rr4 = f2RailHtml; f2RailHtml = function () { let h = _rr4.apply(this, arguments);
+  try { if (h.includes('class="f2v-rmatt"') && D.drawing) { const st = f2St(), har = f2Boxes(D.drawing), vill = +st.n || 0, m = f2MattLas();
+      if (m && m.L && m.W && vill > har) { const p = f2Plats(vill, st.rum, st.form, m.L, m.W, m.djup), dj = p.fel === "bredd2" && p.behov >= F2D.min && !p.djupK && p.n <= p.maxTva, n1 = Math.min(vill, p.maxEn);
+        /* samma hjälp som i fråga 1, direkt i showroomet (Carl 15/12) */
+        const knappar = dj ? `<button type="button" class="f2p-b prim" data-f2plats="djup" data-v="${p.behov}">${mm(p.behov)} mm djupa boxar</button>${p.enOk && n1 > 0 ? `<button type="button" class="f2p-b" data-f2plats="en" data-n="${n1}">En rad</button>` : ""}<button type="button" class="f2p-b" data-f2plats="matt" data-k="B">Ändra måtten</button>`
+          : `<button type="button" class="f2p-b prim" data-f2plats="visa">Visa förslag</button><button type="button" class="f2p-b" data-f2plats="matt" data-k="B">Ändra måtten</button>`;
+        const v = `<div class="f2p varn rail" role="status"><div><p><b>${vill - har} av ${vill} boxar får inte plats</b> i ${mm(m.L)} × ${mm(m.W)} mm.${dj ? ` Med ${mm(p.behov)} mm djupa boxar får alla plats i två rader.` : ""}</p><div class="f2p-k">${knappar}</div></div></div>`;
+        h = h.replace(/(<div class="f2v-rmatt">[\s\S]*?<\/div><\/div>)/, `$1${v}`) } } } catch (_) {} return h } }
+
+/* ===== Webbläsarens bakåt och framåt (Carl 15/12) =====
+   Varje steg (introt, frågorna 1 till 6, showroomet, design och skicka in) blir en post i webbläsarens historik. Bakåt och framåt går mellan stegen, och ritningen följer med. */
+const f2HistLage = () => { const q = document.getElementById("q255"), st = window.__q255S; if (q && st) return { f2h: 1, q: st.introSett ? (+st.steg || 0) : 0 }; return { f2h: 1, w: +S.wizStep || 0 } };
+const f2HistNyckel = s => s && s.f2h ? (s.q !== undefined ? "q" + s.q : "w" + s.w) : "";
+let f2HistTyst = 0;
+function f2HistNu() { clearTimeout(f2HistNu.t); f2HistNu.t = setTimeout(() => { try { if (f2HistTyst || !isPublic() || !f2NyttFlode() || !q255On()) return;
+  if (document.getElementById("pubmodal")) return; const nu = f2HistLage(), h = history.state;
+  if (!h || !h.f2h) { history.replaceState(nu, ""); return } if (f2HistNyckel(h) === f2HistNyckel(nu)) return; history.pushState(nu, "") } catch (_) {} }, 60) }
+{ const _qr5 = q255Render; q255Render = function () { const r = _qr5.apply(this, arguments); f2HistNu(); return r } }
+{ const _rw5 = renderWiz; renderWiz = function () { const r = _rw5.apply(this, arguments); f2HistNu(); return r }; try { Object.defineProperty(renderWiz, "dir", { get() { return _rw5.dir }, set(v) { _rw5.dir = v } }) } catch (_) {} }
+{ const _qc5 = q255Close; q255Close = function () { const r = _qc5.apply(this, arguments); f2HistNu(); return r } }
+addEventListener("popstate", e => { const s = e.state; if (!s || !s.f2h || !f2On() && !q255On()) return; f2HistTyst = 1;
+  try { const q = document.getElementById("q255"), st = window.__q255S;
+    if (s.q !== undefined) {
+      if (!q || !st) { q255Open(Math.max(1, s.q)); const st2 = window.__q255S; if (st2 && s.q === 0) { st2.introSett = 0; st2.steg = 0; q255Render() } }
+      else { if (s.q === 0) { st.introSett = 0; st.steg = 0 } else { st.introSett = 1; st.steg = s.q } q255Render() } }
+    else { if (q) q255Close(); const PG = wizPages(); S.wizStep = Math.max(0, Math.min(PG.length - 1, s.w)); renderWiz.dir = -1; renderWiz(); try { saveD() } catch (_) {} }
+    f2Track("Rita: webbläsarens pilar", { till: f2HistNyckel(s) }) } catch (_) {} finally { setTimeout(() => { f2HistTyst = 0 }, 150) } });
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
