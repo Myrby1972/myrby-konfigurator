@@ -4367,7 +4367,7 @@ function finalSheet(lvl){const dr=D.drawing,c=D.customer||{},lay=layout(dr),bx=l
   const first=!D.ui.celebrated;if(first){D.ui.celebrated=true;ls.set("myrby.draft2",D)}
   const conf=first?Array.from({length:60},(_,i)=>`<i style="left:${(i*37)%100}%;background:${["#e5cb7e","#c9a24e","#3b7248","#f3e3bf"][i%4]};animation-delay:${(i%12)*.06}s;width:${5+(i%4)*1.5}px"></i>`).join(""):"";
   return `<div class="fsheet ${first?"first":""}"><div class="fconf">${conf}</div><div class="fseal">Klar för<br>offert<br>Myrby</div>
-   <div class="fhead"><span class="logo" role="img" aria-label="Myrby"></span><div><p class="fkick">Myrby · handbyggt i Enköping sedan 1972</p><p class="fk">Din stallinredning är klar</p><p class="fsub">${bx} boxar${rooms?` och ${rooms} rum`:""} · ${prod(dr.front)?.name||"Front"} · ${mm(dr.L)} × ${mm(dr.W)} mm</p></div></div>
+   <div class="fhead"><span class="logo" role="img" aria-label="Myrby"></span><div><p class="fkick">Myrby · handbyggt i Enköping sedan 1972</p><p class="fk">Din stallinredning är klar</p><p class="fsub">${bx} ${bx===1?"box":"boxar"}${rooms?` och ${rooms} rum`:""} · ${prod(dr.front)?.name||"Front"} · ${mm(dr.L)} × ${mm(dr.W)} mm invändigt</p></div></div>
    <div class="fgrid"><figure class="fplan">${planPretty(dr,{lvl:9})}<figcaption>Planritning</figcaption></figure><figure class="fwalk">${walk3d(dr,0)}<figcaption>Från stallgången</figcaption></figure></div>
    <div class="ftb"><div class="farm"><small>Gård</small><b>${esc(c.company||c.name||(D.ui.measured?"Ditt stall":"Exempelstall"))}</b></div><div><small>Innehåll</small><b>${bx} boxar${rooms?` + ${rooms} rum`:""}</b></div><div><small>Datum</small><b>${now.toLocaleDateString("sv-SE")}</b></div><div><small>Ritning nr</small><b>${esc(ritnr276())}</b></div></div></div>`}
 
@@ -4675,7 +4675,7 @@ function wizScreens(){
      <div class="swgrid">${FILL.map(x=>`<button type="button" class="swi" data-pick1="spec.fill" data-v="${esc(x)}" aria-pressed="${sp.fill===x}" ${okF.includes(x)?"":"disabled title='Finns inte för "+esc(fn)+"'"}><span class="swbig" style="background:${SWATCH[x]}"></span>${ib("fill:"+x,1)}<b>${esc(x.replace("Plast ","").replace(/^svart$/,"Svart"))}</b><small>${x.startsWith("Plast")?"Plast":x==="Toffee"?"Bambu":"Trä"}</small>${fillTag(x,okF)}</button>`).join("")}</div>`},
    {id:"p-yta",pg:"yta",sec:"Utförande",sub:"Yta",html:()=>`<h2>Hur ska stålet se ut?</h2><p class="lead">Varmförzinkat är standard och håller i decennier. Vill du ha färg väljer du pulverlack.</p>${(()=>{const L=lackSum();const s2=L?"+ "+krs(vat(L))+" för hela stallet":"Pris beror på val";return choice("spec.finish",[{v:"Varmförzinkad",t:"Varmförzinkat",s:"Standard",info:"fin:Varmförzinkad",p:"Ingår i priset",lo:true},{v:"Pulverlack (RAL)",t:"Pulverlackerat",s:"Valfri RAL-kulör",info:"fin:Pulverlack (RAL)",p:s2},{v:"Förzinkad + pulverlack",t:"Förzinkat + lack",s:"Extra rosttåligt",info:"fin:Förzinkad + pulverlack",p:s2}],sp.finish)})()}${/ulverlack/.test(sp.finish||"")?`<p class="hintline" style="margin-top:14px">Vilken kulör? Valfri RAL går bra, här är de vanligaste. Syns i 3D och i stallgången.</p><div class="swgrid ral">${Object.entries(RALC).map(([id,[n,c]])=>`<button type="button" class="swi ralb" data-pick1="spec.ral" data-v="${id}" aria-pressed="${(sp.ral||"RAL 9005")===id}"><span class="swbig" style="background:${c}"></span><b>${n}</b><small>${id}</small></button>`).join("")}</div>`:""}`},
    {id:"p-stolpe",pg:"stolp",sec:"Utförande",sub:"Stolpar",html:()=>`<h2>Vilka stolpar?</h2><p class="lead">En stolpe sitter vid varje mellanvägg, ingen mot yttervägg${f==="rotbrunna"?" (Rotbrunna har stolpe även där)":""}. En bredare stolpe gör boxen lite bredare.</p>${choice("spec.post",postOpts("mid"),sp.post)}`},
-   {id:"p-dekor",pg:"dekor",sec:"Utförande",sub:"Dekorbräda",html:()=>`<h2>Dekorbräda?</h2><p class="lead">En dekorbräda är en list i mässingston längs fronten. Ett exklusivt avslut, men inget måste.</p>${f==="stromsholm"?`<p class="lead">Strömsholm levereras alltid med dekorbräda.</p>`:""}${choice("spec.decor",[{v:"med",t:"Med dekorbräda",info:"decor",p:MP.decor[f]===0?"Ingår i fronten":MP.decor[f]?"+"+krs(vat(MP.decor[f]))+"/box":"Offereras"},{v:"utan",t:"Utan",p:"Ingår i priset",lo:true}],f==="stromsholm"?"med":sp.decor)}${f==="optimal"?`<h3 class="h3gap">Stallventilation?</h3><p class="lead">Ett smalt ventilationsgaller med smide i frontens fasta del, bredvid dörren. Luft och ljus in i boxen, och en vacker detalj.</p>${choice("spec.vent",[{v:"med",t:"Med stallventilation",s:"Ventilationsgaller i fronten på varje box"},{v:"utan",t:"Utan"}],sp.vent)}`:""}
+   {id:"p-dekor",pg:"dekor",sec:"Utförande",sub:"Dekorbräda",html:()=>`<h2>Dekorbräda?</h2><p class="lead">En dekorbräda är en bräda i trä längs fronten, mellan två skenor. Ett exklusivt avslut, men inget måste.</p>${f==="stromsholm"?`<p class="lead">Strömsholm levereras alltid med dekorbräda.</p>`:""}${choice("spec.decor",[{v:"med",t:"Med dekorbräda",info:"decor",p:MP.decor[f]===0?"Ingår i fronten":MP.decor[f]?"+"+krs(vat(MP.decor[f]))+"/box":"Offereras"},{v:"utan",t:"Utan",p:"Ingår i priset",lo:true}],f==="stromsholm"?"med":sp.decor)}${f==="optimal"?`<h3 class="h3gap">Stallventilation?</h3><p class="lead">Ett smalt ventilationsgaller med smide i frontens fasta del, bredvid dörren. Luft och ljus in i boxen, och en vacker detalj.</p>${choice("spec.vent",[{v:"med",t:"Med stallventilation",s:"Ventilationsgaller i fronten på varje box"},{v:"utan",t:"Utan"}],sp.vent)}`:""}
      <h3 class="h3gap">Dekorationskulor på stolparna?</h3><p class="lead">En dekorationskula i mässing eller silver på stolparna, med hals eller med sockel. Syns i 3D och stallgången.</p>
      <div class="seg"><button type="button" class="opt" data-balls="med" aria-pressed="${D.drawing?.balls==="med"}">Med kulor</button><button type="button" class="opt" data-balls="utan" aria-pressed="${D.drawing?.balls!=="med"}">Utan kulor</button></div>${typeof ballUI288==="function"?ballUI288():""}${ballsOnUI247()}`},
    {id:"s-extra",pg:"rum",sec:"Rum",sub:"Rum",html:()=>`<h2>Vilka rum ska finnas?</h2><p class="lead">Tryck på de rum du vill ha. De hamnar i ritningen direkt.</p><details class="rsg-d rsg-top"><summary><i class="vm-dots"><i style="background:#23412a"></i><i style="background:#b8862f"></i><i style="background:#3f6f8f"></i></i><b>Flytta och ändra rummen i ritningen</b><span>Visa hur</span></summary><p class="rsg-p">Ta tag mitt i ett rum för att flytta det, eller dra i kanten för att göra det större eller mindre. Tryck på ett rum i ritningen så visas ett kryss om du vill ta bort det.</p></details>
@@ -6382,7 +6382,9 @@ function publicLines(d){
     try{specRows(sp,d.drawing).forEach(([k,v])=>add(k,v))}catch(e){}
     if(d.drawing){const dr=d.drawing;
       add("Stallets innermått",`${mm(dr.L)} × ${mm(dr.W)} mm, takhöjd ${mm(dr.ceil)} mm`);
-      const rooms=Object.values(dr.walls||{}).flat().filter(m=>m.t==="room").map(m=>m.name).filter(Boolean);add("Rum",rooms.join(", "));
+      /* Nikki-varvet 16/12: stallgången och rummens mått står alltid i mejlet */
+      try{const a=Math.round(aisle(dr));if(a>0)add("Stallgång",`${mm(a)} mm mellan fronterna`)}catch(e){}
+      const rooms=Object.values(dr.walls||{}).flat().filter(m=>m.t==="room"&&m.name).map(m=>`${m.name} ${mm(+m.w||0)} × ${mm(+m.d||3500)} mm`);add("Rum",rooms.join(", "));
       try{add("Antal boxar i skissen",(Object.values(dr.walls||{}).flat().filter(m=>m.t==="box").length)+" st");}catch(e){}
       if(+dr.fans)add("Frånluftsfläktar",dr.fans+" st"+(dr.fanType==="vagg"?" på väggen":" i taket"));if(dr.intag)add("Friskluftsintag","I varje box");
       add("Kommentar om stallet",dr.note);
@@ -6654,7 +6656,7 @@ function winSync(dr,say){if(!dr||!dr.walls)return;const W=wins(dr);let moved=0,d
       Går stallgången ändå under 1 500 mm (smalare stall, djupare rum) blir boxarna på långsida B grundare, och räcker inte det
       tas de bort (Ångra finns).
    3) Det som inte får plats ritas inne i stallet, tätt intill och över raden, rött och halvgenomskinligt, aldrig utanför väggen. */
-const GANG_REK=2500,GANG_MIN=1500,BOXD_MIN=2000,GANG_RAD={N:"långsida A",S:"långsida B"};
+const GANG_REK=3000,GANG_MIN=2000,BOXD_MIN=2000,GANG_RAD={N:"långsida A",S:"långsida B"};
 /* Djupaste boxdjup på rad k, i hela 100 mm, som lämnar minst gang mm stallgång mot den andra raden. Fronten (50 mm) räknas med. */
 function gangDjup281(dr,k,gang){return Math.floor((dr.W-depthMax(dr,k==="N"?"S":"N")-50-gang)/100)*100}
 function gangRad281(dr,k){return (dr.walls[k]||[]).some(m=>m.t==="box")}
@@ -9195,7 +9197,7 @@ function pgIdx259(k){try{return wizPages().findIndex(p=>p.key===k)}catch(_){retu
 function saker259(){const out=[];try{const dr=D.drawing;if(!dr)return out;
   try{ovfInfo(dr).forEach(o=>out.push({t:`Det saknas ${mm(o.over)} mm på ${WALL_ON[o.k]||"en vägg"}`,p:"Något får inte plats. Ändra boxarna eller rummen, eller dra dem i ritningen.",k:"boxA"}))}catch(_){}
   try{const bx=layout(dr).filter(o=>o.m.t==="box").length;if(!bx)out.push({t:"Ritningen har inga boxar",p:"Lägg till boxar längs väggarna.",k:"boxA"})}catch(_){}
-  try{const a=aisle(dr);if(a>0&&a<2500&&layout(dr).some(o=>o.m.t==="box"))out.push({t:`Stallgången blir ${mm(a)} mm bred`,p:"Vi rekommenderar minst 2 500 mm. Minska boxdjupet eller välj boxar på en sida.",k:"boxA"})}catch(_){}
+  try{const a=aisle(dr);if(a>0&&a<GANG_REK&&layout(dr).some(o=>o.m.t==="box"))out.push({t:`Stallgången blir ${mm(a)} mm bred`,p:`Vi rekommenderar minst ${mm(GANG_REK)} mm. Minska boxdjupet eller välj boxar på en sida.`,k:"boxA"})}catch(_){}
   try{if(!frontChosen174())out.push({t:"Du har inte valt front",p:"Välj den front du gillar, eller Vet inte än.",k:"front"})}catch(_){}
   try{if(typeof doors==="function"&&!doors(dr).length&&pgIdx259("ing")>=0)out.push({t:"Det finns ingen ingång i ritningen",p:"Rita in var man går in i stallet.",k:"ing"})}catch(_){}
   }catch(_){}return out.filter(x=>pgIdx259(x.k)>=0)}
@@ -13324,6 +13326,9 @@ body.f2-fonlage #cfgcanvas.v-plan>svg.pretty *{cursor:crosshair!important}
 .f2rail .f2-dsk svg{width:18px;height:18px}
 .f2rail .f2-p.rail,.f2rail .f2p.rail{margin-top:0}
 .f2rail .f2-mattrad b{white-space:nowrap}
+
+/* Nikki-varvet 16/12: Nästa-knappen i foten håller sig på en rad */
+body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size:1.05rem!important;padding-inline:14px!important}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13367,14 +13372,16 @@ const f2RoomW = r => (EXTRAS.find(e => e[0] === r) || [r, "room", 3000])[2];
 function f2Tpl(n, rum, extra = 0, form) {
   const std = f2Std(), sum = a => a.reduce((s, r) => s + f2RoomW(r), 0), fm = f2Form(n, form);
   /* L-format: boxar längs långsida A och längs gaveln, rummen i bortre hörnet av långsida B. Hörnet blir öppen golvyta. */
-  if (f2ArL(fm)) { const g = n >= 6 ? 2 : 1, an = n - g, rw = sum(rum), Lm = Math.max(3500 + an * std, 3500 + 3000 + rw) + extra, Wm = Math.max(10000, 3500 + g * 3500);
+  if (f2ArL(fm)) { const g = n >= 6 ? 2 : 1, an = n - g, rw = sum(rum), Lm = Math.max(3500 + an * std, 3500 + 3000 + rw) + extra, Wm = Math.max(2 * (F2P.djup + F2P.front) + F2P.rek, 3500 + g * 3500);
     /* åt höger: spegelvänt, gavelboxarna längs högra gaveln, rummen i början av långsida B och ingången på vänstra gaveln */
-    if (fm === "Lh") return { L: Lm, W: Wm, A: { n: an, mode: "lika", std }, B: { n: 0, rooms: rum.slice() }, G: { E: g }, door: "W", corner: { NE: true } };
-    return { L: Lm, W: Wm, A: { n: an, mode: "lika", std }, B: { n: 0, roomsEnd: rum.slice() }, G: { W: g }, door: "E", corner: { NW: true } } }   /* box 1 går in i hörnet, med mellanvägg mot gavelboxen */
+    const am = 3500 + an * std < Lm - extra ? "fast" : "lika";   /* rummen gör stallet längre: boxarna står kvar i sin storlek */
+    if (fm === "Lh") return { L: Lm, W: Wm, A: { n: an, mode: am, std }, B: { n: 0, rooms: rum.slice() }, G: { E: g }, door: "W", corner: { NE: true } };
+    return { L: Lm, W: Wm, A: { n: an, mode: am, std }, B: { n: 0, roomsEnd: rum.slice() }, G: { W: g }, door: "E", corner: { NW: true } } }   /* box 1 går in i hörnet, med mellanvägg mot gavelboxen */
   let A, B, W;
-  if (fm === "en") { A = { n, rooms: rum.slice() }; B = { n: 0, rooms: [] }; W = 6500 }
-  else if (n <= 3 && (form || "auto") === "auto") { const one = rum.length <= 1; A = { n, rooms: one ? rum.slice() : [] }; B = { n: 0, rooms: one ? [] : rum.slice() }; W = one ? 6500 : 10000 }
-  else { A = { n: Math.ceil(n / 2), rooms: [] }; B = { n: Math.floor(n / 2), rooms: [] }; W = 10000;
+  const W1 = F2P.djup + F2P.front + F2P.rek, W2 = 2 * (F2P.djup + F2P.front) + F2P.rek;   /* 6 550 och 10 100: 3 000 mm gång mellan fronterna */
+  if (fm === "en") { A = { n, rooms: rum.slice() }; B = { n: 0, rooms: [] }; W = W1 }
+  else if (n <= 3 && (form || "auto") === "auto") { const one = rum.length <= 1; A = { n, rooms: one ? rum.slice() : [] }; B = { n: 0, rooms: one ? [] : rum.slice() }; W = one ? W1 : W2 }
+  else { A = { n: Math.ceil(n / 2), rooms: [] }; B = { n: Math.floor(n / 2), rooms: [] }; W = W2;
     let la = A.n * std, lb = B.n * std;
     rum.slice().sort((p, q) => f2RoomW(q) - f2RoomW(p)).forEach(r => { if (lb <= la) { B.rooms.push(r); lb += f2RoomW(r) } else { A.rooms.push(r); la += f2RoomW(r) } }); }
   const la = A.n * std + sum(A.rooms), lb = B.n * std + sum(B.rooms), L = Math.max(la, lb, 3500) + extra;
@@ -13390,10 +13397,19 @@ function f2Gen() {
   let dr = null;
   /* rätt antal boxar och inget som sticker ut: stallet blir längre (och för L-format bredare) i steg om 500 mm tills allt får plats */
   let ok = null; const ovf = d => { try { return ovfInfo(d) } catch (_) { return [] } };
-  for (let kw = 0; kw < 6 && !ok; kw++) for (let k = 0; k < 14; k++) { const t = f2Tpl(st.n, st.rum, k * 500, st.form); t.W += kw * 500; const d = tplBuild178(t);
+  const bygg = (eL, eW) => { const t = f2Tpl(st.n, st.rum, eL, st.form); t.W += eW; const d = tplBuild178(t);
     for (const kk in old) if (!SKIP.has(kk)) d[kk] = old[kk];
     { const D0 = D.drawing; D.drawing = d; try { syncSpec(true) } catch (_) {} try { autoAll(d) } catch (_) {} D.drawing = D0 }   /* frontens stolpar och storlekar räknas in innan vi tittar */
-    if (f2Boxes(d) === st.n) { if (!ovf(d).length) { ok = d; break } if (!dr) dr = d; if (!ovf(d).some(o => o.k === "N" || o.k === "S")) break } else if (!dr) dr = d }
+    return d };
+  let okL = 0, okW = 0;
+  for (let kw = 0; kw < 6 && !ok; kw++) for (let k = 0; k < 14; k++) { const d = bygg(k * 500, kw * 500);
+    if (f2Boxes(d) === st.n) { if (!ovf(d).length) { ok = d; okL = k * 500; okW = kw * 500; break } if (!dr) dr = d; if (!ovf(d).some(o => o.k === "N" || o.k === "S")) break } else if (!dr) dr = d }
+  /* Nikki-varvet 16/12: boxarna i exemplet är 3 500 mm på insidan. En rad som delar längden lika får annars smalare boxar
+     (3 463 mm), för mellanväggarna och stolparna tar plats. Stallet blir då så mycket längre som behövs. */
+  for (let i = 0; ok && i < 3; i++) { const std = f2Std(); let brist = 0;
+    for (const r of ["N", "S", "W", "E"]) { if (((ok.cfg || {})[r] || {}).mode !== "lika") continue; const bx = (ok.walls[r] || []).filter(m => m.t === "box"); if (!bx.length) continue;
+      let ins = []; try { ins = bx.map(m => inW246(ok, m)) } catch (_) { ins = [] } if (ins.length && ins.every(v => v < std - 1)) brist = Math.max(brist, ins.reduce((s, v) => s + std - v, 0)) }
+    if (!(brist > 0 && brist < 1500)) break; okL += Math.ceil(brist / 5) * 5; const d = bygg(okL, okW); if (f2Boxes(d) !== st.n || ovf(d).length) break; ok = d }
   if (ok) dr = ok;
   for (const k in old) if (!SKIP.has(k)) dr[k] = old[k];
   D.drawing = dr; D.ui.kind = "stall"; D.ui.measured = true; D.ui.door0 = true; D.ui.touchedN = true; D.ui.tpl = null; D.ui.tplAuto = false; D.ui.startEx = false;
@@ -13513,7 +13529,7 @@ function f2StolpPage() {
 function f2DekorPage() {
   const sp = D.spec || {}, f = sp.front, lock = f === "stromsholm", med = lock || sp.decor === "med";
   const ic = band => f2Svg(`<rect x="5" y="9" width="30" height="24" rx="2" fill="#f6f2e8" stroke="#23412a" stroke-width="2"/><path d="M8 13v17M12 13v17M16 13v17M20 13v17M24 13v17M28 13v17M32 13v17" stroke="#8a5a32" stroke-width="2.4"/>${band ? '<rect x="5" y="20" width="30" height="4" fill="#c9a86a"/>' : ""}`);
-  return `${F2_KICK(3)}<h2>${f2Vent() ? "Dekorbräda och ventilation" : "Dekorbräda"}</h2>${f2Vent() ? `<h3 class="f2-q2">Dekorbräda?</h3>` : ""}<p class="lead f2-lead">En list i mässingston längs fronten. Ett exklusivt avslut, men inget måste.</p>
+  return `${F2_KICK(3)}<h2>${f2Vent() ? "Dekorbräda och ventilation" : "Dekorbräda"}</h2>${f2Vent() ? `<h3 class="f2-q2">Dekorbräda?</h3>` : ""}<p class="lead f2-lead">En bräda i trä längs fronten, mellan två skenor. Ett exklusivt avslut, men inget måste.</p>
     <div class="f2vs">${f2V({ attr: `data-pick1="spec.decor" data-v="med"`, on: med, ic: ic(true), t: "Med dekorbräda", s: lock ? "Ingår alltid i Strömsholm" : "Ramar in boxarna", info: "decor" })}
     ${f2V({ attr: `data-pick1="spec.decor" data-v="utan"`, on: !med, ic: ic(false), t: "Utan dekorbräda", s: lock ? "Finns inte för Strömsholm" : "Ren och enkel front", dis: lock ? "disabled" : "" })}</div>${f2VentDel()}`;
 }
@@ -13660,7 +13676,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 
 /* ---------- vänsterpanelen: Dina val och Dra in i ritningen ---------- */
 function f2Rad(key, t, val, inner) { const op = (D.ui.f2open || "") === key;
-  return `<details class="f2-sek" data-f2sek="${key}" ${op ? "open" : ""}><summary><span>${t}</span><b>${f2Esc(val)}</b></summary><div class="f2-sekin">${inner}</div></details>` }
+  return `<details class="f2-sek" data-f2sek="${key}" ${op ? "open" : ""}><summary><span>${t}</span><b>${f2Esc(val).replace(/(\d) (mm|m)(?![\wåäö])/g, "$1&nbsp;$2")}</b></summary><div class="f2-sekin">${inner}</div></details>` }
 function f2RailHtml(k) {
   const st = f2St(), sp = D.spec || {}, dr = D.drawing || {}, f = sp.front, okF = f ? fillsFor(f) : FILL, sett = st.sett || {}, plan = D.ui.view === "plan";
   const n = f2Boxes(dr), rum = (() => { try { return Object.values(dr.walls).flat().filter(m => m.t === "room").map(m => m.name).filter(Boolean) } catch (_) { return [] } })();
@@ -14142,7 +14158,9 @@ document.addEventListener("change", e => { if (e.target.matches && e.target.matc
 
 /* visningsläget: ritningen är ett exempel. En rad i ritningen säger det, och ritningen går inte att ändra med musen. */
 function f2Exempel(c) { const on = F2_VISNING && c.classList.contains("v-plan") && document.body.classList.contains("f2railpg"); let p = c.querySelector(":scope>.f2-exempel");
-  if (!on) { if (p) p.remove(); return } if (!p) { p = document.createElement("p"); p.className = "f2-exempel"; p.innerHTML = `<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></i><span><b>Dra boxar, rum och ingångar dit du vill ha dem.</b> Det är ett exempel, måtten tar vi sedan.</span>`; c.appendChild(p) } }
+  if (!on) { if (p) p.remove(); return } if (!p) { p = document.createElement("p"); p.className = "f2-exempel"; c.appendChild(p) }
+  const t = f2Vag() === "exakt" ? "Ritat i dina mått." : "Det är ett exempel, måtten tar vi sedan.";
+  if (p.dataset.t !== t) { p.dataset.t = t; p.innerHTML = `<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg></i><span><b>Dra boxar, rum och ingångar dit du vill ha dem.</b> ${t}</span>` } }
 
 /* Fråga 1 i visningsläget: i stället för Rita själv erbjuds en stallplanerare som ritar upp stallet tillsammans med kunden (Carl 11/12) */
 function f2BokaKort() {
@@ -14923,7 +14941,9 @@ function f2Avvik(dr) {
 /* i ritningen: en lugn ruta under exemplet, aldrig röd och aldrig i vägen */
 function f2AvvikRuta(c) {
   let p = c.querySelector(":scope>.f2-avvik"); const on = F2_VISNING && c.classList.contains("v-plan") && document.body.classList.contains("f2railpg");
-  const lista = on && D.drawing ? f2Avvik(D.drawing) : [];
+  let lista = on && D.drawing ? f2Avvik(D.drawing) : [];
+  { const bx = lista.filter(x => x.t === "box"); if (bx.length > 1) { const a = Math.min(...bx.map(x => x.mm)), b = Math.max(...bx.map(x => x.mm)), std = (bx[0].text.match(/ mm\. (.+), så boxen/) || [])[1];
+    if (std) lista = [{ t: "box", text: `${bx.length} boxar är ${a === b ? mm(a) : mm(a) + " till " + mm(b)} mm. ${std}, så de specialanpassas.` }, ...lista.filter(x => x.t !== "box")] } }
   if (!lista.length) { if (p) p.remove(); return }
   const html = `<span class="f2-avvik-i" aria-hidden="true">i</span><span><b>${f2Esc(lista[0].text)}</b>${lista.length > 1 ? ` <em>Och ${lista.length - 1} sak${lista.length > 2 ? "er" : ""} till.</em>` : ""} En säljare hjälper dig vidare med önskad front och möjligheter.</span>`;
   if (!p) { p = document.createElement("p"); p.className = "f2-avvik"; p.setAttribute("role", "status"); c.appendChild(p) }
@@ -15682,7 +15702,7 @@ document.addEventListener("change", e => { if (e.target.matches && e.target.matc
    ryms allt, blir boxarna grundare, får två rader inte plats i bredden, eller får inte alla boxar plats i längden. Med knappar för att välja en rad eller ändra måtten.
    I showroomet visas samma besked i Dina val om ritningen har färre boxar än kunden bad om. */
 /* ===== Får det plats? Stallgång 3 000 mm rekommenderas (Carl och Niklas 15/12) =====
-   Två rader med vanliga boxar (3 500 mm) och 3 000 mm stallgång kräver 10 000 mm bredd, en rad 6 500 mm. Ryms det inte väljer kunden:
+   Två rader med vanliga boxar (3 500 mm) och 3 000 mm stallgång mellan fronterna kräver 10 100 mm bredd, en rad 6 550 mm. Ryms det inte väljer kunden:
    smalare stallgång eller grundare boxar. Kunden kan gå ner till 2 000 mm stallgång och 2 000 mm djupa boxar. Valet sparas i
    f2Kund().plats = { val: "smal" | "grund" | "egen", djup } och ritas i båda långsidorna (f2MattPassa). */
 /* mejlet: stallgång och boxdjup som ritningen har, och om kunden själv valde dem */
@@ -15725,7 +15745,7 @@ function f2PlatsKort(p) { const b = p.b, kort = [], rum = (f2St().rum || []).len
     kort.push(k(`data-f2plats="val" data-v="smal"`, t, mt(b.smal), "", pa === "smal")) }
   if (b.grund.ok) kort.push(k(`data-f2plats="val" data-v="grund"`, "Grundare boxar", mt(b.grund), "Rekommenderad stallgång", pa === "grund"));
   const enKort = p.rader === 2 && !b.grund.ok && p.enOk && p.n1 > 0;
-  if (enKort) kort.push(k(`data-f2plats="en" data-n="${p.n1}"`, `En rad med ${p.n1} boxar`, p.n1 < p.n ? `${p.n1} av ${p.n} boxar får plats${rum ? ", och rummen" : ""}` : rum ? "Rummen får också plats" : "Alla boxar får plats", "", false));
+  if (enKort) kort.push(k(`data-f2plats="en" data-n="${p.n1}"`, `En rad med ${p.n1} ${p.n1 === 1 ? "box" : "boxar"}`, p.n1 < p.n ? `${p.n1} av ${p.n} boxar får plats${rum ? ", och rummen" : ""}` : rum ? "Rummen får också plats" : "Alla boxar får plats", "", false));
   return { html: kort.length ? `<div class="f2p-val">${kort.join("")}</div>` : "", enKort } }
 function f2PlatsHtml(p, var_) { if (!p) return ""; const ik = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, e = f2Pm, b = p.b;
   const btn = (attr, t, prim) => `<button type="button" class="f2p-b${prim ? " prim" : ""}" ${attr}>${t}</button>`, rumTxt = (f2St().rum || []).length ? " och rummen" : "";
@@ -15747,7 +15767,7 @@ function f2PlatsHtml(p, var_) { if (!p) return ""; const ik = d => `<svg viewBox
       if (b.grund.ok) { txt = `<b>${tva} ryms inte med den stallgång vi rekommenderar.</b> Vi rekommenderar ${e(F2P.rek)} stallgång. Med vanliga boxar på ${e(F2P.djup)} behövs då ${e(b.need)} bredd med fronterna, och ditt stall är ${e(p.W)}.`; fraga = p.fm === "tva" ? "Hur vill du få plats med två rader?" : "Hur vill du få plats?" }
       else if (b.smal.ok) { txt = `<b>${tva} ryms inte med den stallgång vi rekommenderar.</b> Med ${e(F2P.rek)} stallgång och vanliga boxar behövs ${e(b.need)} bredd. I ${e(p.W)} går ${p.fm === "tva" ? "två rader" : "det"} bara med ${b.smal.djup === F2P.djupMin ? "de minsta mått vi ritar" : `${e(F2P.gangMin)} stallgång och grundare boxar`}.`; fraga = "Hur vill du göra?" }
       else { txt = `<b>${tva === "Två rader" ? "Två rader får" : "L-formatet får"} inte plats i ${e(p.W)} bredd.</b> Även med de minsta mått vi ritar, ${e(F2P.gangMin)} stallgång och ${e(F2P.djupMin)} djupa boxar, behövs ${e(2 * (F2P.djupMin + F2P.front) + F2P.gangMin)}.`; fraga = kort ? "Hur vill du göra?" : "" }
-      if (!kk.enKort && p.enOk && p.n1 > 0) knappar += btn(`data-f2plats="en" data-n="${p.n1}"`, p.n1 >= p.n ? "Välj en rad" : `En rad med ${p.n1} boxar`) }
+      if (!kk.enKort && p.enOk && p.n1 > 0) knappar += btn(`data-f2plats="en" data-n="${p.n1}"`, p.n1 >= p.n ? "Välj en rad" : `En rad med ${p.n1} ${p.n1 === 1 ? "box" : "boxar"}`) }
     else if (b.smal.ok || b.grund.ok) { txt = `<b>En rad ryms ${f2PlatsHtml.heller ? "inte heller" : "inte"} med den stallgång vi rekommenderar.</b> Boxar på ${e(F2P.djup)} och ${e(F2P.rek)} stallgång behöver ${e(b.need)} med fronten, och ditt stall är ${e(p.W)}.`; fraga = "Hur vill du få plats?" }
     else txt = `<b>Stallet är för smalt.</b> En rad boxar och en stallgång kräver minst ${e(F2P.djupMin + F2P.front + F2P.gangMin)}.`;
     knappar += btn(`data-f2plats="matt" data-k="B"`, "Ändra bredden");
@@ -15980,6 +16000,10 @@ function f2FonMejl(dr) { const W = wins(dr), v = f2FonVal(dr); if (!W.length) re
     return `${F2_VAGGNAMN[k]}: ` + ws.map(x => `${f2FonVar(dr, x) || mm(Math.round(+x.p)) + " mm från hörnet"}, ${mm(Math.round(+x.w || WIN_W))} mm`).join("; ") }).filter(Boolean);
   return `${W.length} st, placerade av kunden. ${delar.join(". ")}.` }
 { const _pl4 = publicLines; publicLines = function (d) { const L = _pl4.apply(this, arguments); try { const dr = d && d.drawing; if (dr && dr.walls) { const r = L.find(x => Array.isArray(x) && x[0] === "Fönster"); const t = f2FonMejl(dr); if (r) r[1] = t; else L.push(["Fönster", t]) } } catch (_) {} return L } }
+
+/* Nikki-varvet 16/12: Esc stänger rutorna Skicka till en vän, PDF och Spara, som krysset (inte när rutan är låst medan den skickar) */
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const m = document.getElementById("pubmodal"); if (!m || !m.classList.contains("on") || m.classList.contains("k276-las")) return;
+  e.preventDefault(); try { pubModalClose() } catch (_) {} });
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
