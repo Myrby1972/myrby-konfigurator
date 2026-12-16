@@ -13299,6 +13299,31 @@ body.f2-fonlage #cfgcanvas.v-plan>svg.pretty *{cursor:crosshair!important}
 #q255 .f2h-val.f2h-en{grid-template-columns:1fr;max-width:460px;margin-top:clamp(16px,3vh,28px)}
 #q255 .f2h-val.f2h-en .f2h-kn{font-size:clamp(30px,4.6vh,40px)}
 .f2v-friv{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#e8eee3;color:#2f5236;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.02em;vertical-align:2px}
+/* Dina val utan rullning (Carl 16/12): måtten som en rad, ett kompakt kort när de ändras, lägre dörrknappar */
+.f2rail .f2-mattrad b{font-variant-numeric:tabular-nums}
+.f2rail .f2-mk{margin:0 0 8px;padding:12px 12px 10px;border-radius:16px;background:#fffdf8;color:#1d2e22;box-shadow:0 0 0 2px #d8b257}
+.f2rail .f2-mk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.f2rail .f2-mk-h b{font-size:15px;font-weight:800}
+.f2rail .f2-mk-klar{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#23412a;color:#fff;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.f2rail .f2-mk-klar:hover{background:#1a3221}
+.f2rail .f2-mk-klar:focus-visible,.f2rail .f2-mk-inga:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+.f2rail .f2-mk-f{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:6px}
+.f2rail .f2-mk-f label{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12px;font-weight:800;color:#5b6b5e}
+.f2rail .f2-mk-f .in{position:relative;display:block}
+.f2rail .f2-mk-f input{width:100%;height:40px;box-sizing:border-box;padding:0 28px 0 8px;border:0;border-radius:10px;box-shadow:inset 0 0 0 2px #d9cfb7;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#1d2e22}
+.f2rail .f2-mk-f input:focus{outline:none;box-shadow:inset 0 0 0 2px #23412a}
+.f2rail .f2-mk-f i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11.5px;color:#7a7060;pointer-events:none}
+.f2rail .f2-mk-f .x{padding-bottom:10px;font-weight:800;color:#8f8268}
+.f2rail .f2-mk-fot{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:8px}
+.f2rail .f2-mk-fot .f2-ute{flex:1;min-width:0;margin:0}
+.f2rail .f2-mk-fot .f2-ute label{min-height:32px;gap:6px;font-size:13px;font-weight:700}
+.f2rail .f2-mk-fot .f2-ute input{width:18px;height:18px}
+.f2rail .f2-mk-fot .f2-ute-t{font-size:12px}
+.f2rail .f2-mk-inga{flex:none;min-height:32px;padding:0 2px;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:#23412a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.f2rail .f2-dsk{flex-direction:row;justify-content:center;gap:6px;min-height:40px;padding:6px 8px}
+.f2rail .f2-dsk svg{width:18px;height:18px}
+.f2rail .f2-p.rail,.f2rail .f2p.rail{margin-top:0}
+.f2rail .f2-mattrad b{white-space:nowrap}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -15141,16 +15166,27 @@ addEventListener("click", e => { const t = e.target.closest && e.target.closest(
 addEventListener("keydown", e => { if (e.key !== "Escape") return; const m = document.getElementById("f2vmeny"); if (m && !m.hidden) { m.hidden = true; const b = document.querySelector("[data-f2vmer]"); if (b) { b.setAttribute("aria-expanded", "false"); b.focus() } } });
 
 addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2rmatt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); D.ui.f2rmatt = 1; f2Track("Rita: har måtten", { fran: "dina val" });
-  try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} setTimeout(() => { const i = document.querySelector('.f2rail .f2v-rmatt [data-f2k="L"]'); if (i) i.focus() }, 30) }, true);
-/* Dina val: i Exakt står stallets mått överst. I Enkelt finns en lugn rad längst ner för den som har måtten. */
+  try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} setTimeout(() => { const i = document.querySelector('.f2rail .f2-mk [data-f2k="L"]'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length) } catch (_) {} } }, 30) }, true);
+/* Dina val utan rullning (Carl 16/12): ingen rubrik, och stallets mått är en rad överst som Stallet.
+   Ändra (eller Skriv in) öppnar ett kompakt kort på samma plats. Klar stänger det, även tomt. Inga mått tömmer fälten. */
+const F2_MATTSLUT = "<i hidden data-f2mattslut></i>";
+function f2MattRadHtml() { const k = f2Kund(), L = f2MattTal(k.L), B = f2MattTal(k.B), har = L || B;
+  if (D.ui.f2rmatt) { const f = (key, lab, ex) => `<label>${lab}<span class="in"><input type="text" inputmode="numeric" data-f2k="${key}" value="${f2Esc(f2MattTal(k[key]) ? mm(f2MattTal(k[key])) : (k[key] || ""))}" placeholder="t.ex. ${ex}" aria-label="Stallets ${lab.toLowerCase()} i millimeter"><i>mm</i></span></label>`;
+    return `<div class="f2-mk" role="group" aria-label="Stallets mått"><div class="f2-mk-h"><b>Stallets mått</b><button type="button" class="f2-mk-klar" data-f2mattklar>Klar</button></div>
+      <div class="f2-mk-f">${f("L", "Längd", "18 000")}<span class="x" aria-hidden="true">×</span>${f("B", "Bredd", "10 000")}</div>
+      <div class="f2-mk-fot">${f2UteHtml("m")}<button type="button" class="f2-mk-inga" data-f2mattinga>Inga mått</button></div></div>${F2_MATTSLUT}` }
+  const v = har ? `${L ? mm(L) : "?"} × ${B ? mm(B) : "?"}` : "Inte angivna", u = har ? (k.ute ? "mm, mätt på utsidan" : "mm, på insidan") : "Ungefär räcker";
+  return `<div class="f2-stall f2-mattrad"><span><small>Stallets mått</small><b>${v}</b><em>${u}</em></span><button type="button" class="linkbtn" data-f2rmatt aria-label="${har ? "Ändra stallets mått" : "Skriv in stallets mått"}">${har ? "Ändra" : "Skriv in"}</button></div>${F2_MATTSLUT}` }
 { const _rh2 = f2RailHtml; f2RailHtml = function (k) { let h = _rh2.apply(this, arguments);
-  try { if (!f2On() || !F2_VISNING || /f2rail-in f2k/.test(h)) return h;
-    const kd = f2Kund();
-    if (f2Vag() === "exakt" || D.ui.f2rmatt) { const f = (key, lab) => `<label><span>${lab}</span><span class="f2v-in"><input type="text" inputmode="numeric" data-f2k="${key}" value="${f2Esc(kd[key] || "")}" placeholder="${key === "L" ? "18 000" : "10 000"}" aria-label="Stallets ${lab.toLowerCase()} i millimeter"><i>mm</i></span></label>`;
-      const box = `<div class="f2v-rmatt"><p><b>Stallets mått</b><span>på insidan, mellan väggarna</span></p><div>${f("L", "Längd")}<b aria-hidden="true">×</b>${f("B", "Bredd")}</div>${f2UteHtml("r")}</div>`;
-      h = h.replace(/(<p class="f2rail-h"[\s\S]*?<\/p>)/, `$1${box}`) }
-    else h = h.replace(/<\/div>\s*$/, `<button type="button" class="f2v-rx" data-f2rmatt><span><b>Har du måtten?</b>Skriv in dem, så ritas stallet i rätt storlek.</span><em>Skriv in</em></button></div>`);
-  } catch (_) {} return h } }
+  try { if (!f2On() || !F2_VISNING || /f2rail-in f2k/.test(h) || !h.includes('class="f2-seks"')) return h;
+    h = h.replace(/^(\s*<div class="f2rail-in">)\s*<p class="f2rail-h">Dina val<\/p>/, "$1").replace('<div class="f2-seks">', `<div class="f2-seks">${f2MattRadHtml()}`) } catch (_) {} return h } }
+function f2MattStang(fokus) { D.ui.f2rmatt = 0; try { f2MattNu(true) } catch (_) {} try { saveD() } catch (_) {} try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {}
+  if (fokus) setTimeout(() => { const b = document.querySelector(".f2rail [data-f2rmatt]"); if (b) b.focus() }, 30) }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2mattklar],[data-f2mattinga]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute("data-f2mattklar")) { f2Track("Rita: mått klar", {}); f2MattStang(true); return }
+  const k = f2Kund(), fore = { L: k.L, B: k.B, ute: k.ute }; k.L = ""; k.B = ""; delete k.ute; f2Track("Rita: inga mått", {}); f2MattStang(true);
+  toastAct174("Måtten är borttagna. Ritningen är ett förslag, och vi tar fram måtten med dig.", "Ångra", () => { Object.assign(k, fore); if (!fore.ute) delete k.ute; D.ui.f2rmatt = 0; try { f2MattNu(true) } catch (_) {} try { saveD() } catch (_) {} try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} }) }, true);
+document.addEventListener("keydown", e => { if (e.key !== "Escape" || !D.ui.f2rmatt) return; const i = e.target.closest && e.target.closest(".f2rail .f2-mk"); if (!i) return; e.preventDefault(); e.stopPropagation(); f2MattStang(true) }, true);
 { const _rm = f2RailMount; f2RailMount = function () { const r = _rm.apply(this, arguments); try { f2VagTopp(); document.body.classList.toggle("f2-exakt", f2Vag() === "exakt") } catch (_) {} return r } }
 { const _r3 = f2Runda3; f2Runda3 = function () { const r = _r3.apply(this, arguments); try { f2VagTopp() } catch (_) {} return r } }
 
@@ -15635,7 +15671,7 @@ const F2_VAGG = 200;
 function f2Inuti(v) { const n = f2MattTal(v); return n ? mm(n - 2 * F2_VAGG) : "?" }
 function f2UteHtml(var_) { const k = f2Kund(), on = !!k.ute, harBada = f2MattTal(k.L) && f2MattTal(k.B);
   const tips = on ? (harBada ? `Vi drar av ${F2_VAGG / 10} cm per vägg. Ritas som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan.` : `Vi drar av ${F2_VAGG / 10} cm per vägg.`) : "";
-  return `<div class="f2-ute f2-ute-${var_}"><label><input type="checkbox" data-f2k="ute" ${on ? "checked" : ""} ${k.vet ? "disabled" : ""}><span>Jag har mätt på utsidan</span></label><small class="f2-ute-t" aria-live="polite">${tips}</small></div>` }
+  return `<div class="f2-ute f2-ute-${var_}"><label><input type="checkbox" data-f2k="ute" ${on ? "checked" : ""} ${k.vet ? "disabled" : ""}><span>${var_ === "m" ? "Mätt på utsidan" : "Jag har mätt på utsidan"}</span></label><small class="f2-ute-t" aria-live="polite">${tips}</small></div>` }
 function f2UteTips() { const k = f2Kund(); document.querySelectorAll(".f2-ute").forEach(d => { const c = d.querySelector('[data-f2k="ute"]'); if (c) c.checked = !!k.ute;
   const t = d.querySelector(".f2-ute-t"); if (t) t.textContent = k.ute ? (f2MattTal(k.L) && f2MattTal(k.B) ? `Vi drar av ${F2_VAGG / 10} cm per vägg. Ritas som ${f2Inuti(k.L)} × ${f2Inuti(k.B)} mm på insidan.` : `Vi drar av ${F2_VAGG / 10} cm per vägg.`) : "" }) }
 document.addEventListener("input", e => { if (e.target.closest && e.target.closest('[data-f2k="L"],[data-f2k="B"]') && f2Kund().ute) setTimeout(f2UteTips, 0) }, true);
@@ -15776,11 +15812,11 @@ document.addEventListener("keydown", e => { const i = e.target.closest && e.targ
 document.addEventListener("change", e => { const i = e.target.closest && e.target.closest("[data-f2pd],[data-f2pg]"); if (i) f2PSpara(i) }, true);
 /* i showroomet: samma fråga under måtten i Dina val, och besked om ritningen har färre boxar än kunden bad om */
 { const _rr4 = f2RailHtml; f2RailHtml = function () { let h = _rr4.apply(this, arguments);
-  try { if (h.includes('class="f2v-rmatt"') && D.drawing) { const st = f2St(), har = f2Boxes(D.drawing), vill = +st.n || 0, m = f2MattLas(); let v = "";
+  try { if (h.includes("data-f2mattslut") && D.drawing) { const st = f2St(), har = f2Boxes(D.drawing), vill = +st.n || 0, m = f2MattLas(); let v = "";
       if (m && m.L && m.W) { const p = f2Plats(vill, st.rum, st.form, m.L, m.W, m.plats);
         if (p.fel === "bredd") v = f2PlatsHtml(p, "rail");
         else if (vill > har) v = `<div class="f2p varn rail" role="status"><div><p><b>${vill - har} av ${vill} boxar får inte plats</b> i ${mm(m.L)} × ${mm(m.W)} mm.</p><div class="f2p-k"><button type="button" class="f2p-b prim" data-f2plats="visa">Visa förslag</button><button type="button" class="f2p-b" data-f2plats="matt" data-k="B">Ändra måtten</button></div></div></div>` }
-      if (v) h = h.replace(/(<div class="f2v-rmatt">[\s\S]*?<\/div><\/div>)/, `$1${v}`) } } catch (_) {} return h } }
+      if (v) h = h.replace(F2_MATTSLUT, F2_MATTSLUT + v) } } catch (_) {} return h } }
 
 /* ===== Webbläsarens bakåt och framåt (Carl 15/12) =====
    Varje steg (introt, frågorna 1 till 6, showroomet, design och skicka in) blir en post i webbläsarens historik. Bakåt och framåt går mellan stegen, och ritningen följer med. */
@@ -15835,7 +15871,7 @@ function f2FonRad() { const dr = D.drawing; if (!dr) return ""; const v = f2FonV
   return f2Rad("fonster", "Fönster", f2FonTxt(dr), `<div class="f2-frs">${k("per", "Ett per box")}${k("inga", "Inga fönster")}${k("egen", "Jag placerar själv")}</div>
     <p class="f2-fontips">Tryck på ett fönster i ritningen för att ändra eller ta bort det. Du kan också dra det längs väggen.</p>`) }
 { const _rr6 = f2RailHtml; f2RailHtml = function () { let h = _rr6.apply(this, arguments);
-  try { if (D.drawing && !D.ui.f2kort && h.includes('class="f2-stall') && !h.includes('data-f2sek="fonster"')) { const i = h.indexOf('class="f2-stall'), j = h.lastIndexOf("<div", i), slut = f2DivSlut(h, j); if (slut > 0) h = h.slice(0, slut) + f2FonRad() + h.slice(slut) } } catch (_) {} return h } }
+  try { if (D.drawing && !D.ui.f2kort && h.includes('class="f2-stall"') && !h.includes('data-f2sek="fonster"')) { const i = h.indexOf('class="f2-stall"'), j = h.lastIndexOf("<div", i), slut = f2DivSlut(h, j); if (slut > 0) h = h.slice(0, slut) + f2FonRad() + h.slice(slut) } } catch (_) {} return h } }
 /* var en <div> slutar, med inre div:ar räknade */
 function f2DivSlut(h, a) { let d = 0, i = a; const re = /<div\b|<\/div>/g; re.lastIndex = a; let m; while ((m = re.exec(h))) { d += m[0] === "</div>" ? -1 : 1; if (d === 0) return m.index + 6 } return -1 }
 addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fonval]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); f2FonSatt(b.dataset.f2fonval) }, true);
