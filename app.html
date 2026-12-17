@@ -3942,19 +3942,25 @@ function frontProfile(f,len,dir){
     S.segs.push({x0:0,x1:dl,top:side,in0:wo+e,in1:wi+e},{x0:dl,x1:dR,top:doorTop,door:true,in0:g+e-10,in1:g+e-10,lift:M.tube?70:30,hinge:H?"R":"L"},{x0:dR,x1:len,top:t=>side(1-t),in0:wi+e,in1:wo+e});
     post(0,hOut);post(dl,hIn,1);post(dR,hIn,1);post(len,hOut)};
   switch(f){
-    case "optimal":{const d={x0:dl,x1:dR,top:flat(2250),door:true,slide:true,lift:25,in0:H?27:67,in1:H?67:27},fx={x0:H?0:dR,x1:H?dl:len,top:flat(2250),in0:H?67:32,in1:H?32:67};S.segs.push(...(H?[fx,d]:[d,fx]));post(0,2300);post(len,2300);break}
-    case "janslund":three(flat(2340),t=>2300+150*sin(PI*t),2400,2400);break;
-    case "fagelbro":three(flat(2260),t=>2250+150*sin(PI*t),2320,2370);break;
-    case "faro":three(t=>1510+790*Math.pow(1-t,2.4),flat(1505),2350,1600);break;
-    case "baryard":{const ar=t=>2255+170*sin(PI*t);three(ar,ar,2400,2400);break}
-    case "stromsholm":three(t=>1720+590*cos(PI*t/2),t=>1620-170*sin(PI*t),2410,1800);break;
-    case "emmaboda":three(t=>1552+698*(.5+.5*cos(PI*t)),t=>1510-140*sin(PI*t),2335,1650);break;
-    case "dala":three(flat(1450),flat(1450),1530,1530);S.segs.forEach(s=>{if(!s.door)s.lift=40});break;
-    case "rotbrunna":{const c=len/2,ax=Math.min(916,len*.27),cut=x=>Math.abs(x-c)<ax?2290-783*Math.sqrt(1-Math.pow((x-c)/ax,2)):2290;S.door=[49,len-49];
+    /* Höjder efter Myrbys ritningar (Nikki 17/12): gallret 2 250 på alla höga fronter, Janslunds och Fågelbros dörrvalv 2 401,
+       Fårö 2 250 ner till 1 550 vid dörren och dörren 1 470, Dala 1 500 (stolpe 1 550), Rotbrunna 2 250 med valvets botten 1 537.
+       Stolparnas höjd följer stolpen, inte fronten: 50 × 50 = 2 320, 80 × 80 = 2 300, Ø114 = 2 351 (post217h). */
+    case "optimal":{const d={x0:dl,x1:dR,top:flat(2250),door:true,slide:true,lift:25,in0:H?27:67,in1:H?67:27},fx={x0:H?0:dR,x1:H?dl:len,top:flat(2250),in0:H?67:32,in1:H?32:67};S.segs.push(...(H?[fx,d]:[d,fx]));post(0,2320);post(len,2320);break}
+    case "janslund":three(flat(2250),t=>2250+151*sin(PI*t),2300,2300);break;
+    case "fagelbro":three(flat(2250),t=>2250+151*sin(PI*t),2351,2351);break;
+    case "faro":three(t=>1550+700*Math.pow(1-t,2.4),flat(1470),2300,1600);break;
+    case "baryard":{const ar=t=>2255+170*sin(PI*t);three(ar,ar,2351,2351);break}
+    case "stromsholm":three(t=>1720+530*cos(PI*t/2),t=>1620-170*sin(PI*t),2351,1800);break;
+    case "emmaboda":three(t=>1552+698*(.5+.5*cos(PI*t)),t=>1510-140*sin(PI*t),2351,1650);break;
+    case "dala":three(flat(1500),flat(1500),1550,1550);S.segs.forEach(s=>{if(!s.door)s.lift=40});break;
+    case "rotbrunna":{const c=len/2,ax=Math.min(916,len*.27),cut=x=>Math.abs(x-c)<ax?2250-713*Math.sqrt(1-Math.pow((x-c)/ax,2)):2250;S.door=[49,len-49];
       S.segs.push({x0:0,x1:c,top:t=>cut(76+t*(c-104)),door:true,leaf:1,in0:76,in1:28,lift:30,hinge:"L"},{x0:c,x1:len,top:t=>cut(c+28+t*(c-104)),door:true,leaf:2,in0:28,in1:76,lift:30,hinge:"R"});
-      S.posts.push({x:0,h:2366,r:false,w:70,cap:"flat"},{x:len,h:2366,r:false,w:70,cap:"flat"});break}
+      S.posts.push({x:0,h:2300,r:false,w:70,cap:"flat"},{x:len,h:2300,r:false,w:70,cap:"flat"});break}
     default:S.segs.push({x0:0,x1:len,top:flat(2250)});post(0,2320);post(len,2320)}
+  /* stolparna mellan boxarna och i hörnen: höjden efter kundens stolpe, om kunden har valt en (Nikki 17/12) */
+  try{const pt=(D.drawing||{}).post,ph=post217h[pt];if(ph&&f!=="dala")S.posts.forEach(p=>{if((p.x<1||p.x>len-1)&&p.h>2000)p.h=ph})}catch(_){}
   S.segs=S.segs.filter(s=>s.x1-s.x0>40);return S}
+const post217h={s50:2320,s80:2300,stal:2351,tra:2300};
 /* Ritar fronten i valfri projektion. P(x,y)->[u,v], kAt(x)->px per mm. o:{fc,fr,name,xmin,plast,dir,pre,post,decor,balls,noHw,lock}
    noHw döljer beslagen (3D), lock:true ritar ändå låset, i verklig storlek. */
 function frontSVG(S,P,kAt,o){
@@ -6668,10 +6674,10 @@ function gangToast281(t){clearTimeout(S.afT);S.afT=setTimeout(()=>{try{toast(t)}
 {const _sbd170=setBoxD;setBoxD=function(k,v){const dr=D.drawing;let stopp=0;if(dr&&dr.walls&&(k==="N"||k==="S")){const mx=Math.max(BOXD_MIN,gangDjup281(dr,k,GANG_MIN));if(+v>mx){v=mx;stopp=1;setTimeout(()=>{try{toast(`Djupet blir ${mm(mx)} mm. Djupare går inte, stallgången behöver vara minst ${mm(GANG_MIN)} mm.`)}catch(_){}},50)}}
   const r=_sbd170(k,v);try{const t=!stopp&&D.drawing&&gangText281(D.drawing);if(t)gangToast281(t)}catch(_){}return r}}
 {const _af170=autoFill;
-  const passa=(dr,k)=>{const c=(dr.cfg||{})[k];if(!c||!c.auto||!(+c.n>0)||gangRad281(dr,k)||!(depthMax(dr,k==="N"?"S":"N")>0))return 0;
+  const passa=(dr,k)=>{const c=(dr.cfg||{})[k];if(!c||c.kundD||!c.auto||!(+c.n>0)||gangRad281(dr,k)||!(depthMax(dr,k==="N"?"S":"N")>0))return 0;
     const vill=+c.d||3500;let d=gangDjup281(dr,k,GANG_REK);if(d>=vill)return 0;
     if(d<BOXD_MIN)d=gangDjup281(dr,k,GANG_MIN)>=BOXD_MIN?BOXD_MIN:0;if(d)c.d=d;return d};
-  const vakt=dr=>{if(S.aisleFix||!dr||!dr.walls||aisle(dr)>=GANG_MIN||!gangRad281(dr,"S")||!(dr.walls.N||[]).some(m=>m.t==="box"||m.t==="room"))return;
+  const vakt=dr=>{if(S.aisleFix||!dr||!dr.walls||aisle(dr)>=GANG_MIN||(dr.cfg&&((dr.cfg.S||{}).kundD||(dr.cfg.N||{}).kundD))||!gangRad281(dr,"S")||!(dr.walls.N||[]).some(m=>m.t==="box"||m.t==="room"))return;
     dr.cfg=dr.cfg||{};dr.cfg.S=dr.cfg.S||{n:0,mode:"lika",std:3500,d:3500,auto:true};const d=gangDjup281(dr,"S",GANG_MIN);
     if(d>=BOXD_MIN){gangSatt281(dr,"S",d);gangToast281(`Boxarna på långsida B är nu ${mm(d)} mm djupa, så att stallgången blir minst ${mm(GANG_MIN)} mm.`);return}
     S.aisleFix=1;try{dr.cfg.S.n=0;dr.cfg.S.auto=true;_af170(dr,"S")}finally{S.aisleFix=0}
@@ -6830,10 +6836,10 @@ var TPL178=[
  {id:"t10",title:"Tio boxar",sub:"Fem mot fem, alla rum",L:23500,W:10000,A:{n:5,mode:"lika",rooms:["Spolspilta","Foderkammare"]},B:{n:5,mode:"fast",std:3500,rooms:["Sadelkammare"]},door:"W"},
  {id:"tL",title:"L-format stall",sub:"Fem boxar och en gavelbox",L:21000,W:10000,A:{n:5,mode:"lika"},B:{n:0,roomsEnd:["Sadelkammare"]},G:{W:1},door:"E",corner:{NW:true}}
 ];
-function tplBuild178(t){const dr=newDrawing3();dr.L=t.L;dr.W=t.W;dr.doors=[];dr.wins=[];dr.winBox=false;dr.corner={};dr.names={};dr.fmix={};
-  const room=sp=>{const [nm,ww]=String(sp).split(":");return {id:uid2(),t:"room",w:+ww||(EXTRAS.find(e=>e[0]===nm)||[nm,"room",3000])[2],d:3500,name:nm,win:false,xk:nm}};
-  const side=(k,c)=>{c=c||{n:0};dr.cfg[k]={n:c.n||0,mode:c.mode||"lika",std:c.std||3500,d:3500,auto:true};dr.walls[k]=[...Array.from({length:c.n||0},()=>box(c.std||3500,3500,"V")),...(c.rooms||[]).map(room)]};
-  side("N",t.A);side("S",t.B);side("W",{n:(t.G&&t.G.W)||0,mode:"fast",std:3500});side("E",{n:(t.G&&t.G.E)||0,mode:"fast",std:3500});
+function tplBuild178(t){const dr=newDrawing3();dr.L=t.L;dr.W=t.W;dr.doors=[];dr.wins=[];dr.winBox=false;dr.corner={};dr.names={};dr.fmix={};const DD=+t.d||3500;
+  const room=sp=>{const [nm,ww]=String(sp).split(":");return {id:uid2(),t:"room",w:+ww||(EXTRAS.find(e=>e[0]===nm)||[nm,"room",3000])[2],d:DD,name:nm,win:false,xk:nm}};
+  const side=(k,c)=>{c=c||{n:0};dr.cfg[k]={n:c.n||0,mode:c.mode||"lika",std:c.std||3500,d:DD,auto:true};dr.walls[k]=[...Array.from({length:c.n||0},()=>box(c.std||3500,DD,"V")),...(c.rooms||[]).map(room)]};
+  side("N",t.A);side("S",t.B);side("W",{n:(t.G&&t.G.W)||0,mode:"fast",std:t.gstd||3500});side("E",{n:(t.G&&t.G.E)||0,mode:"fast",std:t.gstd||3500});
   autoAll(dr);
   if(t.B&&t.B.roomsEnd){const ms=t.B.roomsEnd.map(room),w=ms.reduce((a,m)=>a+m.w,0),ro=rowOff(dr);dr.walls.S=[{id:uid2(),t:"gap",w:Math.max(0,dr.L-ro.a-ro.b-w)},...ms];autoAll(dr)}
   const key="door-"+t.door;toggleExtra(dr,key);if(extraFind(dr,key))centerGableDoor(dr,key);autoAll(dr);
@@ -13359,6 +13365,17 @@ body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size
 #wiz .f2-cta .f2-alt-b:hover{background:rgba(246,239,224,.06);border-color:rgba(246,239,224,.45)}
 #wiz .f2-cta .f2-alt-b i{background:#d8b257;color:#1d2e22}
 #wiz .f2-cta .f2-alt-b em{color:rgba(246,239,224,.75)}
+
+/* frågan när en box inte ryms (Nikki 17/12): samma valkort som frågerundan */
+#pubmodal .f2mf{display:grid;gap:10px;max-width:460px}
+#pubmodal .f2mf-k{margin:0;font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a6d35}
+#pubmodal .f2mf h3{margin:0;font-family:var(--f-display);font-size:1.55rem;font-weight:500;color:#23412a}
+#pubmodal .f2mf>p{margin:0 0 4px;color:#4b5a4f}
+#pubmodal .f2mf-v{display:grid;gap:2px;width:100%;padding:14px 16px;border:1.5px solid #e3dac8;border-radius:14px;background:#fffdf8;text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+#pubmodal .f2mf-v b{font-size:1.02rem;color:#1d2e22}
+#pubmodal .f2mf-v span{font-size:.9rem;color:#4b5a4f}
+#pubmodal .f2mf-v:hover,#pubmodal .f2mf-v:focus-visible{border-color:#23412a;background:#eef3ec;outline:none}
+#pubmodal .f2mf-tb{border-style:dashed}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -13377,6 +13394,10 @@ const F2_MAX = 30;
 /* Carl 11/12 kväll: showroomet är en visning. Kunden väljer utseende, antal boxar, rum och stallets form, men ritar inte.
    Exakta mått tas fram i samtalet med säljaren. Ritverktyget (Exakta mått, Rita själv, Dra in) slås på igen med F2_VISNING = false. */
 const F2_VISNING = true;
+/* Nikki 17/12: kunden ritar vilken längd som helst på alla fronter. Under 2 500 och över 4 000 mm blir det en anpassning som säljaren
+   hjälper till med. Rotbrunna säljs som standard i 3 000 mm. Fyllningarna per front (Strömsholm) står kvar. */
+const F2_LANGD = { min: 2500, max: 4000 };
+if (F2_VISNING) try { Object.keys(FRONT_SIZES).forEach(f => { const r = FRONT_SIZES[f]; FRONT_SIZES[f] = Object.assign({ fills: r.fills }, { type: "range", min: F2_LANGD.min, max: F2_LANGD.max }, f === "rotbrunna" ? { std: 3000 } : {}, { fri: true }); if (!r.fills) delete FRONT_SIZES[f].fills }) } catch (_) {}
 /* stallets form: en rad, två rader med gång i mitten eller L-format */
 const F2_FORMER = [["en", "En rad"], ["tva", "Två rader"], ["L", "L åt vänster"], ["Lh", "L åt höger"]];
 /* L-format åt vänster: boxarna längs vänstra gaveln. Åt höger: längs högra gaveln. Box 1 tar alltid hörnet (Carl 12/12). */
@@ -13395,18 +13416,18 @@ const f2Lugn = () => `<p class="f2-lugn">${F2_OK}<span><b>Inget är bestämt.</b
 
 /* ---------- stallet räknas fram ---------- */
 /* boxbredd: 3 500 mm, eller närmaste fasta storlek för fronter med fasta storlekar */
-function f2Std() { try { const f = (D.spec || {}).front || "optimal"; return sizeRule(f).type === "fixed" ? nearestSize(3500, f) : 3500 } catch (_) { return 3500 } }
+function f2Std() { try { const f = (D.spec || {}).front || "optimal", r = sizeRule(f); return r.std || (r.type === "fixed" ? nearestSize(3500, f) : Math.max(r.min || 0, Math.min(r.max || 6000, 3500))) } catch (_) { return 3500 } }   /* Rotbrunna: 3 000 */
 const f2RoomW = r => (EXTRAS.find(e => e[0] === r) || [r, "room", 3000])[2];
 /* 1 till 3 boxar: en rad, och rummen i samma rad om det är högst ett, annars mitt emot. 4 eller fler: två rader mot varandra,
    rummen läggs där raden är kortast. Längsta raden bestämmer stallets längd och delas lika, den kortare får boxar i standardbredd. */
 function f2Tpl(n, rum, extra = 0, form) {
   const std = f2Std(), sum = a => a.reduce((s, r) => s + f2RoomW(r), 0), fm = f2Form(n, form);
   /* L-format: boxar längs långsida A och längs gaveln, rummen i bortre hörnet av långsida B. Hörnet blir öppen golvyta. */
-  if (f2ArL(fm)) { const g = n >= 6 ? 2 : 1, an = n - g, rw = sum(rum), Lm = Math.max(3500 + an * std, 3500 + 3000 + rw) + extra, Wm = Math.max(2 * (F2P.djup + F2P.front) + F2P.rek, 3500 + g * 3500);
+  if (f2ArL(fm)) { const g = n >= 6 ? 2 : 1, an = n - g, rw = sum(rum), Lm = Math.max(F2P.djup + an * std, F2P.djup + 3000 + rw) + extra, Wm = Math.max(2 * (F2P.djup + F2P.front) + F2P.rek, F2P.djup + g * std);
     /* åt höger: spegelvänt, gavelboxarna längs högra gaveln, rummen i början av långsida B och ingången på vänstra gaveln */
-    const am = 3500 + an * std < Lm - extra ? "fast" : "lika";   /* rummen gör stallet längre: boxarna står kvar i sin storlek */
-    if (fm === "Lh") return { L: Lm, W: Wm, A: { n: an, mode: am, std }, B: { n: 0, rooms: rum.slice() }, G: { E: g }, door: "W", corner: { NE: true } };
-    return { L: Lm, W: Wm, A: { n: an, mode: am, std }, B: { n: 0, roomsEnd: rum.slice() }, G: { W: g }, door: "E", corner: { NW: true } } }   /* box 1 går in i hörnet, med mellanvägg mot gavelboxen */
+    const am = F2P.djup + an * std < Lm - extra ? "fast" : "lika";   /* rummen gör stallet längre: boxarna står kvar i sin storlek */
+    if (fm === "Lh") return { L: Lm, W: Wm, d: F2P.djup, gstd: std, A: { n: an, mode: am, std }, B: { n: 0, rooms: rum.slice() }, G: { E: g }, door: "W", corner: { NE: true } };
+    return { L: Lm, W: Wm, d: F2P.djup, gstd: std, A: { n: an, mode: am, std }, B: { n: 0, roomsEnd: rum.slice() }, G: { W: g }, door: "E", corner: { NW: true } } }   /* box 1 går in i hörnet, med mellanvägg mot gavelboxen */
   let A, B, W;
   const W1 = F2P.djup + F2P.front + F2P.rek, W2 = 2 * (F2P.djup + F2P.front) + F2P.rek;   /* 6 550 och 10 100: 3 000 mm gång mellan fronterna */
   if (fm === "en") { A = { n, rooms: rum.slice() }; B = { n: 0, rooms: [] }; W = W1 }
@@ -13418,7 +13439,7 @@ function f2Tpl(n, rum, extra = 0, form) {
   /* fronter med fasta storlekar: boxarna står kvar i sin storlek, och det som blir över blir fri golvyta i radens ände */
   let fast = false; try { fast = sizeRule((D.spec || {}).front || "optimal").type === "fixed" } catch (_) {}
   [[A, la], [B, lb]].forEach(([r, len]) => { r.std = std; r.mode = len === L && !fast ? "lika" : "fast" });
-  return { L, W, A, B, door: "W" };
+  return { L, W, A, B, door: "W", d: F2P.djup };
 }
 const f2Boxes = dr => { try { return Object.values(dr.walls || {}).flat().filter(m => m.t === "box").length } catch (_) { return -1 } };
 /* bygger ritningen och behåller allt som inte är stallets form (dekorkulor, stallventilation, takhöjd med mera) */
@@ -13730,7 +13751,7 @@ function f2RailHtml(k) {
   if (sett.kulor) {
     const kv = f2KulaVal(dr);
     rader += f2Rad("kulor", "Dekorkulor", (F2_KULOR.find(x => x[0] === kv) || F2_KULOR[0])[2], `<div class="seg f2-segv">${F2_KULOR.map(([v, , t]) => `<button type="button" class="opt" data-f2kula="${v}" aria-pressed="${kv === v}">${t}</button>`).join("")}</div>${dr.balls === "med" && typeof ballsOnUI247 === "function" ? ballsOnUI247() : ""}`) }
-  const DR = [["box", "Hästbox", `${f2Std() === 3500 ? "3 500" : mm(f2Std())} × 3 500`], ...EXTRAS.filter(e => e[1] === "room").map(e => ["rum:" + e[0], e[0], ""]), ["door", "Ingång", "Dörr i ytterväggen"], ["win", "Fönster", ""]];
+  const DR = [["box", "Hästbox", `${mm(f2Std())} × ${mm(F2P.djup)}`], ...EXTRAS.filter(e => e[1] === "room").map(e => ["rum:" + e[0], e[0], ""]), ["door", "Ingång", "Dörr i ytterväggen"], ["win", "Fönster", ""]];
   const GRIP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   const drag = DR.map(([v, t, s]) => `<button type="button" class="f2-dr" data-f2dra="${f2Esc(v)}" ${plan ? "" : "disabled"} aria-label="Lägg till ${f2Esc(t.toLowerCase())} i ritningen">${GRIP}<span><b>${f2Esc(t)}</b>${s ? `<small>${s}</small>` : ""}</span><i aria-hidden="true">+</i></button>`).join("");
   /* visningsläget: i stället för Dra in förklaras hur det går till efter att kunden har skickat in */
@@ -13790,11 +13811,11 @@ function f2Dra(v, pt) {
   const side = pt ? (pt.y < dr.W / 2 ? "N" : "S") : null;
   f2Las(dr); D.ui.measured = true; let msg = "";
   if (v === "box") { const k = side || (["N", "S"].map(k => [k, (dr.walls[k] || []).filter(m => m.t === "box").length]).sort((a, b) => a[1] - b[1])[0][0]);
-    const c = dr.cfg[k] = dr.cfg[k] || { n: 0, mode: "fast", std: f2Std(), d: 3500, auto: true }, std = c.std || f2Std();
-    f2Insert(dr, k, box(std, c.d || 3500, (dr.walls[k] || []).find(m => m.t === "box")?.dir || "V"), pt ? pt.x : null); c.n = (dr.walls[k] || []).filter(m => m.t === "box").length; c.auto = true; D.ui.touchedN = true;
+    const c = dr.cfg[k] = dr.cfg[k] || { n: 0, mode: "fast", std: f2Std(), d: F2P.djup, auto: true }, std = c.std || f2Std();
+    f2Insert(dr, k, box(std, c.d || F2P.djup, (dr.walls[k] || []).find(m => m.t === "box")?.dir || "V"), pt ? pt.x : null); c.n = (dr.walls[k] || []).filter(m => m.t === "box").length; c.auto = true; D.ui.touchedN = true;
     f2Plats(dr, k); msg = `Box tillagd på långsida ${k === "N" ? "A" : "B"}` }
   else if (v.startsWith("rum:")) { const base = v.slice(4), k = side || (["S", "N"].sort((a, b) => f2Rad2(dr, a) - f2Rad2(dr, b))[0]), x = EXTRAS.find(e => e[0] === base) || [base, "room", 3000];
-    f2Insert(dr, k, { id: uid2(), t: "room", w: x[2], d: (dr.cfg[k] || {}).d || 3500, name: base, win: false, xk: nextRoomKey(dr, base) }, pt ? pt.x : null); f2Plats(dr, k); msg = `${base} tillagd` }
+    f2Insert(dr, k, { id: uid2(), t: "room", w: x[2], d: (dr.cfg[k] || {}).d || F2P.djup, name: base, win: false, xk: nextRoomKey(dr, base) }, pt ? pt.x : null); f2Plats(dr, k); msg = `${base} tillagd` }
   else if (v === "door") { let k = "W"; if (pt) { const dd = { N: Math.abs(pt.y), S: Math.abs(dr.W - pt.y), W: Math.abs(pt.x), E: Math.abs(dr.L - pt.x) }; k = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0] }
     const key = addDoor249(dr, k); if (!key) { D.drawing = JSON.parse(snap); toast("Det finns ingen plats för en dörr till där"); return }
     const f = extraFind(dr, key); if (f && f.m && pt) { const p = (k === "N" || k === "S") ? pt.x : pt.y; f.m.p = doorClamp(dr, k, p - (+f.m.w || 0) / 2, f.m.w); f.m.ctr = false }
@@ -14796,15 +14817,15 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
   const k = (rader.length ? rader : ["N"]).sort((a, c) => (dr.walls[a] || []).filter(m => m.t === "box").length - (dr.walls[c] || []).filter(m => m.t === "box").length)[0];
   const its = layout(dr).filter(o => o.k === k && o.m && (o.m.t === "box" || o.m.t === "room")).map(o => ({ m: o.m, s: +o.start, w: +o.m.w || 0 })).sort((a, c) => a.s - c.s);
   const mall = its.map(i => i.m).find(m => m.t === "box") || Object.values(dr.walls).flat().find(m => m.t === "box");
-  const ny = mall ? Object.assign(JSON.parse(JSON.stringify(mall)), { id: uid2(), w: f2Std() }) : box(f2Std(), +((dr.cfg[k] || {}).d) || 3500);
+  const ny = mall ? Object.assign(JSON.parse(JSON.stringify(mall)), { id: uid2(), w: f2Std() }) : box(f2Std(), +((dr.cfg[k] || {}).d) || F2P.djup);
   ["name", "nr", "namn", "hname"].forEach(x => { delete ny[x] });
   ny.f2ny = true;   /* tillagd av kunden: får ett rött kryss så att den går att ta bort igen */
   const base = wallBase(dr, k), out = []; let c = base; its.forEach(it => { if (it.s - c >= 1) out.push({ id: uid2(), t: "gap", w: Math.round(it.s - c) }); out.push(it.m); c = it.s + it.w });
   out.push(ny); dr.walls[k] = out;
-  const cf = dr.cfg[k] = dr.cfg[k] || { d: +ny.d || 3500 }; cf.n = out.filter(m => m.t === "box").length; cf.mode = "fast"; cf.std = f2Std(); cf.auto = false; cf.align = "start"; delete cf.ws;
+  const cf = dr.cfg[k] = dr.cfg[k] || { d: +ny.d || F2P.djup }; cf.n = out.filter(m => m.t === "box").length; cf.mode = "fast"; cf.std = f2Std(); cf.auto = false; cf.align = "start"; delete cf.ws;
   dr.L = Math.max(+dr.L, Math.ceil((c + (+ny.w || 0) + ro.b) / 100) * 100);
   window.__f2tyst = Date.now(); f2Passage(dr);
-  try { autoAll(dr) } catch (_) {} try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
+  try { autoAll(dr) } catch (_) {} try { if (!(f2MattLas() || {}).L) f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
   const st = f2St(); st.andrat = true; st.n = f2Boxes(dr); st.ovfOk = f2Sig();
   if (D.ui.view !== "plan") D.ui.view = "plan";
   try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() }
@@ -14953,11 +14974,14 @@ function f2Avvik(dr) {
   let lay = []; try { lay = layout(dr) } catch (_) { return ut }
   if (r) for (const o of lay) { const m = o.m; if (!m || o.door || m.t !== "box") continue;
     let inner; try { inner = inW246(dr, m) } catch (_) { continue }
-    if (sizeOK(inner, f)) continue;
-    const std = r.type === "fixed" ? `görs i fasta storlekar, närmast ${mm(nearestSize(inner, f))} mm` : `görs ${mm(r.min)} till ${mm(r.max)} mm`;
+    const rot = f === "rotbrunna" && Math.abs(inner - (r.std || 3000)) > 5;   /* Rotbrunna säljs som standard i 3 000 mm */
+    if (!rot && sizeOK(inner, f)) continue;
+    txt = rot ? `Rotbrunna säljs som standard i ${mm(r.std || 3000)} mm, och bredare blir dörrarna tunga. En säljare hjälper dig med anpassningen.`
+      : r.type === "fixed" ? `${namn} görs i fasta storlekar, närmast ${mm(nearestSize(inner, f))} mm. En säljare hjälper dig med anpassningen.`
+      : `Fronter ${inner < r.min ? "kortare än " + mm(r.min) : "längre än " + mm(r.max)} mm behöver anpassas. En säljare hjälper dig med det.`;
     ut.push({ t: "box", id: m.id, nr: o.nr || "", mm: inner,
-      kort: `Box ${o.nr || ""}, ${mm(inner)} mm: specialanpassas`,
-      text: `Box ${o.nr || ""} är ${mm(inner)} mm. ${namn} ${std}, så boxen specialanpassas.` }) }
+      kort: `Box ${o.nr || ""}, ${mm(inner)} mm: anpassas`,
+      text: `Box ${o.nr || ""} är ${mm(inner)} mm. ${txt}` }) }
   /* ingång på långsidan som står framför en box eller ett rum */
   for (const d of dr.doors || []) { if (d.k !== "N" && d.k !== "S") continue; const a = +d.p, b = a + (+d.w || 0);
     const o = lay.find(o => o.k === d.k && o.m && !o.door && (o.m.t === "box" || o.m.t === "room") && a < +o.start + (+o.m.w || 0) - 1 && b > +o.start + 1); if (!o) continue;
@@ -14990,12 +15014,12 @@ function f2Restbit(dr) {
     /* 2. i varje rad: rummet eller boxen med fri längd tar upp resten, och en box med fasta storlekar som står fritt får sin standardstorlek */
     for (const k of ["N", "S"]) { const rad = dr.walls[k] || [], sista = [...rad].reverse().find(m => m.t !== "gap"); if (!sista) continue;
       const tom = +dr.L - ro.b - slut(k); if (tom <= 0) continue;
-      if (tom < F2_REST && (sista.t === "room" || (sista.t === "box" && sizeRule(f).type !== "fixed"))) { while (rad.length && rad[rad.length - 1].t === "gap") rad.pop(); sista.w = +sista.w + tom; andrat = true; continue }
+      if (tom < F2_REST && (sista.t === "room" || (sista.t === "box" && sizeRule(f).type !== "fixed" && !sizeRule(f).std))) { while (rad.length && rad[rad.length - 1].t === "gap") rad.pop(); sista.w = +sista.w + tom; andrat = true; continue }
       if (sista.t === "box" && sizeRule(f).type === "fixed" && !sizeOK(inW246(dr, sista), f)) { const nw = cc246(dr, sista, nearestSize(inW246(dr, sista), f));
         if (nw - +sista.w <= tom + 1) { const gap = rad[rad.indexOf(sista) + 1]; sista.w = nw; if (gap && gap.t === "gap") gap.w = Math.max(0, +gap.w - (nw - +sista.w)); andrat = true } } }
     for (const k of ["N", "S"]) { const rad = dr.walls[k] || [];
       for (let i = rad.length - 2; i >= 0; i--) { const g = rad[i]; if (g.t !== "gap" || g.doorGap || g.doorFill || !(+g.w > 0) || +g.w >= F2_REST) continue;
-        const fri = m => m && (m.t === "room" || (m.t === "box" && sizeRule(f).type !== "fixed")), x = fri(rad[i - 1]) ? rad[i - 1] : fri(rad[i + 1]) ? rad[i + 1] : null;
+        const fri = m => m && (m.t === "room" || (m.t === "box" && sizeRule(f).type !== "fixed" && !sizeRule(f).std)),   /* Rotbrunna (std 3 000) står kvar */ x = fri(rad[i - 1]) ? rad[i - 1] : fri(rad[i + 1]) ? rad[i + 1] : null;
         if (x) { x.w = +x.w + +g.w; rad.splice(i, 1); andrat = true; continue }
         /* boxar med fasta storlekar: biten tas bort och allt som står efter flyttar in lika mycket, även ingångar och fönster på väggen */
         const g0 = rad.slice(0, i).reduce((a, m) => a + (+m.w || 0), 0) + wallBase(dr, k), gw = +g.w;
@@ -15034,7 +15058,7 @@ function f2KortHtml(o) {
     <p class="f2k-ov">Vald i ritningen · Box</p><h3 class="f2k-h">Box ${o.nr || ""}</h3><p class="f2k-sub">Långsida ${rad} · invändigt ${mm(inner)} × ${mm(djup)} mm</p>
     <p class="f2k-l">Bredd, invändigt</p><div class="f2k-chips">${mattB.map(v => chip("data-f2kb", v, Math.abs(v - inner) < 30, v === (fast ? nearestSize(3500, f) : 3500) ? "Vanligast" : "")).join("")}</div>
     ${egen("data-f2kbw", iB ? 0 : inner, "t.ex. 2 270")}
-    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)} En säljare hjälper dig vidare med önskad front och möjligheter.</span></p>` : `<p class="f2k-tips">Mindre box, till exempel för ponny? Skriv måttet i Eget mått.</p>`}
+    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)}</span></p>` : `<p class="f2k-tips">Mindre box, till exempel för ponny? Skriv måttet i Eget mått.</p>`}
     <p class="f2k-l">Djup, hela långsida ${rad}</p><div class="f2k-chips">${F2_BOXMATT.map(v => chip("data-f2kd", v, Math.abs(v - djup) < 30)).join("")}</div>
     ${egen("data-f2kdw", iD ? 0 : djup, "t.ex. 3 200")}<p class="f2k-tips">Djupet gäller alla boxar på långsidan, så att fronten blir rak.</p>
     <p class="f2k-l">${opt ? "Skjutdörren glider åt" : "Dörren öppnas åt"}</p><div class="f2k-chips f2k-2">${[["L", "Vänster"], ["R", "Höger"]].map(([v, t]) => `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${(v === "R") === h}"><b>${t}</b></button>`).join("")}</div>
@@ -15044,17 +15068,23 @@ function f2KortHtml(o) {
 /* ändringar från kortet: samma städning som efter en flytt, och Ångra */
 function f2KortAndra(fn, kvitto) { const dr = D.drawing, o = f2KortBox(); if (!dr || !o) return; const snap = JSON.stringify(dr); f2Las(dr);
   fn(dr, o);
-  try { autoAll(dr) } catch (_) {} try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
+  try { autoAll(dr) } catch (_) {} try { if (!(f2MattLas() || {}).L) f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
   const st = f2St(); st.andrat = true; st.n = f2Boxes(dr); st.ovfOk = f2Sig();
   try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita();
-  toastAct174(kvitto, "Ångra", () => { D.drawing = JSON.parse(snap); f2St().n = f2Boxes(D.drawing); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita() }) }
+  toastAct174(typeof kvitto === "function" ? kvitto(dr) : kvitto, "Ångra", () => { D.drawing = JSON.parse(snap); f2St().n = f2Boxes(D.drawing); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita() }) }
 /* kortet visar alltid det som gäller nu: vänsterpanelen ritas om efter varje ändring */
 function f2KortOmrita() { try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} f2KortMarkera() }
 const f2Tal = s => { let v = +String(s || "").replace(/[^0-9]/g, ""); if (v > 0 && v < 100) v *= 1000; return v };
 function f2KortBredd(v) { v = Math.round(v); if (!(v >= F2_BOXMIN - 100)) { try { toast(`Skriv bredden i millimeter, minst ${mm(F2_BOXMIN - 100)}`) } catch (_) {} return }
-  v = Math.min(v, 9000); f2KortAndra((dr, o) => f2SattInre(dr, o.m, v), `Box ${f2KortBox().nr || ""} är nu ${mm(v)} mm bred`) }
+  v = Math.min(v, 9000); const ob = f2KortBox(); if (!ob) return; try { if (Math.abs(inW246(D.drawing, ob.m) - v) < 1) return } catch (_) {}   /* Enter och change: samma mått två gånger gör inget */
+  D.ui.f2senast = ob.m.id; D.ui.f2senastSnap = JSON.stringify(D.drawing);
+  f2KortAndra((dr, o) => f2SattInre(dr, o.m, v), `Box ${f2KortBox().nr || ""} är nu ${mm(v)} mm bred`) }
 function f2KortDjup(v) { v = Math.round(v); if (!(v >= 1500 && v <= 6000)) { try { toast("Skriv djupet i millimeter, mellan 1 500 och 6 000") } catch (_) {} return }
-  f2KortAndra((dr, o) => { (dr.walls[o.k] || []).forEach(m => { if (m.t === "box") m.d = v }); dr.cfg[o.k] = Object.assign(dr.cfg[o.k] || {}, { d: v }) }, `Boxarna på långsida ${f2KortBox().k === "N" ? "A" : "B"} är nu ${mm(v)} mm djupa`) }
+  /* kundens djup gäller alltid (Nikki 17/12): kundD gör att inget i verktyget gör raden grundare. Stallgången sägs i kvittot. */
+  const ob = f2KortBox(); if (!ob) return; if ((D.drawing.walls[ob.k] || []).filter(m => m.t === "box").every(m => +m.d === v) && ((D.drawing.cfg || {})[ob.k] || {}).kundD === v) return;
+  const sida = ob.k === "N" ? "A" : "B";
+  f2KortAndra((dr, o) => { (dr.walls[o.k] || []).forEach(m => { if (m.t === "box") m.d = v }); dr.cfg[o.k] = Object.assign(dr.cfg[o.k] || {}, { d: v, kundD: v }) },
+    dr => { let a = 0; try { a = Math.round(aisle(dr)) } catch (_) {} return `Boxarna på långsida ${sida} är nu ${mm(v)} mm djupa.` + (a > 0 && a < F2P.rek ? ` Stallgången blir ${mm(a)} mm, vi rekommenderar ${mm(F2P.rek)} mm${a < F2P.gangMin ? " och den blir trång att leda hästen i" : ""}. Det går bra, vi stämmer av det med dig.` : "") }) }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2kort],[data-f2kb],[data-f2kd],[data-f2kdir]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
   if (b.dataset.f2kort === "stang") { f2KortStang(); return }
   if (b.dataset.f2kort === "bort") { const o = f2KortBox(); if (!o) return; const nr = o.nr; f2KortAndra((dr, o) => { const ms = dr.walls[o.k], i = ms.findIndex(m => m.id === o.m.id); if (i >= 0) ms.splice(i, 1); const c = dr.cfg[o.k]; if (c) c.n = ms.filter(m => m.t === "box").length }, `Box ${nr || ""} är borttagen`); D.ui.f2kort = null; document.body.classList.remove("f2-kortpa"); try { f2RailMount((wizPages()[S.wizStep] || {}).key) } catch (_) {} return }
@@ -15251,7 +15281,7 @@ f2KortHtml = function (o) {
     <div class="f2k-ark"><p class="f2k-du">Du har valt</p><h3 class="f2k-h">Box ${o.nr || ""}</h3><p class="f2k-sub">Långsida ${rad} · ${mm(inner)} × ${mm(djup)} mm</p>
     ${q(1, "Hur bred ska boxen vara?")}<div class="f2k-chips">${mattB.map(v => chip("data-f2kb", v, Math.abs(v - inner) < 30, v === std ? "Vanligast" : "")).join("")}</div>
     ${egen("data-f2kbw", iB ? 0 : inner, "Annat mått, t.ex. 2 270", "bredden")}
-    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)} En säljare hjälper dig vidare med önskad front och möjligheter.</span></p>` : `<p class="f2k-tips">Mindre box för ponny? Skriv till exempel 2 270 och tryck OK.</p>`}
+    ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)}</span></p>` : `<p class="f2k-tips">Mindre box för ponny? Skriv till exempel 2 270 och tryck OK.</p>`}
     ${q(2, "Hur djup ska boxen vara?")}<div class="f2k-chips">${F2_BOXMATT.map(v => chip("data-f2kd", v, Math.abs(v - djup) < 30)).join("")}</div>
     ${egen("data-f2kdw", iD ? 0 : djup, "Annat mått, t.ex. 3 200", "djupet")}<p class="f2k-tips">Gäller alla boxar på långsida ${rad}, så att fronten blir rak.</p>
     ${q(3, opt ? "Åt vilket håll glider dörren?" : "Åt vilket håll öppnas dörren?")}<div class="f2k-chips f2k-2 f2k-dorr">${[["L", "Till vänster"], ["R", "Till höger"]].map(([v, t]) => { const on = (v === "R") === h; return `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${on}">${F2V_DORR(v === "R", opt)}<b>${t}</b>${on ? ok : ""}</button>` }).join("")}</div>
@@ -15274,7 +15304,7 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 { const _kb = f2KryssBort; f2KryssBort = function (id) { const dr = D.drawing; if (!dr) return; const snap = JSON.stringify(dr);
   const o = layout(dr).find(x => x.m && x.m.id === id && !x.door), nr = o && o.nr, arRum = !!(o && o.m.t === "room"), rnamn = arRum ? f2RumBest(o.m.name) : "";
   for (const k of Object.keys(dr.walls || {})) { const ms = dr.walls[k] || [], i = ms.findIndex(m => m.id === id); if (i < 0) continue; ms.splice(i, 1); const cf = dr.cfg && dr.cfg[k]; if (cf) cf.n = ms.filter(m => m.t === "box").length }
-  try { autoAll(dr) } catch (_) {} try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
+  try { autoAll(dr) } catch (_) {} try { if (!(f2MattLas() || {}).L) f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr);
   const st = f2St(); st.andrat = true; st.n = f2Boxes(dr); st.ovfOk = f2Sig(); if (D.ui.f2kort === id) { D.ui.f2kort = null; document.body.classList.remove("f2-kortpa") }
   try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } try { f2KortOmrita() } catch (_) {}
   if (arRum) f2RumSynk(dr);
@@ -15491,7 +15521,7 @@ function f2RKortHtml(o) {
 { const _rr = f2RailHtml; f2RailHtml = function (k) { const o = f2KortRum(); if (o) { try { return f2RKortHtml(o) } catch (_) {} } return _rr.apply(this, arguments) } }
 function f2RumAndra(fn, kvitto) { const dr = D.drawing, o = f2KortRum(); if (!dr || !o) return; const snap = JSON.stringify(dr); f2Las(dr);
   fn(dr, o);
-  try { autoAll(dr) } catch (_) {} try { f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr); f2RumSynk(dr);
+  try { autoAll(dr) } catch (_) {} try { if (!(f2MattLas() || {}).L) f2Rymligt(dr) } catch (_) {} f2RestSist(dr); f2Tight(dr); f2RumSynk(dr);
   const st = f2St(); st.andrat = true; st.n = f2Boxes(dr); st.ovfOk = f2Sig();
   try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita();
   toastAct174(kvitto, "Ångra", () => { D.drawing = JSON.parse(snap); f2St().n = f2Boxes(D.drawing); f2RumSynk(D.drawing); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } f2KortOmrita() }) }
@@ -15658,22 +15688,12 @@ const F2M = { minBox: 2200, minRum: 1500, minGang: 2000, minDjup: 2500 };
 function f2MattTal(s) { const n = f2Tal(s); if (!n) return 0; return n < 100 ? n * 1000 : n }
 function f2MattLas() { try { if (!f2On() || !F2_VISNING) return null; const k = f2Kund(); if (k.vet) return null;
   const av = k.ute ? 2 * F2_VAGG : 0, L = f2MattTal(k.L) - (f2MattTal(k.L) ? av : 0), W = f2MattTal(k.B) - (f2MattTal(k.B) ? av : 0), m = { L: L >= 4000 && L <= 80000 ? Math.round(L) : 0, W: W >= 4000 && W <= 40000 ? Math.round(W) : 0 }; if (k.djup && !k.plats) { k.plats = { val: "egen", djup: +k.djup }; delete k.djup } if (k.plats && k.plats.val) m.plats = k.plats; return m.L || m.W ? m : null } catch (_) { return null } }
-/* Fasta fronter (Baryard med flera, STD_STEPS): en box som ligger högst 60 mm från en fast storlek ritas i den storleken, så att den inte
-   blir "specialanpassad" för 3 mm (Carl 16/12). Gäller rader som kunden har ändrat för hand (cfg.auto av). Automatiska rader fylls redan
-   med de fasta storlekarna. Närmaste storlek om raden ryms, annars storleken under, och det som blir över är fri golvyta. */
-function f2Fast50(dr) { if (!dr || !dr.walls) return false; const f = dr.front || (D.spec || {}).front; let r = null; try { r = sizeRule(f) } catch (_) {} if (!r || r.type !== "fixed") return false; let ny = false;
-  for (const k of ["N", "S", "W", "E"]) { const c = dr.cfg && dr.cfg[k]; if (c && c.auto) continue;
-    for (const m of (dr.walls[k] || []).filter(m => m.t === "box")) { let i; try { i = inW246(dr, m) } catch (_) { continue } if (sizeOK(i, f)) continue;
-      const nara = r.list.filter(v => Math.abs(v - i) <= 60).sort((a, b) => Math.abs(a - i) - Math.abs(b - i)), w0 = +m.w;
-      for (const t of nara) { m.w = w0 + (t - i); let ok = false; try { ok = used(dr, k) - wallLen2(dr, k) <= 1 && sizeOK(inW246(dr, m), f) } catch (_) {} if (ok) { ny = true; break } m.w = w0 } } }
-  return ny }
-{ const _aa = autoAll; autoAll = function (dr) { const r = _aa.apply(this, arguments); try { if (F2_VISNING && f2Fast50(dr)) _aa.call(this, dr) } catch (_) {} return r } }
-function f2MattPassa(dr, m) { m = m || f2MattLas(); if (!dr || !dr.walls || !m) return null; const fore = JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]); let smalare = false, grundare = false;
+function f2MattPassa(dr, m) { m = m || f2MattLas(); if (!dr || !dr.walls || !m) return null; const fore = JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]); let smalare = false, grundare = false, fraga = null;
   if (m.L) dr.L = m.L; if (m.W) dr.W = m.W;
   /* bredden: boxdjup och stallgång efter kundens val, annars efter rekommendationen 3 000 mm (f2Bredd). Gäller båda långsidorna, rummen i raderna också. */
   try { const rader = ["N", "S"].filter(k => (dr.walls[k] || []).some(x => x.t === "box" || x.t === "room")), W = +dr.W;
     if (rader.length && W) { const bb = f2Bredd(rader.length, W, m.plats), dj = k => Math.max(0, ...(dr.walls[k] || []).filter(x => x.t !== "gap").map(x => +x.d || 0));
-      const satt = (k, d, exakt) => { let ny = false; (dr.walls[k] || []).forEach(x => { if ((x.t === "box" || x.t === "room") && (exakt ? +x.d !== d : +x.d > d)) { x.d = d; ny = true } }); if (dr.cfg && dr.cfg[k] && (exakt || +dr.cfg[k].d > d)) dr.cfg[k].d = d; if (ny) grundare = true };
+      const satt = (k, d, exakt) => { if (dr.cfg && dr.cfg[k] && dr.cfg[k].kundD) return; let ny = false; (dr.walls[k] || []).forEach(x => { if ((x.t === "box" || x.t === "room") && (exakt ? +x.d !== d : +x.d > d)) { x.d = d; ny = true } }); if (dr.cfg && dr.cfg[k] && (exakt || +dr.cfg[k].d > d)) dr.cfg[k].d = d; if (ny) grundare = true };
       if (bb.vald && bb.vald.ok) rader.forEach(k => satt(k, bb.vald.djup, true));
       else if (bb.def) rader.forEach(k => satt(k, bb.def.djup, false));
       /* sist: stallgången blir aldrig smalare än 2 000 mm, även om kunden har gjort boxarna djupare i boxkortet */
@@ -15684,12 +15704,17 @@ function f2MattPassa(dr, m) { m = m || f2MattLas(); if (!dr || !dr.walls || !m) 
     let over = used(dr, k) - wallLen2(dr, k); if (over <= 1) return;
     if (c && c.auto && c.mode !== "lika") { c.mode = "lika"; autoFill(dr, k); over = used(dr, k) - wallLen2(dr, k); smalare = true }
     for (let i = ms.length - 1; i >= 0 && over > 1; i--) if (ms[i].t === "gap") { const t = Math.min(+ms[i].w || 0, over); ms[i].w = (+ms[i].w || 0) - t; over -= t; if (+ms[i].w < 50) ms.splice(i, 1) }
-    for (const [typ, min] of [["box", F2M.minBox], ["room", F2M.minRum]]) for (let g = 0; g < 6 && over > 1; g++) { const kan = ms.filter(x => x.t === typ && +x.w > min); if (!kan.length) break;
-      const per = Math.ceil(over / kan.length / 10) * 10; kan.forEach(x => { if (over <= 1) return; const t = Math.min(per, +x.w - min, Math.ceil(over)); x.w = +x.w - t; over -= t; smalare = true }) }
+    /* Nikki 17/12: tom yta först, sedan rummen (spolspilta, sadelkammare, torkrum med flera). Boxen kunden just har ändrat rörs aldrig.
+       Står boxarna från vägg till vägg frågar verktyget kunden: längre stall eller mindre boxar (f2MattFraga). */
+    const sist = D.ui && D.ui.f2senast, minsk = (typ, min) => { for (let g = 0; g < 6 && over > 1; g++) { const kan = ms.filter(x => x.t === typ && +x.w > min && x.id !== sist); if (!kan.length) break;
+      const per = Math.ceil(over / kan.length / 10) * 10; kan.forEach(x => { if (over <= 1) return; const t = Math.min(per, +x.w - min, Math.ceil(over)); x.w = +x.w - t; over -= t; smalare = true }) } };
+    minsk("room", F2M.minRum);
+    if (over > 1 && sist && ms.some(x => x.id === sist)) { fraga = { k, over: Math.ceil(over / 10) * 10, id: sist }; return }
+    minsk("box", F2M.minBox);
   } catch (_) {} });
   try { f2RestSist(dr) } catch (_) {}
   const kvar = ["N", "S", "W", "E"].some(k => { try { return used(dr, k) - wallLen2(dr, k) > 1 } catch (_) { return false } });
-  return { andrat: fore !== JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]), smalare, grundare, kvar } }
+  return { andrat: fore !== JSON.stringify([dr.L, dr.W, dr.walls, dr.cfg]), smalare, grundare, kvar: kvar && !fraga, fraga } }
 function f2MattBesked(r, m) { if (!r) return; try { if (r.kvar) toast(`Allt får inte plats i ${mm(m.L || D.drawing.L)} × ${mm(m.W || D.drawing.W)} mm. Ta bort en box eller ett rum, eller ändra måtten.`);
   else if (r.smalare && r.grundare) toast("Boxarna är anpassade efter dina mått: lite smalare och grundare.");
   else if (r.smalare) toast(`Boxarna är lite smalare så att allt ryms i ${mm(m.L || D.drawing.L)} mm.`);
@@ -15715,7 +15740,8 @@ function f2MattVakt() { if (f2MattVakt.tyst || f2MattVakt.kor || !D.drawing || !
   if (f2MattDrar) { const k = f2Kund(); if (m.L && +dr.L !== m.L) k.L = mm(+dr.L); if (m.W && +dr.W !== m.W) k.B = mm(+dr.W); return }
   const fel = (m.L && +dr.L !== m.L) || (m.W && +dr.W !== m.W) || ["N", "S"].some(k => { try { return used(dr, k) - wallLen2(dr, k) > 1 } catch (_) { return false } });
   if (!fel) return; f2MattVakt.kor = true;
-  try { const r = f2MattPassa(dr, m); if (r && r.andrat) { saveD(); clearTimeout(f2MattVakt.t); f2MattVakt.t = setTimeout(() => { f2MattRita(); f2MattBesked(r, m) }, 0) } } catch (_) {} finally { f2MattVakt.kor = false } }
+  try { const r = f2MattPassa(dr, m); if (r && r.fraga) { clearTimeout(f2MattVakt.t); f2MattVakt.t = setTimeout(() => { f2MattRita(); f2MattFraga(r.fraga, m) }, 0) }
+    else if (r && r.andrat) { saveD(); clearTimeout(f2MattVakt.t); f2MattVakt.t = setTimeout(() => { f2MattRita(); f2MattBesked(r, m) }, 0) } } catch (_) {} finally { f2MattVakt.kor = false } }
 { const _rr2 = renderResume; renderResume = function () { const r = _rr2.apply(this, arguments); try { f2MattVakt() } catch (_) {} return r } }
 /* showroomets första förslag ritas direkt i kundens mått */
 { const _g3 = f2Gen; f2Gen = function () { const r = _g3.apply(this, arguments); try { const m = f2MattLas(); if (m && D.drawing) { f2MattPassa(D.drawing, m); const st = f2St(); st.sig = f2Sig(); st.gen0 = null } } catch (_) {} return r } }
@@ -15750,7 +15776,7 @@ function f2PlatsRader(d, k) { const dr = d.drawing; if (!dr || !dr.walls || !(f2
   if (djup < F2P.djup) return [["Stallgång", e(gang)], ["Boxdjup", `${e(djup)}, ritat grundare för att få ${e(F2P.rek)} stallgång. Kunden har inte valt. Stäm av.`]];
   return [] }
 /* boxdjupet är boxens insida. Fronten tar 50 mm, och stallgången mäts mellan fronterna, precis som ritningen visar den (depthMax). */
-const F2P = { bw: 3000, djup: 3500, rek: 3000, gangMin: 2000, djupMin: 2000, djupMax: 4500, front: 50 };
+const F2P = { bw: 3000, djup: 3000, rek: 3000, gangMin: 2000, djupMin: 2000, djupMax: 4500, front: 50 };
 const f2GangB = (W, rader, d) => W - rader * (d + F2P.front), f2DjupFor = (W, rader, g) => (W - g) / rader - F2P.front;
 const f2Ned50 = x => Math.floor(x / 50) * 50;
 /* bredden: vilka sätt finns att få plats, för 1 eller 2 rader i W mm */
@@ -15799,11 +15825,11 @@ function f2PlatsHtml(p, var_) { if (!p) return ""; const ik = d => `<svg viewBox
   let txt = "", fraga = "", kort = "", knappar = "";
   if (p.fel === "bredd") { const kk = f2PlatsKort(p); kort = kk.html; const tva = p.fm === "tva" ? "Två rader" : "L-formatet";
     if (p.rader === 2) {
-      if (b.grund.ok) { txt = `<b>${tva} ryms inte med den stallgång vi rekommenderar.</b> Vi rekommenderar ${e(F2P.rek)} stallgång. Med vanliga boxar på ${e(F2P.djup)} behövs då ${e(b.need)} bredd med fronterna, och ditt stall är ${e(p.W)}.`; fraga = p.fm === "tva" ? "Hur vill du få plats med två rader?" : "Hur vill du få plats?" }
+      if (b.grund.ok) { txt = `<b>${tva} ryms inte med den stallgång vi rekommenderar.</b> Förvald storlek på boxarna är ${e(f2Std())} (front) och ${e(F2P.djup)} (mellanvägg). Med ${e(F2P.rek)} stallgång behövs då ${e(b.need)} bredd med fronterna, och ditt stall är ${e(p.W)}. I nästa steg kan du ändra boxarnas mått till dina egna.`; fraga = p.fm === "tva" ? "Hur vill du få plats med två rader?" : "Hur vill du få plats?" }
       else if (b.smal.ok) { txt = `<b>${tva} ryms inte med den stallgång vi rekommenderar.</b> Med ${e(F2P.rek)} stallgång och vanliga boxar behövs ${e(b.need)} bredd. I ${e(p.W)} går ${p.fm === "tva" ? "två rader" : "det"} bara med ${b.smal.djup === F2P.djupMin ? "de minsta mått vi ritar" : `${e(F2P.gangMin)} stallgång och grundare boxar`}.`; fraga = "Hur vill du göra?" }
       else { txt = `<b>${tva === "Två rader" ? "Två rader får" : "L-formatet får"} inte plats i ${e(p.W)} bredd.</b> Även med de minsta mått vi ritar, ${e(F2P.gangMin)} stallgång och ${e(F2P.djupMin)} djupa boxar, behövs ${e(2 * (F2P.djupMin + F2P.front) + F2P.gangMin)}.`; fraga = kort ? "Hur vill du göra?" : "" }
       if (!kk.enKort && p.enOk && p.n1 > 0) knappar += btn(`data-f2plats="en" data-n="${p.n1}"`, p.n1 >= p.n ? "Välj en rad" : `En rad med ${p.n1} ${p.n1 === 1 ? "box" : "boxar"}`) }
-    else if (b.smal.ok || b.grund.ok) { txt = `<b>En rad ryms ${f2PlatsHtml.heller ? "inte heller" : "inte"} med den stallgång vi rekommenderar.</b> Boxar på ${e(F2P.djup)} och ${e(F2P.rek)} stallgång behöver ${e(b.need)} med fronten, och ditt stall är ${e(p.W)}.`; fraga = "Hur vill du få plats?" }
+    else if (b.smal.ok || b.grund.ok) { txt = `<b>En rad ryms ${f2PlatsHtml.heller ? "inte heller" : "inte"} med den stallgång vi rekommenderar.</b> Förvald storlek på boxarna är ${e(f2Std())} (front) och ${e(F2P.djup)} (mellanvägg). Med ${e(F2P.rek)} stallgång behövs ${e(b.need)} med fronten, och ditt stall är ${e(p.W)}. I nästa steg kan du ändra boxarnas mått till dina egna.`; fraga = "Hur vill du få plats?" }
     else txt = `<b>Stallet är för smalt.</b> En rad boxar och en stallgång kräver minst ${e(F2P.djupMin + F2P.front + F2P.gangMin)}.`;
     knappar += btn(`data-f2plats="matt" data-k="B"`, "Ändra bredden");
     /* i Dina val är panelen smal: samma besked i en mening */
@@ -16038,7 +16064,32 @@ function f2FonMejl(dr) { const W = wins(dr), v = f2FonVal(dr); if (!W.length) re
 
 /* Nikki-varvet 16/12: Esc stänger rutorna Skicka till en vän, PDF och Spara, som krysset (inte när rutan är låst medan den skickar) */
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const m = document.getElementById("pubmodal"); if (!m || !m.classList.contains("on") || m.classList.contains("k276-las")) return;
-  e.preventDefault(); try { pubModalClose() } catch (_) {} });
+  e.preventDefault(); const tb = m.querySelector('[data-f2mf="tillbaka"]'); if (tb) { tb.click(); return } try { pubModalClose() } catch (_) {} });
+
+/* Nikki 17/12: boxen kunden har gett ett mått ryms inte, och raden har inga rum eller tom yta kvar att ta av.
+   Kunden väljer, som i en frågerunda: längre stall, mindre boxar bredvid, eller tillbaka till förut. */
+function f2MattFraga(f, m) { const dr = D.drawing; if (!dr || !f) return; const L = layout(dr), o = L.find(x => x.m && x.m.id === f.id), sida = f.k === "N" ? "A" : f.k === "S" ? "B" : "gaveln",
+    nr = o ? o.nr : "", k = f2Kund(), nyL = (f2MattTal(k.L) || +dr.L) + f.over, andra = (dr.walls[f.k] || []).filter(x => x.t === "box" && x.id !== f.id), per = andra.length ? Math.ceil(f.over / andra.length / 10) * 10 : 0;
+  const kan = andra.length && andra.every(x => { try { return inW246(dr, x) - per >= F2M.minBox } catch (_) { return false } });
+  const ik = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const m2 = pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close", 18)}</button>
+    <div class="f2mf"><p class="f2mf-k">Box ${f2Esc(String(nr))} ryms inte</p><h3>Långsida ${sida} blir ${mm(f.over)} mm för lång</h3>
+    <p>Boxarna står redan från vägg till vägg. Hur vill du göra?</p>
+    <button type="button" class="f2mf-v" data-f2mf="langre"><b>Gör stallet ${mm(f.over)} mm längre</b><span>Stallets längd blir ${mm(nyL)} mm${k.ute ? ", mätt på utsidan" : ""}</span></button>
+    ${kan ? `<button type="button" class="f2mf-v" data-f2mf="mindre"><b>Gör de andra boxarna mindre</b><span>${andra.length === 1 ? "Boxen bredvid" : `De ${andra.length} andra boxarna på långsida ${sida}`} blir ${mm(per)} mm smalare</span></button>` : ""}
+    <button type="button" class="f2mf-v f2mf-tb" data-f2mf="tillbaka"><b>Ändra tillbaka</b><span>Box ${f2Esc(String(nr))} får sitt förra mått</span></button></div>`);
+  if (!m2) return; f2MattVakt.tyst = true;
+  const klar = val => { f2MattVakt.tyst = false; D.ui.f2senast = null; try { pubModalClose() } catch (_) {}
+    if (val === "langre") { k.L = mm(nyL); try { f2MattNu() } catch (_) {} try { toast(`Stallet är nu ${mm(nyL)} mm långt.`) } catch (_) {} }
+    else if (val === "mindre") { const d = D.drawing; (d.walls[f.k] || []).filter(x => x.t === "box" && x.id !== f.id).forEach(x => { x.w = +x.w - per }); try { autoAll(d) } catch (_) {} try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } }
+    else { try { if (D.ui.f2senastSnap) D.drawing = JSON.parse(D.ui.f2senastSnap) } catch (_) {} try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() } }
+    try { f2KortOmrita() } catch (_) {} };
+  m2.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2mf]"); if (b) { e.preventDefault(); klar(b.dataset.f2mf); return }
+    if (e.target === m2 || (e.target.closest && e.target.closest("[data-pmclose]"))) { e.preventDefault(); e.stopImmediatePropagation(); klar("tillbaka") } }, true);
+  setTimeout(() => { try { m2.querySelector("[data-f2mf]").focus() } catch (_) {} }, 50) }
+/* Esc i frågan "Boxen ryms inte" är samma som Ändra tillbaka, och når inget annat (boxkortet stängs inte) */
+addEventListener("keydown", e => { if (e.key !== "Escape") return; const tb = document.querySelector('#pubmodal.on [data-f2mf="tillbaka"]'); if (!tb) return;
+  e.preventDefault(); e.stopImmediatePropagation(); tb.click() }, true);
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js"></script>
 </html>
