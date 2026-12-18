@@ -13424,9 +13424,9 @@ body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size
 .f2k-box18 .f2k-vaggar{margin-top:8px}
 .f2k-box18 .f2k-vaggar small{display:block;font-size:15px;color:#7b7464}
 .f2-djupram{position:fixed;z-index:9990;pointer-events:none;border:2.5px dashed #d8b257;border-radius:4px;box-shadow:0 0 0 3px rgba(216,178,87,.18)}
-.f2-djupdra{position:fixed;z-index:9991;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 6px;border:0;border-radius:999px;background:#d8b257;color:#1f3324;font:800 14px/1 var(--f-body,inherit);white-space:nowrap;box-shadow:0 6px 16px rgba(31,51,36,.25);cursor:ns-resize;touch-action:none}
-.f2-djupdra i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#23412a;color:#fff;font-style:normal;font-size:14px}
-.f2-djupdra.pa{background:#e6c46d;box-shadow:0 10px 24px rgba(31,51,36,.32)}
+.f2-djupdra{position:fixed;z-index:9991;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 4px;border:0;border-radius:999px;background:#23412a;color:#fff;font:700 13px/1 var(--f-body,inherit);white-space:nowrap;box-shadow:0 4px 12px rgba(31,51,36,.22);cursor:ns-resize;touch-action:none}
+.f2-djupdra i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-style:normal;font-size:13px}
+.f2-djupdra.pa{background:#1a3021;box-shadow:0 8px 20px rgba(31,51,36,.32)}
 .f2-djupdra:focus-visible{outline:3px solid #23412a;outline-offset:2px}
 .f2-djupdra[hidden],.f2-djupram[hidden]{display:none!important}body:has(#pubmodal.on) .f2-djupdra,body:has(#pubmodal.on) .f2-djupram{display:none!important}
 .f2k-box18 .f2k-plac .f2k-chip{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;text-align:left}
@@ -13477,6 +13477,7 @@ body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size
 .f2-stv[aria-pressed=true]{background:#d8b257;color:#1f3324;box-shadow:none}
 .f2-stv:hover{box-shadow:inset 0 0 0 1.5px #d8b257}
 .f2-stv:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+.f2k-box18 .f2k-plac{display:block}.f2k-box18 .f2k-plac .f2k-chip{width:100%}
 </style>
 <script>/* ================= Nytt flöde: snabbt in i det digitala showrummet (Carl 11/12 2026, bara testsidan) =================
    Ordning: 1 Antal boxar, 2 Rum, 3 Front, 4 Utförande (mellanvägg, fyllning, ytbehandling på en sida, förvalt),
@@ -16273,7 +16274,8 @@ f2KortHtml = function (o) {
   const djTxt = hela ? `Djupet gäller alla boxar på ${sida.charAt(0).toLowerCase() + sida.slice(1)}.` : g.grupp.length > 1 ? `Djupet gäller box ${f2NrLista(nrG)}, som sitter ihop.${g.andra.length ? ` Boxarna på andra sidan ${g.skilj} kan ha ett annat djup.` : ""}` : `Djupet gäller den här boxen.${g.andra.length ? ` Boxarna på andra sidan ${g.skilj} kan ha ett annat djup.` : ""}`;
   const fl = (typeof fmixList === "function" ? fmixList() : []).filter(Boolean), wl = (typeof wmixList === "function" ? wmixList() : []).filter(Boolean);
   const slag = ff === "optimal" && !!o.m.slag, opt = ff === "optimal", { hog } = f2DorrLage(), h = hog(o), smal = inner < 2500;
-  const kant = (() => { try { return partList(dr).filter(p => p.o && p.o.m && p.o.m.id === o.m.id) } catch (_) { return [] } })(), vagg = kant.length ? kant[0].w : dr.wall;
+  const kant = (() => { try { const k0 = o.k + ":" + Math.round(+o.start), k1 = o.k + ":" + Math.round(+o.start + +o.m.w), ms = dr.walls[o.k] || [], ii = ms.findIndex(m => m.id === o.m.id);
+      return partList(dr).filter(p => p.key === k0 || p.key === k1).sort((a, b) => (a.key === k0 ? 0 : 1) - (b.key === k0 ? 0 : 1)).map(p => ({ ...p, nb: p.key === k0 ? ms[ii - 1] : ms[ii + 1] })) } catch (_) { return [] } })(), vagg = kant.length ? kant[0].w : dr.wall;
   const valj = (attr, v, on, namn, sub = "") => `<button type="button" class="f2k-chip f2k-val" ${attr}="${e(v)}" aria-pressed="${on}"><b>${namn}</b>${sub ? `<small>${sub}</small>` : ""}${on ? ok : ""}</button>`;
   return `<div class="f2rail-in f2k f2k-ny f2k-box18"><button type="button" class="f2k-bak" data-f2kort="stang">${pil("M15 5l-7 7 7 7")}Tillbaka till Dina val</button>
     <div class="f2k-ark"><p class="f2k-du">Du har valt</p><h3 class="f2k-h">Box ${o.nr || ""}</h3><p class="f2k-sub">${sida} · ${mm(inner)} × ${mm(djup)} mm</p>
@@ -16283,7 +16285,8 @@ f2KortHtml = function (o) {
     <p class="f2k-tips">${e(djTxt)}</p>
     ${g.andra.length || c.helaD ? `<label class="f2k-hela"><input type="checkbox" data-f2khela ${hela ? "checked" : ""}><span>Samma djup på hela ${sida.charAt(0).toLowerCase() + sida.slice(1)}</span></label>` : ""}
     ${fl.length > 1 ? `${q("Front i den här boxen")}<div class="f2k-chips f2k-valen">${fl.map((id, i) => valj("data-f2kfront", id, id === ff, e(f2qName(id)), i === 0 ? "Huvudfront" : "")).join("")}</div>` : ""}
-    ${wl.length > 1 ? `${q("Mellanvägg vid den här boxen")}<div class="f2k-chips f2k-valen">${wl.map((id, i) => valj("data-f2kvagg", id, id === vagg, e(f2qName(id)), i === 0 ? "Huvudvägg" : "")).join("")}</div>` : ""}
+    ${wl.length > 1 && kant.length ? `${q(kant.length > 1 ? "Mellanväggarna vid den här boxen" : "Mellanväggen vid den här boxen")}${kant.map(p => { const nb = p.nb, mot = !nb ? "den lediga ytan" : nb.t === "box" ? "box " + (f2Nr(dr, nb.id) || "") : nb.t === "room" ? (F2_BEST[nb.name] || (nb.name || "rummet").toLowerCase()) : "den lediga ytan";
+      return `<p class="f2k-l2">Väggen mot ${e(mot)}</p><div class="f2k-chips f2k-valen">${wl.map((id, i) => valj("data-f2kvagg", id, id === p.w, e(f2qName(id)), i === 0 ? "Huvudvägg" : "").replace("data-f2kvagg=", `data-f2kkey="${e(p.key)}" data-f2kvagg=`)).join("")}</div>` }).join("")}` : ""}
     ${q("Dörren")}${opt ? `<div class="f2k-chips f2k-2 f2k-typ2">${valj("data-f2kslag", "0", !slag, "Skjutdörr")}${valj("data-f2kslag", "1", slag, "Slagdörr", smal && !slag ? "Förslag under 2,5 m" : "")}</div>
       ${smal && !slag ? `<p class="f2k-tips">Boxen är smalare än 2,5 m. Då brukar en slagdörr passa bättre än en skjutdörr.</p>` : ""}` : ""}
     <p class="f2k-l2">${opt && !slag ? "Dörren glider åt" : "Dörren öppnas åt"}</p><div class="f2k-chips f2k-2 f2k-dorr">${[["L", "Till vänster"], ["R", "Till höger"]].map(([v, t]) => { const on = (v === "R") === h; return `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${on}">${F2V_DORR(v === "R", opt && !slag)}<b>${t}</b>${on ? ok : ""}</button>` }).join("")}</div>
@@ -16311,7 +16314,9 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
   if (d.f2kfront) { const id = d.f2kfront; if ((o.f || D.drawing.front) === id) return;
     f2KortAndra((dr, o) => { dr.fmix = dr.fmix || {}; if (id === dr.front) delete dr.fmix[o.nr]; else dr.fmix[o.nr] = id; if (id !== "optimal") delete o.m.slag }, `Box ${nr || ""} har nu ${f2qName(id)}`); f2Track("Rita: front per box", { front: id }); return }
   if (d.f2kvagg) { const id = d.f2kvagg;
-    f2KortAndra((dr, o) => { dr.wmix = dr.wmix || {}; partList(dr).filter(p => p.o && p.o.m && p.o.m.id === o.m.id).forEach(p => { if (id === dr.wall) delete dr.wmix[p.key]; else dr.wmix[p.key] = id }) }, `Mellanväggarna vid box ${nr || ""} är nu ${f2qName(id).toLowerCase()}`); f2Track("Rita: vägg per box", { vagg: id }); return }
+    /* Nikki 18/12: en vägg i taget, inte båda väggarna runt boxen */
+    const key = b.dataset.f2kkey, mot = (b.closest(".f2k-valen") && b.closest(".f2k-valen").previousElementSibling || {}).textContent || "";
+    f2KortAndra((dr, o) => { dr.wmix = dr.wmix || {}; partList(dr).filter(p => key ? p.key === key : [o.k + ":" + Math.round(+o.start), o.k + ":" + Math.round(+o.start + +o.m.w)].includes(p.key)).forEach(p => { if (id === dr.wall) delete dr.wmix[p.key]; else dr.wmix[p.key] = id }) }, key ? `Väggen mellan box ${nr || ""} och ${mot.replace(/^Väggen mot /, "") || "grannen"} är nu ${f2qName(id).toLowerCase()}` : `Mellanväggarna vid box ${nr || ""} är nu ${f2qName(id).toLowerCase()}`); f2Track("Rita: vägg per box", { vagg: id, en: !!key }); return }
   if (d.f2kslag) { const s = d.f2kslag === "1"; if (!!o.m.slag === s) return; f2KortAndra((dr, o) => { if (s) o.m.slag = true; else delete o.m.slag }, `Box ${nr || ""} har nu ${s ? "slagdörr" : "skjutdörr"}`); f2Track("Rita: dörrtyp", { slag: s }); return }
   if (d.f2kvand) { const { hog } = f2DorrLage(), h = hog(o); f2KortAndra((dr, o) => { o.m.dir = o.m.dir === "H" ? "V" : "H"; D.ui.doorTouched = true }, `Box ${nr || ""} är vänd. Dörren sitter nu ${h ? "till vänster" : "till höger"}`); f2Track("Rita: vänd box", {}); return }
   if (d.f2kvagg2) { D.ui.f2kFlytta = !D.ui.f2kFlytta; f2KortOmrita(); return }
@@ -16350,7 +16355,7 @@ function f2FlyttaTill(id, k) { const dr = D.drawing; if (!dr) return; const snap
     const yF = i.k === "N" ? i.d : i.W - i.d, yB = i.k === "N" ? 0 : i.W, a = skarm(i.x0, yB), b = skarm(i.x1, yF), mid = skarm((i.x0 + i.x1) / 2, yF); if (!a || !b || !mid) return;
     const cv = document.getElementById("cfgcanvas"), r = cv && cv.getBoundingClientRect(); if (!r || mid[1] < r.top || mid[1] > r.bottom) { el.hidden = true; ram.hidden = true; return }
     Object.assign(ram.style, { left: Math.min(a[0], b[0]) + "px", top: Math.min(a[1], b[1]) + "px", width: Math.abs(b[0] - a[0]) + "px", height: Math.abs(b[1] - a[1]) + "px" }); ram.hidden = false;
-    el.innerHTML = `<i aria-hidden="true">↕</i>Dra djupet för ${i.hela ? "hela långsidan" : i.nrs.length > 1 ? "box " + f2NrLista(i.nrs) : "box " + (i.nrs[0] || "")}`;
+    el.innerHTML = `<i aria-hidden="true">↕</i>Dra djupet`; el.setAttribute("aria-label", `Dra djupet för ${i.hela ? "hela långsidan" : i.nrs.length > 1 ? "box " + f2NrLista(i.nrs) : "box " + (i.nrs[0] || "")}`);
     el.hidden = false; el.style.left = mid[0] + "px"; el.style.top = mid[1] + "px" };
   const ned = e => { const i = info(); if (!i) return; e.preventDefault(); e.stopPropagation(); const p = plan(e.clientX, e.clientY); if (!p) return;
     drag = { i, y0: p.y, v: i.d, id: e.pointerId }; try { el.setPointerCapture(e.pointerId) } catch (_) {} el.classList.add("pa") };
