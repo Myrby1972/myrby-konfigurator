@@ -16287,7 +16287,7 @@ f2KortHtml = function (o) {
     ${q("Dörren")}${opt ? `<div class="f2k-chips f2k-2 f2k-typ2">${valj("data-f2kslag", "0", !slag, "Skjutdörr")}${valj("data-f2kslag", "1", slag, "Slagdörr", smal && !slag ? "Förslag under 2,5 m" : "")}</div>
       ${smal && !slag ? `<p class="f2k-tips">Boxen är smalare än 2,5 m. Då brukar en slagdörr passa bättre än en skjutdörr.</p>` : ""}` : ""}
     <p class="f2k-l2">${opt && !slag ? "Dörren glider åt" : "Dörren öppnas åt"}</p><div class="f2k-chips f2k-2 f2k-dorr">${[["L", "Till vänster"], ["R", "Till höger"]].map(([v, t]) => { const on = (v === "R") === h; return `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${on}">${F2V_DORR(v === "R", opt && !slag)}<b>${t}</b>${on ? ok : ""}</button>` }).join("")}</div>
-    ${q("Placering")}<div class="f2k-chips f2k-2 f2k-plac"><button type="button" class="f2k-chip" data-f2kvagg2="1" aria-expanded="${!!D.ui.f2kFlytta}">${pil("M5 12h14M13 6l6 6-6 6")}<b>Flytta till annan vägg</b></button><button type="button" class="f2k-chip" data-f2kvand="1">${pil("M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4")}<b>Vänd boxen</b></button></div>
+    ${q("Placering")}<div class="f2k-chips f2k-plac"><button type="button" class="f2k-chip" data-f2kvagg2="1" aria-expanded="${!!D.ui.f2kFlytta}">${pil("M5 12h14M13 6l6 6-6 6")}<b>Flytta till annan vägg</b></button></div>
     ${(() => { const ms = dr.walls[o.k] || [], i = ms.findIndex(m => m.id === o.m.id), forst = !ms.slice(0, i).some(m => m.t !== "gap"), sist = !ms.slice(i + 1).some(m => m.t !== "gap");
       return `<div class="f2k-chips f2k-2 f2k-flytt"><button type="button" class="f2k-chip" data-f2kflytt="-1" ${forst ? "disabled" : ""}>${pil("M19 12H5M11 6l-6 6 6 6")}<b>Ett steg åt vänster</b></button><button type="button" class="f2k-chip" data-f2kflytt="1" ${sist ? "disabled" : ""}><b>Ett steg åt höger</b>${pil("M5 12h14M13 6l6 6-6 6")}</button></div>` })()}
     ${D.ui.f2kFlytta ? `<div class="f2k-chips f2k-2 f2k-vaggar">${["N", "S", "W", "E"].map(k => `<button type="button" class="f2k-chip" data-f2kmot="${k}" ${k === o.k ? "disabled" : ""}><b>${F2_VAGGNAMN[k]}</b>${k === o.k ? "<small>Står här</small>" : ""}</button>`).join("")}</div>` : ""}
@@ -16370,9 +16370,9 @@ function f2FlyttaTill(id, k) { const dr = D.drawing; if (!dr) return; const snap
    Introt ersätter rutorna "Så tittar du runt" och "Dina val". */
 const F2_IN18 = [
   ["M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3", "Dra boxar och rum", "Till vilken vägg som helst, även gaveln."],
-  ["M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4", "Vänd en box", "Fronten och dörren hamnar mot rätt sida."],
+  ["M4 20h16M6 20V6l7-2v16M13 12h1", "Dörren åt rätt håll", "Vänster eller höger, och skjutdörr eller slagdörr på Optimal."],
   ["M4 9h16M4 9v6M20 9v6M8 9v3M12 9v3M16 9v3", "Skriv in egna mått", "Bredd och djup för varje box och varje rum."],
-  ["M4 4h7v7H4zM13 4h7v7h-7zM13 13h7v7h-7zM4 13h7v7H4z", "Blanda fronter", "Välj front för varje box, och dörr som glider eller slår."],
+  ["M4 4h7v7H4zM13 4h7v7h-7zM13 13h7v7h-7zM4 13h7v7H4z", "Blanda fronter", "Välj front och mellanvägg för varje box."],
   ["M12 5v14M5 12h14", "Lägg till", "Boxar, rum, ingångar och fönster, där du vill ha dem."],
   ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "Se det på riktigt", "Gå runt i 3D och gå in i stallgången."]];
 function f2In18Html() { const ik = d => `<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></i>`;
@@ -16395,7 +16395,7 @@ function f2In18Knapp() { try { if (!f2On()) return; const v = document.querySele
 /* "Visa mig hur": fyra steg i ritningen. Inget ändras i stallet. */
 const F2_TUR = [
   { t: "Dra boxen dit du vill", s: "Ta tag i en box och släpp den där den ska stå, på samma långsida, på den andra eller på gaveln.", mal: () => document.querySelector('#cfgcanvas svg.pretty [data-bmove^="N|"]'), kort: false },
-  { t: "Vänd boxen", s: "I boxkortet vänder du boxen, så att fronten och dörren hamnar mot rätt sida.", mal: () => document.querySelector(".f2k-box18 [data-f2kvand]"), kort: true },
+  { t: "Dörren åt rätt håll", s: "I boxkortet väljer du åt vilket håll dörren går, och skjutdörr eller slagdörr på Optimal.", mal: () => document.querySelector(".f2k-box18 .f2k-dorr"), kort: true },
   { t: "Skriv in egna mått", s: "Bredd och djup för just den här boxen. Djupet gäller boxarna som sitter ihop, och guldhandtaget i ritningen drar det.", mal: () => document.querySelector(".f2k-box18 .f2k-mm"), kort: true },
   { t: "Välj front och dörr", s: "Välj front för varje box. Optimal kan ha skjutdörr eller slagdörr.", mal: () => document.querySelector(".f2k-box18 .f2k-valen") || document.querySelector(".f2k-box18 .f2k-typ2") || document.querySelector(".f2k-box18 .f2k-dorr"), kort: true }];
 let f2Tur = null;
