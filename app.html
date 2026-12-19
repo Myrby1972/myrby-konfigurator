@@ -16542,6 +16542,16 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 { const _pl4 = publicLines; publicLines = function (d) { const L = _pl4.apply(this, arguments);
   try { const dr = d && d.drawing; if (!dr) return L; const v = Object.values(dr.walls || {}).flat().filter(m => m && m.t === "room" && +m.rot).map(m => `${m.name || "Rum"}: ${F2_RUMROT[+m.rot]}`);
     if (v.length) { const i = L.findIndex(x => x[0] === "Vridna boxar"), j = L.findIndex(x => x[0] === "#" && x[1] === "Kundens svar"), rad = ["Vridna rum", v.join(", ")]; if (i >= 0) L.splice(i + 1, 0, rad); else if (j >= 0) L.splice(j + 1, 0, rad); else L.push(rad) } } catch (_) {} return L } }
+
+/* Niklas film 18/12: ett fönster på den lediga delen av väggen hoppade in i box 4 när det drogs.
+   Efter en dragning provar verktyget kortare stall (f2Tight), och när det provar stryks fönstren in mot den kortare väggen.
+   Har kunden skrivit stallets längd krymper stallet aldrig: kundens mått gäller och resten är ledig yta.
+   Annars får fönstren tillbaka sina lägen efter provningen och flyttas bara om väggen verkligen blev kortare. */
+function f2FonSkydd(fn) { return function (dr) { if (!dr) return fn.apply(this, arguments); const fore = JSON.stringify(wins(dr)); const r = fn.apply(this, arguments);
+  try { const W = JSON.parse(fore); W.forEach(x => { const len = f2FonLangd(dr, x.k), w = +x.w || WIN_W; if (+x.p + w / 2 > len - 100) x.p = winClamp(dr, x.k, +x.p, w) });
+    const lika = JSON.stringify(W) === fore; dr.wins = W; if (!lika) winSync(dr, true) } catch (_) {} return r } }
+f2TightSlut = f2FonSkydd(f2TightSlut);
+{ const _t19 = f2Tight; f2Tight = function (dr) { try { if ((f2MattLas() || {}).L) return false } catch (_) {} return _t19.apply(this, arguments) } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=n18c"></script>
 </html>
