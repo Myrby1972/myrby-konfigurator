@@ -9281,13 +9281,17 @@ const KONTAKT276={
   van:{h:"Skicka ritningen till en vän",knapp:"Fortsätt",busy:"Gör i ordning mejlet…",p:"Skriv ditt namn och din e-post, så gör vi ett färdigt mejl med en länk till ditt stall. Vi sparar en kopia hos Myrby. Inget är bindande."},
   lank:{h:"Spara din ritning",knapp:"Visa min länk",busy:"Sparar din ritning…",p:"Skriv ditt namn och din e-post så får du en personlig länk till ritningen. Då kan du fortsätta på en annan dator eller visa någon. Vi sparar en kopia hos Myrby. Inget är bindande."}};
 function kontakt276(){try{return !!(D.ui&&D.ui.kontakt276&&String((D.customer||{}).email||"").trim())}catch(_){return false}}
-function kontaktModal276(a){const t=KONTAKT276[a],c=D.customer||{},n=String(c.name||"").trim().split(/\s+/),pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
+/* Carl 21/12: klickar kunden utanför rutan och öppnar den igen står det hen redan skrivit kvar.
+   Utkastet finns bara i minnet medan sidan är öppen; det sparas hos Myrby först när kunden trycker på knappen. */
+let k276Utkast=null;
+function kontaktModal276(a){const t=KONTAKT276[a],c=D.customer||{},u=k276Utkast,n=String(c.name||"").trim().split(/\s+/),pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
+  const vF=u?u.f:(n[0]||""),vE=u?u.e:n.slice(1).join(" "),vM=u?u.m:(c.email||"");
   const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button>
    <div class="k276"><div class="pm-ic">${svg("doc",22)}</div><h2>${esc(t.h)}</h2>
    <p>${esc(t.p||"Skriv ditt namn och din e-post så får du ritningen direkt. Vi sparar en kopia hos Myrby, så kan vi hjälpa dig när du vill. Inget är bindande.")}</p>
-   <div class="k276-g"><label class="k276-f"><span>Förnamn</span><input class="input" id="k276-f" autocomplete="given-name" value="${esc(n[0]||"")}"></label>
-    <label class="k276-f"><span>Efternamn</span><input class="input" id="k276-e" autocomplete="family-name" value="${esc(n.slice(1).join(" "))}"></label></div>
-   <label class="k276-f"><span>E-post</span><input class="input" id="k276-m" type="email" inputmode="email" autocomplete="email" placeholder="din@epost.se" value="${esc(c.email||"")}"></label>
+   <div class="k276-g"><label class="k276-f"><span>Förnamn</span><input class="input" id="k276-f" autocomplete="given-name" value="${esc(vF)}"></label>
+    <label class="k276-f"><span>Efternamn</span><input class="input" id="k276-e" autocomplete="family-name" value="${esc(vE)}"></label></div>
+   <label class="k276-f"><span>E-post</span><input class="input" id="k276-m" type="email" inputmode="email" autocomplete="email" placeholder="din@epost.se" value="${esc(vM)}"></label>
    <p class="k276-err" role="alert" hidden></p>
    <p class="sn-c253">Genom att fortsätta godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">integritetspolicy</a>.</p>
    <div class="pm-btns"><button type="button" class="btn gold lg" data-k276go>${esc(t.knapp)} ${svg("chev",18)}</button></div></div>`);
@@ -9295,6 +9299,7 @@ function kontaktModal276(a){const t=KONTAKT276[a],c=D.customer||{},n=String(c.na
   m.addEventListener("click",e=>{if(m.classList.contains("k276-las")&&(e.target===m||(e.target.closest&&e.target.closest("[data-pmclose]")))){e.stopImmediatePropagation();e.preventDefault()}},true);
   m.querySelector("[data-k276go]").addEventListener("click",()=>kontaktGo276(a,m));
   m.querySelectorAll(".k276 .input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();kontaktGo276(a,m)}}));
+  m.querySelectorAll(".k276 .input").forEach(i=>i.addEventListener("input",()=>{const v=x=>{const el=m.querySelector(x);return el?el.value:""};k276Utkast={f:v("#k276-f"),e:v("#k276-e"),m:v("#k276-m")}}));
   setTimeout(()=>{try{const f=[...m.querySelectorAll(".k276 .input")].find(i=>!i.value.trim());(f||m.querySelector("[data-k276go]")).focus()}catch(_){}},40);
   try{ph252("Rita: kontakt öppnad",{typ:a})}catch(_){}}
 async function kontaktGo276(a,m){const t=KONTAKT276[a],card=m.querySelector(".k276"),q=x=>card.querySelector(x),go=q("[data-k276go]"),err=q(".k276-err");
@@ -9307,7 +9312,7 @@ async function kontaktGo276(a,m){const t=KONTAKT276[a],card=m.querySelector(".k2
   fel("");
   const win=a==="skriv"?window.open("","_blank"):null;
   m.classList.add("k276-las");go.disabled=true;go.innerHTML=`<span class="spin239" aria-hidden="true"></span><span>${esc(t.busy)}</span>`;
-  D.customer=D.customer||{};D.customer.name=f+" "+e;D.customer.email=em;
+  D.customer=D.customer||{};D.customer.name=f+" "+e;D.customer.email=em;k276Utkast=null;
   try{ph252("Rita: kontakt given",{typ:a})}catch(_){}
   if(a==="dela"||a==="lank"||a==="van"){D.ui.kontakt276={at:Date.now(),typ:a};await kopia276(a);m.classList.remove("k276-las");pubModalClose();await new Promise(z=>setTimeout(z,260));if(a==="lank")pubSaveOpen();else k259(a);return}
   const ok=await k259(a,null,win,true);
