@@ -6768,7 +6768,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||!t.da
 function phoneDigits174(p){p=String(p||"").trim();let d=p.replace(/\D/g,"");if(p.startsWith("+46"))d="0"+d.slice(2);else if(d.startsWith("0046"))d="0"+d.slice(4);return d}
 function pubResp174(r,tx){const body=String(tx||"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");const txt=body.replace(/<[^>]+>/g," ").replace(/\s+/g," ");const hit=re=>{const m=txt.match(re);return m?txt.slice(Math.max(0,m.index-80),m.index+120):""};
   return {status:r.status,url:r.url,redirected:r.redirected,len:tx.length,form:/cf_token/.test(body),tack:hit(/tack|skickat|mottagit|thank/i),fel:hit(/fel|error|ogiltig|obligatorisk|required|captcha/i)}}
-function kundErr174(path,msg){const inp=document.getElementById("w-"+path.replace(/\./g,"-"));const f=inp&&inp.closest(".field");if(!f)return null;f.classList.add("err");let em=f.querySelector(".ferr");if(!em){em=document.createElement("em");em.className="ferr";f.appendChild(em)}em.textContent=msg;return f}
+function kundErr174(path,msg){const inp=document.getElementById("w-"+path.replace(/\./g,"-"))||(/^customer\.(phone|email)$/.test(path)?document.getElementById("w-customer-kontakt"):null);const f=inp&&inp.closest(".field");if(!f)return null;f.classList.add("err");let em=f.querySelector(".ferr");if(!em){em=document.createElement("em");em.className="ferr";f.appendChild(em)}em.textContent=msg;return f}
 document.addEventListener("input",e=>{const f=e.target&&e.target.closest&&e.target.closest("#wiz .field.err");if(f){f.classList.remove("err");f.querySelector(".ferr")?.remove()}const id=e.target&&e.target.id;if(id==="w-customer-phone"||id==="w-customer-email")["w-customer-phone","w-customer-email"].forEach(x=>{const g=document.getElementById(x)?.closest(".field");if(g&&/telefon eller e-post/.test(g.querySelector(".ferr")?.textContent||"")){g.classList.remove("err");g.querySelector(".ferr")?.remove()}})},true);
 {const _ps174=publicSend;publicSend=function(){try{const c=D.customer||{},bad=[];const name=String(c.name||"").trim(),ph=phoneDigits174(c.phone),em=String(c.email||"").trim();
     if(!name)bad.push(kundErr174("customer.name","Skriv ditt namn så vet vi vem vi pratar med."));
@@ -7382,10 +7382,13 @@ function steps214(){try{document.querySelectorAll("#wiz .cfg-steps").forEach(el=
 window.addEventListener("resize",()=>{clearTimeout(steps214.t);steps214.t=setTimeout(steps214,120)});
 /* 5) Webbläsarens bakåtknapp går ett steg bakåt i stället för att lämna sidan (bara på hemsidan). */
 const NAV214={pop:false,last:null};
-function hist214(){if(!isPublic()||S.pubDone)return;try{const st=S.wizStep||0,cur=history.state&&history.state.wiz214;
+/* 22/12: i det nya flödet (frågorna och showroomet) sköter f2HistNu historiken. Två system som skrev i samma poster gjorde att bakåt
+   från Skicka in fastnade i showroomet för alltid. */
+const hist214Av=()=>{try{return typeof f2HistNu==="function"&&f2NyttFlode()&&q255On()}catch(_){return false}};
+function hist214(){if(!isPublic()||S.pubDone||hist214Av())return;try{const st=S.wizStep||0,cur=history.state&&history.state.wiz214;
   if(NAV214.pop||cur===st){NAV214.pop=false;NAV214.last=st;return}
   if(cur==null||NAV214.last==null)history.replaceState(Object.assign({},history.state||{},{wiz214:st}),"");else history.pushState({wiz214:st},"");NAV214.last=st}catch(_){}}
-if(isPublic())window.addEventListener("popstate",e=>{const st=e.state&&e.state.wiz214;if(st==null||S.pubDone||!document.querySelector("#wiz .cfg-steps"))return;try{if(document.querySelector("#pubmodal"))pubModalClose();NAV214.pop=true;renderWiz.dir=st<(S.wizStep||0)?-1:1;S.wizStep=Math.max(0,Math.min(st,wizPages().length-1));renderWiz()}catch(_){}});
+if(isPublic())window.addEventListener("popstate",e=>{if(typeof f2BakRuta==="function"&&f2BakRuta(e))return;if(hist214Av())return;const st=e.state&&e.state.wiz214;if(st==null||S.pubDone||!document.querySelector("#wiz .cfg-steps"))return;try{if(document.querySelector("#pubmodal"))pubModalClose();NAV214.pop=true;renderWiz.dir=st<(S.wizStep||0)?-1:1;S.wizStep=Math.max(0,Math.min(st,wizPages().length-1));renderWiz()}catch(_){}});
 /* 6) "Ångra"-rutan efter ett exempel försvinner när man går vidare (den låg annars kvar över stegraden och tacksidan). */
 function toastOff214(){const t=document.getElementById("toast");if(t&&t.classList.contains("act")){clearTimeout(toast.t);t.classList.remove("on","act")}}
 {const _rw214=renderWiz;renderWiz=function(){const st0=renderWiz._st214;try{if(D&&D.drawing&&D.drawing.winBox)syncBoxWins214(D.drawing)}catch(_){}
@@ -8727,14 +8730,22 @@ function sendCard252(){try{const dr=D.drawing;if(!dr)return "";const bx=layout(d
   const parts=["Din ritning",bx?bx+(bx===1?" box":" boxar"):"",frontName252(),n?n+" tillval":""].filter(Boolean);
   return `<div class="send252"><span class="send252-ic">${svg("home",18)}</span><span class="send252-t"><b>Det här skickar du</b><small>${esc(parts.join(" · "))}</small></span></div>`}catch(_){return ""}}
 const KUND252={
-  "k-namn":()=>{const c=D.customer||{};return `<h2>Vart skickar vi förslaget?</h2>${sendCard252()}<label class="field"><span>Namn</span><input class="input" type="text" id="w-customer-name" data-dpath="customer.name" value="${esc(c.name||"")}" placeholder="För- och efternamn" autocomplete="name"></label>`},
-  /* v276: e-post först (den har kunden ofta redan lämnat för PDF:en), telefon bredvid. */
-  "k-kontakt":()=>{const c=D.customer||{},f=(k,l,typ,auto)=>`<label class="field"><span>${l}</span><input class="input" type="${typ}" id="w-customer-${k}" data-dpath="customer.${k}" value="${esc(c[k]||"")}" autocomplete="${auto}"${typ==="email"?` inputmode="email"`:""}></label>`;
-    return `<div class="fgrid">${f("email","E-post","email","email")}${f("phone","Telefon","tel","tel")}</div><p class="khint">E-post eller telefon räcker.</p>`},
+  "k-namn":()=>{const c=D.customer||{};return `<h2>Vart skickar vi förslaget?</h2>${sendCard252()}<label class="field"><span>Ditt namn</span><input class="input" type="text" id="w-customer-name" data-dpath="customer.name" value="${esc(c.name||"")}" placeholder="För- och efternamn" autocomplete="name"></label>`},
+  /* 22/12: ett fält, Telefon eller e-post, som i Stäng-rutan (helpModal218). Det kunden skriver blir e-post om det har @, annars telefon (kontakt252). */
+  "k-kontakt":()=>{const c=D.customer||{};
+    return `<label class="field"><span>Telefon eller e-post</span><input class="input" type="text" id="w-customer-kontakt" data-kontakt data-fran="${esc(c.phone||c.email||"")}" value="${esc(c.phone||c.email||"")}" placeholder="Det du helst vill bli kontaktad på" autocomplete="off" inputmode="email"></label>`},
   "k-adress":()=>{const c=D.customer||{},v=[c.zip,c.city].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
     return `<label class="field ort252"><span>Var ligger stallet? <em>(valfritt)</em></span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${esc(v)}" placeholder="Postnummer eller ort"></label><p class="khint">Så kan vi räkna på frakt och montering.</p>`},
   "r-skicka":()=>{let x="";try{x=xReview()}catch(_){}const pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
     return `${x}<ul class="trygg276"><li>${CHK252}<span>Kostnadsfritt förslag ${esc(sv233())}</span></li><li>${CHK252}<span>Inget är bindande</span></li><li>${CHK252}<span>Du kan ändra allt efteråt</span></li></ul><p class="priv252">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${esc(pol)}" target="_blank" rel="noopener">integritetspolicy</a>.</p>`}};
+/* Telefon eller e-post i ett fält: med @ blir det e-post, annars telefon. Det andra värdet står kvar om det är giltigt och kunden inte har skrivit över det
+   här (fran = det som stod i fältet när sidan visades), samma regel som Stäng-rutan. Tömmer kunden fältet töms det som stod där. */
+const mail252=v=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+function kontakt252(v,...fran){v=String(v||"").trim();fran=fran.map(x=>String(x||"").trim()).filter(Boolean);const c=D.customer=D.customer||{},over=x=>fran.includes(String(x||"").trim());
+  if(v.includes("@")){c.email=v;if(c.phone&&(phoneDigits174(c.phone).length<6||over(c.phone)))c.phone=""}
+  else{c.phone=v;if(c.email&&(!mail252(c.email)||over(c.email)))c.email=""}
+  if(!v){if(over(c.email)||!mail252(c.email||""))c.email="";if(!fran.length)c.email=""}}
+document.addEventListener("input",e=>{const t=e.target;if(!t||!t.matches||!t.matches("#wiz [data-kontakt]"))return;kontakt252(t.value,t.dataset.fran,t._sist);t._sist=t.value;try{ls.set("myrby.draft2",D)}catch(_){}try{wizFoot()}catch(_){}});
 /* Ort skrivs i ett fält: ett gammalt postnummer läggs ihop med orten så att inget dubbleras. */
 document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="w-customer-city"||!on252())return;try{if(D.customer&&D.customer.zip)delete D.customer.zip}catch(_){}});
 
@@ -9499,7 +9510,7 @@ function stangFraga263(){
   try{ph252("Rita: stäng på kontaktsidan",{ifylld:klar})}catch(_){}
   m.querySelector("[data-s263go]").addEventListener("click",()=>{pubModalClose();try{ph252("Rita: stäng-rutan",{val:"skicka",ifylld:klar})}catch(_){}
     if(klar){const b=document.querySelector("#wiz [data-wsend]");if(b){b.click();return}}
-    const tom=[...document.querySelectorAll('#wiz [data-dpath^="customer."]')].find(i=>!String(i.value||"").trim());if(tom)try{tom.focus()}catch(_){}});
+    const tom=[...document.querySelectorAll('#wiz [data-dpath^="customer."],#wiz [data-kontakt]')].find(i=>i.offsetParent&&!String(i.value||"").trim());if(tom)try{tom.focus()}catch(_){}});
   m.querySelector("[data-s263quit]").addEventListener("click",()=>{try{ph252("Rita: stäng-rutan",{val:"stäng",ifylld:klar})}catch(_){}
     stangFraga263.forbi=true;pubModalClose();publicClose()});
   setTimeout(()=>{try{m.querySelector("[data-s263go]").focus()}catch(_){}},60)}
@@ -12313,6 +12324,23 @@ body.f2-kundpg #wiz .cfg-plan .ichips194,body.f2-kundpg #wiz .cfg-plan .cchips{d
 body.f2-kundpg #wiz .cfg-plan .crow194>:not(.add194):not(.f2-cap){display:none!important}
 body.f2-kundpg #wiz .fsheet{box-shadow:0 26px 60px rgba(31,58,38,.16),0 0 0 1px rgba(201,168,106,.35)!important}
 body.f2-kundpg #wiz .f2-kk{margin:0;font-size:.76rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#8a6d2f}
+/* Skicka in (Carl 22/12): löftena under kontaktfälten och det frivilliga hopfällt under Berätta mer om ditt stall */
+body.f2-kundpg #wiz .f2-ktrygg{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem;color:#3d5248}
+body.f2-kundpg #wiz .f2-ktrygg li{display:inline-flex;align-items:center;gap:6px}
+body.f2-kundpg #wiz .f2-ktrygg svg{width:14px;height:14px;color:#a8843e;flex:none}
+body.f2-kundpg #wiz .f2-kmer{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:13px 16px;border:1.5px solid #e3d9c3;border-radius:14px;background:#f6f1e6;text-align:left;font:inherit;color:#1e3932;cursor:pointer;transition:border-color .15s,background .15s}
+body.f2-kundpg #wiz .f2-kmer:hover{border-color:#d4b479;background:#f3ecdd}
+body.f2-kundpg #wiz .f2-kmer:focus-visible{outline:3px solid #d4b479;outline-offset:2px}
+body.f2-kundpg #wiz .f2-kmer>span{flex:1 1 auto;min-width:0}
+body.f2-kundpg #wiz .f2-kmer b{display:block;font-family:"EB Garamond",Georgia,serif;font-size:1.25rem;font-weight:500;color:#1f3a26;line-height:1.2}
+body.f2-kundpg #wiz .f2-kmer em{font-family:inherit;font-style:normal;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a8843e;vertical-align:2px}
+body.f2-kundpg #wiz .f2-kmer small{display:block;font-size:.88rem;color:#5a6b62;margin-top:2px}
+body.f2-kundpg #wiz .f2-kmer i{flex:none;width:32px;height:32px;border-radius:999px;background:#1f3a26;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+body.f2-kundpg #wiz .f2-kmer i svg{width:16px;height:16px;fill:none;stroke:#f4ecdc;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.f2-kundpg #wiz .f2-kmer[aria-expanded="true"] i{transform:rotate(180deg)}
+body.f2-kundpg #wiz .f2-kmer-in{display:grid;gap:18px;margin-top:14px}
+body.f2-kundpg #wiz .f2-kmer-in[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){body.f2-kundpg #wiz .f2-kmer i{transition:none}}
 body.f2-kundpg #wiz .wiz-step h2{font-family:"EB Garamond",Georgia,serif!important;font-weight:500!important;font-size:clamp(1.9rem,3.8vh,2.4rem)!important;line-height:1.06!important;color:#1f3a26!important;margin:4px 0 16px!important}
 body.f2-kundpg #wiz .send252{background:linear-gradient(135deg,#25432d,#18231c)!important;box-shadow:0 12px 28px rgba(31,58,38,.18)!important;border:0!important;border-radius:18px!important}
 body.f2-kundpg #wiz .send252 b{color:#fff!important}body.f2-kundpg #wiz .send252 small{color:rgba(243,236,221,.78)!important}
@@ -13391,6 +13419,19 @@ body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size
 #wiz .f2-cta .f2-alt-b:hover{background:rgba(246,239,224,.06);border-color:rgba(246,239,224,.45)}
 #wiz .f2-cta .f2-alt-b i{background:#d8b257;color:#1d2e22}
 #wiz .f2-cta .f2-alt-b em{color:rgba(246,239,224,.75)}
+/* Puffen "Det här räcker för ett förslag" vid Skicka in ritningen (Carl 22/12) */
+.f2-puff{position:fixed;z-index:9990;box-sizing:border-box;padding:20px 44px 20px 22px;background:#23412a;border:1.5px solid #d9b45a;border-radius:18px;box-shadow:0 18px 40px rgba(20,40,28,.35);color:#f4ecdc;animation:f2puffin .35s ease-out}
+.f2-puff-k{margin:0 0 6px;font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e6c46e}
+.f2-puff-t{margin:0 0 8px;font-family:"EB Garamond",Georgia,serif;font-size:1.56rem;font-weight:500;line-height:1.15;color:#fdfaf2}
+.f2-puff-p{margin:0;font-size:1rem;line-height:1.45;color:#e7dfcd}
+.f2-puff-x{position:absolute;right:12px;top:12px;width:30px;height:30px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#e7dfcd;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.f2-puff-x:hover{background:rgba(255,255,255,.16)}.f2-puff-x:focus-visible{outline:2px solid #e6c46e;outline-offset:2px}
+.f2-puff-pil{position:absolute;right:-11px;top:36px;width:20px;height:20px;background:#23412a;border-right:1.5px solid #d9b45a;border-top:1.5px solid #d9b45a;transform:rotate(45deg)}
+.f2-puff.under .f2-puff-pil{right:auto;top:-11px;border-right:0;border-top:1.5px solid #d9b45a;border-left:1.5px solid #d9b45a}
+body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send{box-shadow:0 0 0 4px rgba(230,196,110,.6)!important;animation:f2puffring 1.6s ease-out infinite}
+@keyframes f2puffin{from{opacity:0;transform:translateX(-8px)}}
+@keyframes f2puffring{0%{box-shadow:0 0 0 0 rgba(230,196,110,.75)}100%{box-shadow:0 0 0 14px rgba(230,196,110,0)}}
+@media (prefers-reduced-motion:reduce){.f2-puff,body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send{animation:none}}
 
 /* frågan när en box inte ryms (Nikki 17/12): samma valkort som frågerundan */
 #pubmodal .f2mf{display:grid;gap:10px;max-width:460px}
@@ -13698,6 +13739,37 @@ function f2CtaPassa() { const ws = document.getElementById("wizscroll"), c = doc
   const satt = n => { for (let i = 1; i <= F2_PASSA; i++) c.classList.toggle("p" + i, i <= n) };
   for (let n = 0; n <= F2_PASSA; n++) { satt(n); if (ws.scrollHeight <= ws.clientHeight + 1) return } }
 addEventListener("resize", () => { if (document.querySelector("#wiz .f2-showpg .f2-cta")) f2CtaPassa() });
+/* Puffen "Det här räcker för ett förslag" vid Skicka in ritningen (Carl 22/12): kunderna ändrade mått i 10 till 25 minuter och skickade aldrig.
+   Visas en gång per besök, när kunden har tryckt Klar i ett kort två gånger eller varit 3 minuter i showroomet. Stängs med krysset,
+   när kunden trycker Skicka in eller när knappen inte längre syns. */
+const F2_PUFF = { klar: 2, ms: 180000 };
+const f2Puff = { visad: false, klar: 0, t: 0, el: null };
+/* knappen i kortet till höger, eller på smalare skärmar (iPad) knappen i toppen: då ligger puffen under den */
+function f2PuffKnapp() { for (const [sel, under] of [["#wiz .f2-showpg .f2-cta .f2-cta-b", false], ["#wiz .f2v-top .f2v-send", true]]) { const b = document.querySelector(sel); if (!b) continue;
+    const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return { b, r, under } } return null }
+function f2PuffBort() { if (f2Puff.el) { f2Puff.el.remove(); f2Puff.el = null } }
+function f2PuffPlats() { const k = f2PuffKnapp(), el = f2Puff.el; if (!el) return; if (!k) return f2PuffBort();
+  el.classList.toggle("under", k.under);
+  if (k.under) { const w = Math.min(370, innerWidth - 24); el.style.width = w + "px"; const x = Math.max(12, Math.min(innerWidth - w - 12, k.r.left + k.r.width / 2 - w / 2)); el.style.left = x + "px"; el.style.top = (k.r.bottom + 16) + "px";
+    const pil = el.querySelector(".f2-puff-pil"); if (pil) pil.style.left = Math.round(k.r.left + k.r.width / 2 - x - 10) + "px"; return }
+  const w = Math.min(370, Math.max(260, k.r.left - 40)); el.style.width = w + "px"; el.style.left = Math.max(12, k.r.left - w - 22) + "px";
+  el.style.top = Math.max(12, k.r.top + k.r.height / 2 - 46) + "px" }
+function f2PuffVisa(varfor) { try {
+    if (f2Puff.visad || S.pubDone || f2St().sent || document.getElementById("pubmodal") || document.getElementById("q255") || document.querySelector(".f2-in18,.f2-tur,.f2-coach")) return;
+    if (!f2PuffKnapp()) return; f2Puff.visad = true;
+    const el = document.createElement("div"); el.className = "f2-puff"; el.setAttribute("role", "status");
+    el.innerHTML = `<p class="f2-puff-k">Din ritning räcker</p><p class="f2-puff-t">Det här räcker för ett förslag</p><p class="f2-puff-p">Måtten och detaljerna går vi igenom tillsammans när vi ringer. Kostnadsfritt och inget är bindande.</p><button type="button" class="f2-puff-x" data-f2puffx aria-label="Stäng">${svg("close", 16)}</button><i class="f2-puff-pil" aria-hidden="true"></i>`;
+    document.body.appendChild(el); f2Puff.el = el; f2PuffPlats(); document.body.classList.add("f2-puffpå");
+    f2Track("Rita: puff", { visad: varfor }) } catch (_) {} }
+function f2PuffKoll() { const k = (wizPages()[S.wizStep] || {}).key, show = k === "f2show";
+  if (!show) { f2PuffBort(); document.body.classList.remove("f2-puffpå") } else f2PuffPlats();
+  if (show && !f2Puff.visad && !f2Puff.t) f2Puff.t = setTimeout(() => { f2Puff.t = 0; if ((wizPages()[S.wizStep] || {}).key === "f2show") f2PuffVisa("tid") }, F2_PUFF.ms) }
+{ const _rwp = renderWiz; renderWiz = function () { const r = _rwp.apply(this, arguments); try { if (f2On() && F2_VISNING && isPublic()) setTimeout(f2PuffKoll, 0) } catch (_) {} return r }; try { Object.defineProperty(renderWiz, "dir", { get() { return _rwp.dir }, set(v) { _rwp.dir = v } }) } catch (_) {} }
+addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-f2puffx],[data-f2send],.f2k-klar,[data-f2mattklar]"); if (!t) return;
+  if (t.matches("[data-f2puffx]")) { f2PuffBort(); document.body.classList.remove("f2-puffpå"); f2Track("Rita: puff", { val: "stäng" }); return }
+  if (t.matches("[data-f2send]")) { if (f2Puff.el) f2Track("Rita: puff", { val: "skicka" }); f2PuffBort(); document.body.classList.remove("f2-puffpå"); return }
+  if (++f2Puff.klar >= F2_PUFF.klar) setTimeout(() => { if ((wizPages()[S.wizStep] || {}).key === "f2show") f2PuffVisa("klar") }, 450) }, true);
+addEventListener("resize", () => { if (f2Puff.el) f2PuffPlats() });
 try { document.fonts && document.fonts.ready.then(() => f2CtaPassa()) } catch (_) {}
 /* Inte redo än? Ladda ner som PDF eller skicka till en vän (Carl 13/12). Namn och e-post först, samma ruta som Spara PDF (v276). */
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2alt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
@@ -13800,10 +13872,26 @@ LVL_OF["f2-kulor"] = LVL_OF["f2-vent"] = LVL_OF["f2-dorr"] = LVL_OF["p-dekor"] |
      Montering och Dina tankar tas bort. Döp boxarna och bilderna ligger på sista sidan. */
   const SEC = { Front: "Ditt stall", "Utförande": "Ditt stall", Tillval: "Design", "Mer till gården": "Design", Kund: "Skicka in" };
   const all = [...out, ...rest].filter(x => x && x.pg !== "mont" && x.pg !== "tankar").map(x => SEC[x.sec] ? Object.assign({}, x, { sec: SEC[x.sec] }, x.id === "m-mer" ? { sub: "Tillval" } : {}) : x);
-  const ka = all.findIndex(x => x.id === "k-adress");
-  if (ka >= 0) all.splice(ka + 1, 0, { id: "f2-namn", pg: "kund", sec: "Skicka in", html: f2NamnHtml });
-    return all;
+  /* Skicka in (Carl 22/12): namn, telefon eller e-post och löftena syns. Allt frivilligt (Om ditt stall, Var ligger stallet, Döp boxarna)
+     ligger kvar men hopfällt under Berätta mer om ditt stall. Sista blocket har bara Innan du skickar och integritetsraden. */
+  const valfri = ["f2-hus", "k-adress"].map(id => all.find(x => x && x.id === id)).filter(Boolean);
+  const ut = all.filter(x => !valfri.includes(x)).map(x => x && x.id === "r-skicka" ? Object.assign({}, x, { html: f2SkickaFot }) : x);
+  const kk = ut.findIndex(x => x && x.id === "k-kontakt");
+  if (kk >= 0) ut.splice(kk + 1, 0, { id: "f2-trygg", pg: "kund", sec: "Skicka in", html: f2TryggHtml }, { id: "f2-mer", pg: "kund", sec: "Skicka in", html: () => f2KundMer(valfri) });
+  return ut;
 } }
+/* Skicka in: löftena under kontaktfälten, det frivilliga hopfällt och sista blocket (Carl 22/12) */
+function f2TryggHtml() { let sv = "inom 1 till 5 arbetsdagar"; try { sv = sv233() } catch (_) {}
+  return `<ul class="f2-ktrygg">${["Kostnadsfritt", "Inget är bindande", "Svar " + sv].map(t => `<li>${F2_OK}<span>${f2Esc(t)}</span></li>`).join("")}</ul>` }
+function f2KundMer(valfri) { const oppen = !!f2St().kundMer; let inne = "";
+  try { inne = valfri.map(x => x.html()).join("") + f2NamnHtml() } catch (_) {}
+  return `<button type="button" class="f2-kmer" data-f2kundmer aria-expanded="${oppen}" aria-controls="f2kmer"><span><b>Berätta mer om ditt stall <em>· frivilligt</em></b><small>Finns stallet, montering, när det ska vara klart, mått</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
+    <div class="f2-kmer-in" id="f2kmer"${oppen ? "" : " hidden"}>${inne}</div>` }
+function f2SkickaFot() { let x = ""; try { x = xReview() } catch (_) {} const pol = (window.MYRBY_PUBLIC || {}).policy || "https://myrby.com/";
+  return `${x}<p class="priv252">Genom att skicka godkänner du att vi hanterar dina uppgifter enligt vår <a href="${f2Esc(pol)}" target="_blank" rel="noopener">integritetspolicy</a>.</p>` }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2kundmer]"); if (!b) return; e.preventDefault();
+  const st = f2St(), in_ = document.getElementById("f2kmer"); st.kundMer = !st.kundMer; b.setAttribute("aria-expanded", String(st.kundMer)); if (in_) in_.hidden = !st.kundMer;
+  try { saveD() } catch (_) {} f2Track("Rita: berätta mer", { oppen: st.kundMer }) });
 const F2_EXAKT = ["matt", "ing", "boxA", "win", "rum"];
 /* sidorna med vänsterpanelen: från showroomet och framåt, utom sammanfattning och kund */
 const F2_RAIL = ["f2show", "stolp", "f2dorr", "dekor", "f2vent", "f2kulor", "f2exakt", "matt", "ing", "boxA", "win", "rum", "mer", "mont", "tankar"];
@@ -14548,7 +14636,7 @@ const F2_STEG = { "Ditt stall": "Ditt stall", Showroom: "Showroom", Design: "Des
 function f2Runda3(k) {
   if (!F2_VISNING) return;
   document.body.classList.toggle("f2-kundpg", k === "kund");
-  if (k === "kund") { const h = document.querySelector("#wiz .wiz-step h2"); if (h && !(h.previousElementSibling && h.previousElementSibling.classList.contains("f2-kk"))) { h.textContent = "Vart ska vi skicka ditt förslag?"; h.insertAdjacentHTML("beforebegin", `<p class="f2-kk">Sista steget · tar en minut</p>`) } }
+  if (k === "kund") { const h = document.querySelector("#wiz .wiz-step h2"); if (h && !(h.previousElementSibling && h.previousElementSibling.classList.contains("f2-kk"))) { h.textContent = "Vart ska vi skicka ditt förslag?"; h.insertAdjacentHTML("beforebegin", `<p class="f2-kk">Sista steget · tar 30 sekunder</p>`) } }
   /* stegraden: Design är frivilligt */
   document.querySelectorAll("#wiz .cfg-steps .cstep").forEach(b => { const cl = b.querySelector(".cl"); if (!cl) return; const t = (b.getAttribute("title") || "").trim();
     if (t === "Design" && !cl.querySelector(".opt252")) { cl.insertAdjacentHTML("beforeend", `<span class="opt252"> · frivilligt</span>`); b.setAttribute("aria-label", "Design, frivilligt") } });
@@ -15377,6 +15465,26 @@ document.addEventListener("change", e => { const el = e.target.closest && e.targ
    Draget följer nu boxen, inte numret. */
 { const _ra3 = rsApply; rsApply = function (dr, st) { const ms = dr && st && dr.walls && dr.walls[st.k], id = ms && ms[st.i] && ms[st.i].id; const r = _ra3.apply(this, arguments);
   try { const ny = dr.walls[st.k]; if (id && !(ny[st.i] && ny[st.i].id === id)) { const j = ny.findIndex(m => m.id === id); if (j >= 0) st.i = j } } catch (_) {} return r } }
+/* Gavelns boxar får alltid plats (Niklas film 22/12, Carl: rummet stannar vid box 4).
+   I ett L-stall drog Niklas Spolspiltan på långsida B fram mot gaveln. När rummet kom inom 2 m från gaveln tog raden hörnet (gableSpan v175),
+   box 4 på gaveln fick inte plats och verktyget gjorde stallgången bredare och box 4 mindre. Nu stannar kanten där gavelns boxar fortfarande ryms.
+   Varken boxarna på gaveln eller stallets mått ändras. Draget prövas steg för steg: blir det trängre på gaveln än när draget började
+   läggs förra läget tillbaka (samma objekt, så att draget kan fortsätta åt andra hållet). */
+function f2GavTrangt(dr) { try { return ovfInfo(dr).filter(o => o.k === "W" || o.k === "E").reduce((a, o) => a + (+o.over || 0), 0) } catch (_) { return 0 } }
+function f2GavSpar(dr, st) { const v = {}; Object.keys(dr.walls || {}).forEach(k => { const a = dr.walls[k] || []; v[k] = { a: a.slice(), m: a.map(m => [+m.w || 0, m.d]) } });
+  const ovr = {}; Object.keys(dr).forEach(k => { if (k !== "walls") ovr[k] = JSON.stringify(dr[k]) }); return { v, ovr, st: Object.assign({}, st) } }
+function f2GavAter(dr, st, sp) { Object.keys(sp.v).forEach(k => { const a = dr.walls[k] = dr.walls[k] || []; a.splice(0, a.length, ...sp.v[k].a); a.forEach((m, i) => { m.w = sp.v[k].m[i][0]; if (sp.v[k].m[i][1] === undefined) delete m.d; else m.d = sp.v[k].m[i][1] }) });
+  Object.keys(dr).forEach(k => { if (k !== "walls" && !(k in sp.ovr)) delete dr[k] }); Object.keys(sp.ovr).forEach(k => { dr[k] = sp.ovr[k] === undefined ? undefined : JSON.parse(sp.ovr[k]) });
+  Object.keys(st).forEach(k => { if (!(k in sp.st)) delete st[k] }); Object.assign(st, sp.st) }
+{ const _ra4 = rsApply; rsApply = function (dr, st, u, alt) {
+  if (!dr || !st || !(st.k === "N" || st.k === "S") || !f2On()) return _ra4.apply(this, arguments);
+  if (st.f2gav0 == null) st.f2gav0 = f2GavTrangt(dr);
+  const sp = f2GavSpar(dr, st), r = _ra4.apply(this, arguments);
+  if (f2GavTrangt(dr) <= st.f2gav0) return r;
+  f2GavAter(dr, st, sp); try { autoAll(dr) } catch (_) {}
+  if (!st.f2gavSagt) { st.f2gavSagt = 1; const m = (dr.walls[st.k] || [])[st.i] || {}; const nm = m.t === "room" ? (m.name || "Rummet") : "Boxen";
+    try { toast(`${nm} stannar här, så att boxarna på gaveln får plats`) } catch (_) {} f2Track("Rita: kant stannar vid gaveln", { vagg: st.k }) }
+  const m = (dr.walls[st.k] || [])[st.i]; return m ? +m.w : r } }
 
 /* ================= Två vägar: Enkelt och Exakt, och boxkortet för alla (Carl 14/12 kväll) =================
    Kunden väljer i introt: Kliv in (Enkelt, förvalt) eller Rita exakt med dina mått. Valet kan bytas när som helst med växeln överst.
@@ -16128,7 +16236,19 @@ function f2HistNu() { clearTimeout(f2HistNu.t); f2HistNu.t = setTimeout(() => { 
     if (steg === 1 && senast !== 1 && matchMedia("(pointer:fine)").matches) setTimeout(() => f2AntalFokus(false), 60); senast = steg } catch (_) {} return r } }
 { const _rw5 = renderWiz; renderWiz = function () { const r = _rw5.apply(this, arguments); f2HistNu(); return r }; try { Object.defineProperty(renderWiz, "dir", { get() { return _rw5.dir }, set(v) { _rw5.dir = v } }) } catch (_) {} }
 { const _qc5 = q255Close; q255Close = function () { const r = _qc5.apply(this, arguments); f2HistNu(); return r } }
-addEventListener("popstate", e => { const s = e.state; if (!s || !s.f2h || !f2On() && !q255On()) return; f2HistTyst = 1;
+/* Bakåt ut ur showroomet (Carl 22/12): första gången kunden backar i showroomet, eller hoppar från ett senare steg till frågorna, visas Stäng-rutan
+   ("Vill du att vi tar över härifrån?") och kunden står kvar. Nästa tryck backar som vanligt. Gäller bara i webbläsaren, inte vid Tillbaka-knappen.
+   Båda popstate-lyssnarna (hist214 och den här) frågar först; samma händelse prövas bara en gång. */
+let f2BakVisad = false;
+function f2BakRuta(e) { try { if (e.__f2bak !== undefined) return e.__f2bak; e.__f2bak = false;
+    if (f2BakVisad || S.pubDone || !isPublic() || !f2On() || !F2_VISNING || document.getElementById("pubmodal") || document.getElementById("q255")) return false;
+    const PG = wizPages(), nu = +S.wizStep || 0, show = PG.findIndex(p => p.key === "f2show"); if (show < 0 || nu < show) return false;
+    const s = e.state || {}, mal = s.q !== undefined ? -1 : s.w !== undefined ? +s.w : s.wiz214 !== undefined ? +s.wiz214 : -1;
+    if (nu === show ? mal > show : mal >= show) return false;   /* i showroomet: varje steg bakåt (också ett som stannar kvar); efter showroomet: bara ett hopp ut till frågorna */
+    f2BakVisad = true; e.__f2bak = true;
+    history.pushState({ f2h: 1, w: nu }, "");
+    helpModal218("close"); f2Track("Rita: bakåtrutan", { fran: (PG[nu] || {}).key || "" }); return true } catch (_) { return false } }
+addEventListener("popstate", e => { if (f2BakRuta(e)) return; const s = e.state; if (!s || !s.f2h || !f2On() && !q255On()) return; f2HistTyst = 1;
   try { const q = document.getElementById("q255"), st = window.__q255S;
     if (s.q !== undefined) {
       if (!q || !st) { q255Open(Math.max(1, s.q)); const st2 = window.__q255S; if (st2 && s.q === 0) { st2.introSett = 0; st2.steg = 0; q255Render() } }
