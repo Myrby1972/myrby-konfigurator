@@ -1735,6 +1735,11 @@ body.pub #wiz .cfg-steps{margin-left:28px;margin-right:auto}
 .pubmodal .pm-ic svg{width:24px;height:24px}
 .pubmodal .pm-x{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#2a402c;display:grid;place-items:center;cursor:pointer}
 .pubmodal .pm-x:hover{background:#eee6d8}
+.pubmodal .pm-ejsk{display:flex;align-items:flex-start;gap:12px;margin:4px 0 16px;padding:12px 14px;border-radius:14px;background:#f6ecd3;border:1px solid #e2cf9c;font-size:15.5px;line-height:1.4;color:#23332a;text-align:left}
+.pubmodal .pm-ejsk i{flex:none;width:26px;height:26px;border-radius:50%;background:#b8913f;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.pubmodal .pm-ejsk b{display:block}
+.pubmodal .pm-ejsk-n{margin:8px 0 0;text-align:center;font-size:14px;color:#56635b}
+.pubmodal .pm-ejsk-l{display:block;margin:14px auto 0;padding:10px 14px;border:0;background:none;color:#23412a;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .pubmodal .pm-link{display:flex;gap:8px}
 .pdf276-eller{display:flex;align-items:center;gap:12px;margin:2px 0;font-size:.82rem;font-weight:700;color:#5d6b60}
 .pdf276-eller::before,.pdf276-eller::after{content:"";flex:1;height:1px;background:#ddd3c0}
@@ -6372,7 +6377,24 @@ function pubModal(html){const old=$("#pubmodal");if(old)old.remove();const m=doc
 function pubModalClose(){const m=$("#pubmodal");if(!m)return;m.classList.remove("on");setTimeout(()=>m.remove(),250)}
 /* v286: välkomstrutan visar vad som är sparat, och "Börja på en ny ritning" sparar undan den gamla (welcome286) */
 function pubWelcome(o){welcome286(o)}
+function sparadEjSkickad(link){
+  const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${PUB_SAVE_IC}</div><h2>Din ritning är sparad</h2>
+   <div class="pm-ejsk"><i aria-hidden="true">!</i><span><b>Sparad, men inte skickad till Myrby än.</b> Vi har ditt namn och din e-post, så det räcker med ett tryck.</span></div>
+   ${link?`<label class="pm-lbl" for="pmlank">Din personliga länk</label><div class="pm-link"><input class="input" id="pmlank" readonly value="${esc(link)}"><button type="button" class="btn" data-pmcopy>${svg("copy",16)} Kopiera</button></div>`:""}
+   <button type="button" class="btn gold lg block" data-pmskicka>Skicka till Myrby nu ${svg("chev",18)}</button>
+   <p class="pm-ejsk-n">Kostnadsfritt förslag ${esc(sv233())} · Inget är bindande</p>
+   <button type="button" class="pm-ejsk-l" data-pmclose>Fortsätt rita</button>`);
+  const c=m.querySelector("[data-pmcopy]");if(c)c.onclick=async()=>{const inp=m.querySelector("#pmlank");try{await navigator.clipboard.writeText(link)}catch(e){inp.select();try{document.execCommand("copy")}catch(e2){}}toast("Länken är kopierad")};
+  m.querySelector("[data-pmskicka]").onclick=()=>{pubModalClose();try{ph252("Rita: sparad skicka",{steg:cfgPgKey()})}catch(_){}
+    /* till Skicka in-sidan, med namn och e-post ifyllda, och skicka som när kunden trycker på knappen där */
+    const ki=wizPages().findIndex(p=>p.key==="kund");if(ki<0)return;D.ui.reach=Math.max(D.ui.reach||0,ki);
+    if(S.wizStep!==ki){renderWiz.dir=1;S.wizStep=ki;saveD();renderWiz()}
+    setTimeout(()=>{const b=document.querySelector("#wiz [data-wsend]");if(b&&!b.disabled)b.click()},320)};
+  try{ph252("Rita: sparad visad",{steg:cfgPgKey()})}catch(_){}}
 async function pubSaveOpen(){if(isPublic()&&D&&D.ui&&D.ui.kind==="stall"&&D.drawing&&typeof KONTAKT276==="object"&&!kontakt276()){kontaktModal276("lank");return}pubStore();let link="";try{link=pubBaseUrl()+"#rita="+await pubEncode()}catch(e){}
+  /* Carl 23/12: kunden i Vellinge sparade på Skicka in-sidan och trodde troligen att ritningen var skickad. Har kunden lämnat namn och e-post
+     men inte skickat säger rutan det tydligt, och huvudknappen skickar ritningen med ett tryck. */
+  if(isPublic()&&D.ui&&D.ui.kind==="stall"&&typeof kontakt276==="function"&&kontakt276()&&!S.pubDone){sparadEjSkickad(link);return}
   const share=!!navigator.share&&matchMedia("(max-width:900px)").matches;
   const m=pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close",18)}</button><div class="pm-ic">${PUB_SAVE_IC}</div><h2>Din ritning är sparad</h2>
    <p>Allt sparas automatiskt i den här webbläsaren. Vill du fortsätta på en annan dator eller mobil, eller visa någon? Spara din personliga länk.</p>
@@ -9752,7 +9774,7 @@ function deco265() {
 /* Spara-rutan får länken längst ner */
 { const _so265 = pubSaveOpen; pubSaveOpen = async function () {
   const r = await _so265.apply(this, arguments);
-  try { const c = document.querySelector("#pubmodal .pm-card"); if (c && on265() && !c.querySelector("[data-reset265]")) c.insertAdjacentHTML("beforeend", `<div class="reset265-rad pm">${rensaLank265()}</div>`); } catch (_) {}
+  try { const c = document.querySelector("#pubmodal .pm-card"); if (c && on265() && !c.querySelector("[data-reset265]") && !c.querySelector(".pm-ejsk")) c.insertAdjacentHTML("beforeend", `<div class="reset265-rad pm">${rensaLank265()}</div>`); } catch (_) {}
   return r;
 }; }
 
@@ -11443,6 +11465,31 @@ body.f2-dragging{cursor:grabbing;user-select:none}
 @media (max-width:1099px){
   body.f2 .cfg>.f2rail{position:fixed;left:0;top:0;bottom:0;z-index:2000;width:min(340px,88vw);transform:translateX(-102%);transition:transform .25s var(--ease);box-shadow:0 0 40px rgba(0,0,0,.25)}
   body.f2.f2rail-open .cfg>.f2rail{transform:none}
+  /* ett öppet kort (box, rum, ingång, fönster) tar panelens plats, så att kortet och ritningen syns samtidigt (Carl 23/12).
+     Förut låg kortet i den stängda lådan utanför skärmen och ingenting hände när kunden tryckte. Klar stänger, så Tillbaka döljs. */
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon>.f2rail{position:relative;left:auto;top:auto;bottom:auto;z-index:auto;width:auto;transform:none;transition:none;box-shadow:none}
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon>.cfg-q{display:none!important}
+  body.f2.f2-kortpa .f2k-ny>.f2k-bak{display:none}
+}
+/* liggande iPad: kortet i högerspalten, ritningen till vänster */
+@media (min-width:901px) and (max-width:1099px){
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon{grid-template-columns:minmax(0,1fr) min(384px,42vw)!important}
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon>#cfgplan{grid-column:1!important;grid-row:1!important}
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon>.f2rail{grid-column:2;grid-row:1;border-right:0;border-left:1px solid var(--line)}
+}
+/* stående iPad: kortet nedtill där panelen är, frågorna i två spalter, Klar och Ta bort på samma rad */
+@media (max-width:900px){
+  body.f2.f2-kortpa:has(#cfgplan[class]) .cfg.f2railon>.f2rail{grid-column:1;grid-row:2;border-right:0;border-radius:22px 22px 0 0}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark{display:block;column-count:2;column-gap:22px}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>*{break-inside:avoid}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>*+*{margin-top:8px}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-q,body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-l2{break-after:avoid}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-du{display:none}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-h,body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-sub{column-span:all}
+  body.f2.f2-kortpa .f2k-ny .f2k-ark>.f2k-h{font-size:28px}
+  body.f2.f2-kortpa .f2k-ny .f2k-fot{flex-direction:row}
+  body.f2.f2-kortpa .f2k-ny .f2k-fot>.f2k-klar{flex:2;width:auto}
+  body.f2.f2-kortpa .f2k-ny .f2k-fot>.f2k-bort{flex:1;width:auto;min-height:56px}
 }
 /* högra panelen i showroomet: välkommen, skicka in, sedan nästa steg. Får plats utan att scrolla. */
 #wiz .wiz-step.f2-showpg h2{font-size:1.75rem!important;line-height:1.1;margin:0 0 4px}
@@ -13109,6 +13156,7 @@ body.f2.f2railpg .f2v-top{display:flex}
 .f2k-ny .f2k-dorr svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-linecap:round;flex:none}
 .f2k-ny .f2k-flytt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .f2k-ny .f2k-flytt b{font-size:16.5px}
+.f2k-ny .f2k-flytt .f2k-sida{grid-column:1/-1}
 .f2k-ny .f2k-egen{display:flex;gap:8px;align-items:stretch;margin-top:2px}
 .f2k-ny .f2k-in{flex:1;width:auto;height:50px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #c9bd9f;padding:0 12px;display:flex;align-items:center;gap:6px}
 .f2k-ny .f2k-in:focus-within{box-shadow:inset 0 0 0 2px #23412a}
@@ -13137,6 +13185,16 @@ body.f2.f2railpg .f2v-top{display:flex}
 .f2v-vb:hover{box-shadow:inset 0 0 0 2px #23412a}.f2v-vb[aria-pressed="true"]{background:#23412a;color:#fff;box-shadow:none}.f2v-vb:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
 /* surfplatta på höjden och förstorad text: Ritning finns kvar, den döljs bara på mobilen */
 @media (min-width:700px) and (max-width:900px){body.f2.f2-vis.f2railpg #cfgplan .vseg [data-view="plan"]{display:flex!important}}
+/* stående iPad (Carl 23/12): hela stallet syns från början. Ritningen får 58 % av höjden och anpassas till ytan i stället för att
+   vara minst 720 px bred (långsida B låg under panelen och gick inte att rulla fram). Raden Anteckning, Ingång, Box och Fönster syns,
+   så den flytande Anteckning-knappen, som låg över Fönster, behövs inte. Zooma in finns kvar för detaljer. */
+@media (min-width:700px) and (max-width:900px){
+  body.f2.f2railpg #wiz .cfg-plan{max-height:none;height:58vh;overflow:hidden}
+  body.f2.f2railpg #cfgcanvas.v-plan{flex:1 1 0;min-height:0;height:auto;overflow:hidden}
+  body.f2.f2railpg #cfgcanvas.v-plan>svg.pretty{min-width:0;width:100%;height:100%;max-height:none}
+  body.f2.f2railpg #wiz .cfg-plan>.crow194{flex:none}
+  body.f2.f2railpg #wiz .al-mob{display:none!important}
+}
 .f2rail>.f2rail-in.f2k-ny{overflow:visible}
 #cfgcanvas polygon.f2-kortvald,#cfgcanvas .f2-kortvald polygon,#cfgcanvas rect.f2-kortvald{stroke:#d8b257!important;stroke-width:4px!important;vector-effect:non-scaling-stroke;fill:#fff7e3!important}
 .f2k-ny .f2k-bak{min-height:44px}.f2k-ny .f2k-chip small{font-size:15px}.f2k-ny .f2k-in i{font-size:15px}.f2k-ny .f2k-q i{font-size:15px}
@@ -13431,10 +13489,11 @@ body.f2railpg #wiz .wiz-foot [data-wnext]{white-space:nowrap!important;font-size
 .f2-puff-x:hover{background:rgba(255,255,255,.16)}.f2-puff-x:focus-visible{outline:2px solid #e6c46e;outline-offset:2px}
 .f2-puff-pil{position:absolute;right:-11px;top:36px;width:20px;height:20px;background:#23412a;border-right:1.5px solid #d9b45a;border-top:1.5px solid #d9b45a;transform:rotate(45deg)}
 .f2-puff.under .f2-puff-pil{right:auto;top:-11px;border-right:0;border-top:1.5px solid #d9b45a;border-left:1.5px solid #d9b45a}
-body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send{box-shadow:0 0 0 4px rgba(230,196,110,.6)!important;animation:f2puffring 1.6s ease-out infinite}
+.f2-puff.over .f2-puff-pil{right:auto;top:auto;bottom:-11px;border-top:0;border-right:1.5px solid #d9b45a;border-bottom:1.5px solid #d9b45a}
+body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send,body.f2-puffpå #wiz .wiz-foot .f2esc{box-shadow:0 0 0 4px rgba(230,196,110,.6)!important;animation:f2puffring 1.6s ease-out infinite}
 @keyframes f2puffin{from{opacity:0;transform:translateX(-8px)}}
 @keyframes f2puffring{0%{box-shadow:0 0 0 0 rgba(230,196,110,.75)}100%{box-shadow:0 0 0 14px rgba(230,196,110,0)}}
-@media (prefers-reduced-motion:reduce){.f2-puff,body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send{animation:none}}
+@media (prefers-reduced-motion:reduce){.f2-puff,body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top .f2v-send,body.f2-puffpå #wiz .wiz-foot .f2esc{animation:none}}
 
 /* frågan när en box inte ryms (Nikki 17/12): samma valkort som frågerundan */
 #pubmodal .f2mf{display:grid;gap:10px;max-width:460px}
@@ -13743,35 +13802,46 @@ function f2CtaPassa() { const ws = document.getElementById("wizscroll"), c = doc
   for (let n = 0; n <= F2_PASSA; n++) { satt(n); if (ws.scrollHeight <= ws.clientHeight + 1) return } }
 addEventListener("resize", () => { if (document.querySelector("#wiz .f2-showpg .f2-cta")) f2CtaPassa() });
 /* Puffen "Det här räcker för ett förslag" vid Skicka in ritningen (Carl 22/12): kunderna ändrade mått i 10 till 25 minuter och skickade aldrig.
-   Visas en gång per besök, när kunden har tryckt Klar i ett kort två gånger eller varit 3 minuter i showroomet. Stängs med krysset,
-   när kunden trycker Skicka in eller när knappen inte längre syns. */
+   Visas en gång per besök, när kunden har tryckt Klar i ett kort två gånger eller varit 3 minuter i showroomet eller Design. Stängs med krysset,
+   när kunden trycker Skicka in eller när knappen inte längre syns. Carl 23/12: även i Design (kunden i Vellinge var 1 minut i showroomet och
+   20 i Design), och den väntar medan ett kort är öppet. Kommer den när kunden öppnar ett kort visas den igen när kortet stängs. */
 const F2_PUFF = { klar: 2, ms: 180000 };
-const f2Puff = { visad: false, klar: 0, t: 0, el: null };
-/* knappen i kortet till höger, eller på smalare skärmar (iPad) knappen i toppen: då ligger puffen under den */
-function f2PuffKnapp() { for (const [sel, under] of [["#wiz .f2-showpg .f2-cta .f2-cta-b", false], ["#wiz .f2v-top .f2v-send", true]]) { const b = document.querySelector(sel); if (!b) continue;
-    const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return { b, r, under } } return null }
+const f2Puff = { visad: false, klar: 0, t: 0, el: null, igen: false };
+const f2PuffSteg = () => F2_RAIL.includes((wizPages()[S.wizStep] || {}).key);
+/* showroomet: knappen i kortet till höger (puffen bredvid) eller på smalare skärmar knappen i toppen (puffen under).
+   Design: raden "Skicka in ritningen nu" längst ner (puffen ovanför). */
+function f2PuffKnapp() { for (const [sel, lage] of [["#wiz .f2-showpg .f2-cta .f2-cta-b", "sida"], ["#wiz .f2v-top .f2v-send", "under"], ["#wiz .wiz-foot .f2esc", "over"]]) { const b = document.querySelector(sel); if (!b) continue;
+    const r = b.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return { b, r, under: lage === "under", over: lage === "over" } } return null }
 function f2PuffBort() { if (f2Puff.el) { f2Puff.el.remove(); f2Puff.el = null } }
 function f2PuffPlats() { const k = f2PuffKnapp(), el = f2Puff.el; if (!el) return; if (!k) return f2PuffBort();
-  el.classList.toggle("under", k.under);
+  el.classList.toggle("under", k.under); el.classList.toggle("over", k.over);
+  if (k.over) { const w = Math.min(370, innerWidth - 24); el.style.width = w + "px"; const x = Math.max(12, Math.min(innerWidth - w - 12, k.r.right - w)); el.style.left = x + "px";
+    el.style.top = Math.max(12, k.r.top - el.offsetHeight - 16) + "px"; const pil = el.querySelector(".f2-puff-pil"); if (pil) pil.style.left = Math.round(Math.min(w - 44, k.r.right - x - 46)) + "px"; return }
   if (k.under) { const w = Math.min(370, innerWidth - 24); el.style.width = w + "px"; const x = Math.max(12, Math.min(innerWidth - w - 12, k.r.left + k.r.width / 2 - w / 2)); el.style.left = x + "px"; el.style.top = (k.r.bottom + 16) + "px";
     const pil = el.querySelector(".f2-puff-pil"); if (pil) pil.style.left = Math.round(k.r.left + k.r.width / 2 - x - 10) + "px"; return }
   const w = Math.min(370, Math.max(260, k.r.left - 40)); el.style.width = w + "px"; el.style.left = Math.max(12, k.r.left - w - 22) + "px";
   el.style.top = Math.max(12, k.r.top + k.r.height / 2 - 46) + "px" }
 function f2PuffVisa(varfor) { try {
-    if (f2Puff.visad || S.pubDone || f2St().sent || document.getElementById("pubmodal") || document.getElementById("q255") || document.querySelector(".f2-in18,.f2-tur,.f2-coach")) return;
-    if (!f2PuffKnapp()) return; f2Puff.visad = true;
+    if (f2Puff.visad || S.pubDone || f2St().sent || document.getElementById("pubmodal") || document.getElementById("q255") || document.querySelector(".f2-in18,.f2-tur,.f2-coach") || document.body.classList.contains("f2-kortpa")) return false;
+    if (!f2PuffKnapp()) return false; f2Puff.visad = true;
     const el = document.createElement("div"); el.className = "f2-puff"; el.setAttribute("role", "status");
     el.innerHTML = `<p class="f2-puff-k">Din ritning räcker</p><p class="f2-puff-t">Det här räcker för ett förslag</p><p class="f2-puff-p">Måtten och detaljerna går vi igenom tillsammans när vi ringer. Kostnadsfritt och inget är bindande.</p><button type="button" class="f2-puff-x" data-f2puffx aria-label="Stäng">${svg("close", 16)}</button><i class="f2-puff-pil" aria-hidden="true"></i>`;
     document.body.appendChild(el); f2Puff.el = el; f2PuffPlats(); document.body.classList.add("f2-puffpå");
-    f2Track("Rita: puff", { visad: varfor }) } catch (_) {} }
-function f2PuffKoll() { const k = (wizPages()[S.wizStep] || {}).key, show = k === "f2show";
+    f2Track("Rita: puff", { visad: varfor }); return true } catch (_) { return false } }
+/* tiden har gått: visa puffen, eller försök igen om en liten stund om ett kort eller en ruta är öppen */
+function f2PuffTid() { f2Puff.t = 0; if (f2Puff.visad || !f2PuffSteg()) return; if (!f2PuffVisa("tid") && !f2Puff.visad) f2Puff.t = setTimeout(f2PuffTid, 4000) }
+function f2PuffKoll() { const show = f2PuffSteg();
   if (!show) { f2PuffBort(); document.body.classList.remove("f2-puffpå") } else f2PuffPlats();
-  if (show && !f2Puff.visad && !f2Puff.t) f2Puff.t = setTimeout(() => { f2Puff.t = 0; if ((wizPages()[S.wizStep] || {}).key === "f2show") f2PuffVisa("tid") }, F2_PUFF.ms) }
+  if (show && !f2Puff.visad && !f2Puff.t) f2Puff.t = setTimeout(f2PuffTid, F2_PUFF.ms) }
+/* öppnas ett kort medan puffen syns läggs den undan, och visas igen när kortet stängs */
+try { new MutationObserver(() => { const pa = document.body.classList.contains("f2-kortpa");
+  if (pa && f2Puff.el) { f2PuffBort(); document.body.classList.remove("f2-puffpå"); f2Puff.igen = true }
+  else if (!pa && f2Puff.igen) { f2Puff.igen = false; setTimeout(() => { if (f2PuffSteg() && !document.body.classList.contains("f2-kortpa")) { f2Puff.visad = false; f2PuffVisa("igen") } }, 450) } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }) } catch (_) {}
 { const _rwp = renderWiz; renderWiz = function () { const r = _rwp.apply(this, arguments); try { if (f2On() && F2_VISNING && isPublic()) setTimeout(f2PuffKoll, 0) } catch (_) {} return r }; try { Object.defineProperty(renderWiz, "dir", { get() { return _rwp.dir }, set(v) { _rwp.dir = v } }) } catch (_) {} }
 addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-f2puffx],[data-f2send],.f2k-klar,[data-f2mattklar]"); if (!t) return;
   if (t.matches("[data-f2puffx]")) { f2PuffBort(); document.body.classList.remove("f2-puffpå"); f2Track("Rita: puff", { val: "stäng" }); return }
   if (t.matches("[data-f2send]")) { if (f2Puff.el) f2Track("Rita: puff", { val: "skicka" }); f2PuffBort(); document.body.classList.remove("f2-puffpå"); return }
-  if (++f2Puff.klar >= F2_PUFF.klar) setTimeout(() => { if ((wizPages()[S.wizStep] || {}).key === "f2show") f2PuffVisa("klar") }, 450) }, true);
+  if (++f2Puff.klar >= F2_PUFF.klar) setTimeout(() => { if (f2PuffSteg()) f2PuffVisa("klar") }, 450) }, true);
 addEventListener("resize", () => { if (f2Puff.el) f2PuffPlats() });
 try { document.fonts && document.fonts.ready.then(() => f2CtaPassa()) } catch (_) {}
 /* Inte redo än? Ladda ner som PDF eller skicka till en vän (Carl 13/12). Namn och e-post först, samma ruta som Spara PDF (v276). */
@@ -15834,7 +15904,8 @@ function f2RKortHtml(o) {
     ${(() => { const rr = +m.rot || 0, okk = `<span class="f2k-bock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
       return `${q(4, "Vart pekar dörren?")}<div class="f2k-chips f2k-2 f2k-rot">${[[0, "Stallgången", 0], [90, "Åt vänster", 90], [-90, "Åt höger", -90], [180, "Ytterväggen", 180]].map(([v, t, a]) => `<button type="button" class="f2k-chip" data-f2rrot="${v}" aria-pressed="${rr === v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${o.k === "S" && Math.abs(a) !== 90 ? a + 180 : a}deg)"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${t}</b>${rr === v ? okk : ""}</button>`).join("")}</div>
       <p class="f2k-tips">${rr ? "Hela rummet är vridet, med dörren." : "Vrid hela rummet, med dörren, till exempel mot en box eller en ledig yta."}</p>` })()}
-    ${q(5, "Vill du flytta rummet?")}<div class="f2k-chips f2k-2 f2k-flytt"><button type="button" class="f2k-chip" data-f2rflytt="-1" ${forst ? "disabled" : ""}>${ik("M19 12H5M11 6l-6 6 6 6")}<b>Åt vänster</b></button><button type="button" class="f2k-chip" data-f2rflytt="1" ${sist ? "disabled" : ""}><b>Åt höger</b>${ik("M5 12h14M13 6l6 6-6 6")}</button></div>
+    ${q(5, "Vill du flytta rummet?")}<div class="f2k-chips f2k-2 f2k-flytt"><button type="button" class="f2k-chip" data-f2rflytt="-1" ${forst ? "disabled" : ""}>${ik("M19 12H5M11 6l-6 6 6 6")}<b>Åt vänster</b></button><button type="button" class="f2k-chip" data-f2rflytt="1" ${sist ? "disabled" : ""}><b>Åt höger</b>${ik("M5 12h14M13 6l6 6-6 6")}</button>
+    ${o.k === "N" || o.k === "S" ? `<button type="button" class="f2k-chip f2k-sida" data-f2rsida="${o.k === "N" ? "S" : "N"}">${ik("M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5")}<b>Till ${F2_VAGGNAMN[o.k === "N" ? "S" : "N"].replace("Långsida", "långsida")}</b></button>` : ""}</div>
     <p class="f2k-tips">Eller dra rummet dit du vill i ritningen.</p></div>
     <div class="f2k-fot"><button type="button" class="f2k-klar" data-f2kort="stang">${ik("M5 12.5l4.5 4.5L19 7.5")}Klar</button><button type="button" class="f2k-bort" data-f2rbort>${ik("M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6")}Ta bort ${best}</button></div></div>`;
 }
@@ -15854,8 +15925,15 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest("[data-f2rlw]"); if (el && e.key === "Enter") { e.preventDefault(); const v = f2Tal(el.value); if (v) f2RumLangd(v) } }, true);
 document.addEventListener("change", e => { const el = e.target.closest && e.target.closest("[data-f2rlw]"); if (el) { const v = f2Tal(el.value); if (v) f2RumLangd(v) } }, true);
 addEventListener("mousedown", e => { if (e.target.closest && e.target.closest("[data-f2rok]")) e.preventDefault() }, true);
-addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2rtyp],[data-f2rb],[data-f2rok],[data-f2rflytt],[data-f2rbort]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return;
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2rtyp],[data-f2rb],[data-f2rok],[data-f2rflytt],[data-f2rbort],[data-f2rsida]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return;
   const o = f2KortRum(); if (!o) return;
+  /* Carl 23/12: till andra långsidan med ett tryck, i samma ände som rummet stod (kunden i Vellinge drog sadelkammaren över stallgången elva gånger) */
+  if (b.dataset.f2rsida) { const k = b.dataset.f2rsida; let forst = false; try { const pos = rowPos244(D.drawing, o.k), x = pos.find(p => p.m === o.m); if (x) forst = x.s + x.w / 2 < rowLen244(D.drawing, o.k) / 2 } catch (_) {}
+    const namn = o.m.name || "Rummet";
+    f2RumAndra((dr, o) => { const fr = dr.walls[o.k] || [], i = fr.indexOf(o.m); if (i < 0) return; fr.splice(i, 1); const ms = dr.walls[k] = dr.walls[k] || [];
+      if (forst) { const fi = ms.findIndex(x => x.t !== "gap"); ms.splice(fi < 0 ? ms.length : fi, 0, o.m) } else { let lb = -1; ms.forEach((x, j) => { if (x.t !== "gap") lb = j }); ms.splice(lb + 1, 0, o.m) } },
+      `${namn} står nu på ${F2_VAGGNAMN[k].replace("Långsida", "långsida")}`);
+    f2Track("Rita: rum till andra långsidan", { till: k, ande: forst ? "vänster" : "höger" }); return }
   if (b.dataset.f2rtyp) { const t = b.dataset.f2rtyp; if (t === o.m.name) return; const fore = o.m.name || "Rummet"; f2RumAndra((dr, o) => { o.m.name = t }, `${fore} är nu ${t.toLowerCase()}`); f2Track("Rita: rumskort", { typ: t }); return }
   if (b.dataset.f2rb) { f2RumBredd(+b.dataset.f2rb); return }
   if (b.hasAttribute("data-f2rok")) { const i = b.parentElement && b.parentElement.querySelector("input"); const v = i && f2Tal(i.value); if (!v) { if (i) i.focus(); try { toast("Skriv måttet i millimeter, till exempel 2 800") } catch (_) {} return } f2RumBredd(v); return }
