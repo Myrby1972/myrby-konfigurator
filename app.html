@@ -16322,7 +16322,11 @@ const f2HistNyckel = s => s && s.f2h ? (s.q !== undefined ? "q" + s.q : "w" + s.
 let f2HistTyst = 0;
 function f2HistNu() { clearTimeout(f2HistNu.t); f2HistNu.t = setTimeout(() => { try { if (f2HistTyst || !isPublic() || !f2NyttFlode() || !q255On()) return;
   if (document.getElementById("pubmodal")) return; const nu = f2HistLage(), h = history.state;
-  if (!h || !h.f2h) { history.replaceState(nu, ""); return } if (f2HistNyckel(h) === f2HistNyckel(nu)) return; history.pushState(nu, "") } catch (_) {} }, 60) }
+  if (!h || !h.f2h) { history.replaceState(nu, ""); return } if (f2HistNyckel(h) === f2HistNyckel(nu)) return;
+  /* 24/12: snabbfrågorna (introt och fråga 1 till 6) delar en post i historiken. Förut blev varje fråga en egen post, och den som ville
+     backa ut fick trycka 8 till 12 gånger (PostHog, Tampere 19/12 och Gävle 22/12, båda lämnade). Nu: bakåt från showroomet = frågorna, en gång till = ut. */
+  if (h.q !== undefined && nu.q !== undefined) { history.replaceState(nu, ""); return }
+  history.pushState(nu, "") } catch (_) {} }, 60) }
 { const _qr5 = q255Render; q255Render = function () { const r = _qr5.apply(this, arguments); f2HistNu(); return r } }
 /* fråga 1: fältet har fokus när frågan öppnas, så att det går att skriva direkt (på dator; på pekskärm skulle tangentbordet skymma) */
 { const _qr6 = q255Render; let senast = -1; q255Render = function () { const r = _qr6.apply(this, arguments); try { const st = window.__q255S, steg = st ? st.steg : -1;
@@ -16927,5 +16931,17 @@ body.f2-irpa #wiz .wiz-foot .in{flex-wrap:wrap;row-gap:10px}
 @container (max-width:699.98px){#cfgcanvas .wljus{top:10px;right:10px;bottom:auto}#cfgcanvas .wljus .wl{min-height:34px}}
 </style>
 <script>document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ljus]");if(!b)return;e.preventDefault();e.stopPropagation();const P=window.__P27;P&&P.valj&&P.valj(b.dataset.ljus)},!0)</script>
-<script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27a"></script>
+<script>/* Mätning i PostHog (Carl 24/12): vilka vyer kunden tittar på och hur länge, ljusvalet, och om reglagen och 3D används.
+   Bara händelser, inget som syns eller ändrar verktyget. Rita: vy {vy, fran, tid (s i förra vyn)}, Rita: ljus {ljus}, Rita: vy används {vad} en gång per besök. */
+(()=>{const t=(e,p)=>{try{ph252(e,p)}catch(_){}},en={};let vy=null,t0=Date.now();
+const vyNu=()=>{try{const b=document.querySelector('#wiz [data-view][aria-pressed="true"]');return b?b.dataset.view:null}catch(_){return null}};
+const engang=k=>{if(en[k])return;en[k]=1;t("Rita: vy används",{vad:k})};
+let fore=null,ljFore=null;const pre=()=>{fore=vyNu();ljFore=(window.__P27||{}).lage};addEventListener("pointerdown",pre,!0);addEventListener("keydown",pre,!0);
+addEventListener("click",e=>{const c=e.target&&e.target.closest;if(!c)return;const v=e.target.closest("[data-view]"),l=e.target.closest("[data-ljus]"),f=e.target.closest("[data-gl]");
+  if(v){const fr=fore||vy||vyNu()||"plan";if(v.dataset.view!==fr){t("Rita: vy",{vy:v.dataset.view,fran:fr,tid:Math.round((Date.now()-t0)/1000)});vy=v.dataset.view;t0=Date.now()}}
+  if(l&&l.dataset.ljus!==ljFore)t("Rita: ljus",{ljus:l.dataset.ljus});fore=null;ljFore=null;
+  if(f)engang("3D "+f.dataset.gl)},!0);
+addEventListener("input",e=>{const a=e.target&&e.target.getAttribute&&e.target.getAttribute("aria-label")||"";if(/stallgången/i.test(a))engang("gå i stallgången");else if(/^Zooma/i.test(a))engang("zoom")},!0);
+addEventListener("pointerdown",e=>{try{if(!e.target.closest||!e.target.closest("#cfgcanvas canvas"))return;const v=vyNu();if(v==="iso"||v==="walk"){const x=e.clientX,y=e.clientY,m=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>12){engang(v==="iso"?"vrida 3D":"titta runt i stallgången");off()}},off=()=>{removeEventListener("pointermove",m,!0);removeEventListener("pointerup",off,!0)};addEventListener("pointermove",m,!0);addEventListener("pointerup",off,!0)}}catch(_){}},!0)})()</script>
+<script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27b"></script>
 </html>
