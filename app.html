@@ -8759,7 +8759,7 @@ const KUND252={
   "k-namn":()=>{const c=D.customer||{};return `<h2>Vart skickar vi förslaget?</h2>${sendCard252()}<label class="field"><span>Ditt namn</span><input class="input" type="text" id="w-customer-name" data-dpath="customer.name" value="${esc(c.name||"")}" placeholder="För- och efternamn" autocomplete="name"></label>`},
   /* 22/12: ett fält, Telefon eller e-post, som i Stäng-rutan (helpModal218). Det kunden skriver blir e-post om det har @, annars telefon (kontakt252). */
   "k-kontakt":()=>{const c=D.customer||{};
-    return `<label class="field"><span>Telefon eller e-post</span><input class="input" type="text" id="w-customer-kontakt" data-kontakt data-fran="${esc(c.phone||c.email||"")}" value="${esc(c.phone||c.email||"")}" placeholder="Det du helst vill bli kontaktad på" autocomplete="off" inputmode="email"></label>`},
+    return `<div class="fgrid f2kk2"><label class="field"><span>E-post</span><input class="input" type="email" id="w-customer-email" data-dpath="customer.email" value="${esc(c.email||"")}" placeholder="namn@exempel.se" autocomplete="email" inputmode="email"></label><label class="field"><span>Telefon</span><input class="input" type="tel" id="w-customer-phone" data-dpath="customer.phone" value="${esc(c.phone||"")}" placeholder="070 123 45 67" autocomplete="tel" inputmode="tel"></label></div>`},
   "k-adress":()=>{const c=D.customer||{},v=[c.zip,c.city].map(x=>String(x||"").trim()).filter(Boolean).join(" ");
     return `<label class="field ort252"><span>Var ligger stallet? <em>(valfritt)</em></span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${esc(v)}" placeholder="Postnummer eller ort"></label><p class="khint">Så kan vi räkna på frakt och montering.</p>`},
   "r-skicka":()=>{let x="";try{x=xReview()}catch(_){}const pol=(window.MYRBY_PUBLIC||{}).policy||"https://myrby.com/";
@@ -9056,7 +9056,7 @@ try{if(document.getElementById("wiz")&&typeof renderWiz==="function")renderWiz()
 function foot257(){try{const f=document.querySelector("#wiz .wiz-foot");if(!f)return;f.classList.remove("tight257","kort257");const ov=f.querySelector(".ov256");if(!ov||!ov.offsetParent)return;
   const bb=ov.querySelector("b");if(bb&&!bb.querySelector(".ovf257")&&/ · /.test(bb.textContent)){const [a,...r]=bb.textContent.split(" · ");bb.innerHTML=`<span class="ovn257">${esc(a)}</span><span class="ovf257"> · ${esc(r.join(" · "))}</span>`}
   const row=ov.parentElement,nat=e=>{const fl=e.style.flex,w=e.style.width,mw=e.style.maxWidth;e.style.flex="none";e.style.width="max-content";e.style.maxWidth="none";const x=e.getBoundingClientRect().width;e.style.flex=fl;e.style.width=w;e.style.maxWidth=mw;return x};
-  const fits=()=>{const kids=[...row.children].filter(e=>e.offsetParent),gap=parseFloat(getComputedStyle(row).columnGap)||0,cap=parseFloat(getComputedStyle(ov).maxWidth)||1e9;
+  const fits=()=>{const kids=[...row.children].filter(e=>e.offsetParent&&!e.classList.contains("f2ir")),gap=parseFloat(getComputedStyle(row).columnGap)||0,cap=parseFloat(getComputedStyle(ov).maxWidth)||1e9;
     if(nat(ov)>cap+0.5)return false;return kids.reduce((a,e)=>a+nat(e),0)+gap*(kids.length-1)<=row.clientWidth+0.5};
   if(fits())return;f.classList.add("kort257");if(fits())return;f.classList.remove("kort257");f.classList.add("tight257")}catch(_){}}
 let raf257=0;function footLater257(){if(raf257)return;raf257=requestAnimationFrame(()=>{raf257=0;foot257()})}
@@ -13770,7 +13770,7 @@ function f2FormIc(f, s = 46) { const b = (x, y) => `<rect x="${x}" y="${y}" widt
   else { for (let i = 0; i < 4; i++) g += b(3 + i * 10.5, 4); const x = f === "Lh" ? 34.5 : 3; g += b(x, 14.5) + b(x, 25) }   /* L: hörnet är en box */
   return `<svg width="${s}" height="${Math.round(s * .9)}" viewBox="0 0 48 46" aria-hidden="true"><rect x="1" y="1" width="46" height="44" rx="3" fill="#f6f2e8" stroke="#cfc6b2" stroke-width="1.5"/>${g}</svg>` }
 const f2FormVal = (cur, attr) => `<div class="f2-former" role="radiogroup" aria-label="Stallets form">${F2_FORMER.map(([v, t]) => `<button type="button" class="f2-fm" ${attr}="${v}" role="radio" aria-checked="${cur === v}">${f2FormIc(v)}<b>${t}</b></button>`).join("")}</div>`;
-const F2_NASTA = [["p-stolpe", "Stolpar", "stolp"], ["f2-dorr", "Dörrar", "dorr"], ["p-dekor", "Dekorbräda och kulor", "dekor"], ...(F2_VISNING ? [] : [["f2-exakt", "Exakta mått", "f2exakt"]]), ["m-mer", "Tillval", "mer"]];
+const F2_NASTA = [["p-stolpe", "Stolpar", "stolp"], ["f2-dorr", "Dörrar", "dorr"], ["p-dekor", "Dekorbräda och kulor", "dekor"], ...(F2_VISNING ? [] : [["f2-exakt", "Exakta mått", "f2exakt"]]), ...(F2_VISNING ? [] : [["m-mer", "Tillval", "mer"]])];
 function f2NastaVal(id) { const sp = D.spec || {}, dr = D.drawing || {};
   if (id === "p-stolpe") return (postOpts("mid").find(o => o.v === sp.post) || {}).t || "";
   if (id === "p-dekor") return (sp.decor === "med" || sp.front === "stromsholm" ? "Med dekorbräda" : "Utan dekorbräda") + (dr.balls === "med" ? ", kulor" : "");
@@ -13791,7 +13791,7 @@ function f2Show() {
       <div class="f2-alt"><button type="button" class="f2-alt-b" data-f2alt="pdf"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></i><span>Ladda ner som PDF</span><small>Spara ritningen och dina val</small><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></em></button>
         <button type="button" class="f2-alt-b" data-f2alt="van"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 11.5h6M19 8.5v6"/></svg></i><span>Skicka till en vän</span><small>Fråga någon du litar på</small><em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></em></button></div></div>
     <div class="f2-eller" aria-hidden="true"><span>eller</span></div>
-    <button type="button" class="f2-mer" data-f2mer aria-expanded="${!!st.merOpen}" aria-controls="f2nlist"><span><b>Gör stallet ännu mer ditt</b><small>Stolpar, dekorbräda, kulor och mer till gården</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
+    <button type="button" class="f2-mer" data-f2mer aria-expanded="${!!st.merOpen}" aria-controls="f2nlist"><span><b>Gör stallet ännu mer ditt</b><small>Stolpar, dörrar, dekorbräda och kulor</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>
     <div class="f2-nlist" id="f2nlist" ${st.merOpen ? "" : "hidden"}>${rows}</div>`;
 }
 /* Showroomets panel: allt syns utan att den rullar (Carl 13/12). Blir det för trångt tas det minst viktiga bort i steg:
@@ -13945,7 +13945,7 @@ LVL_OF["f2-kulor"] = LVL_OF["f2-vent"] = LVL_OF["f2-dorr"] = LVL_OF["p-dekor"] |
   /* runda 3 (Carl 12/12): fyra enkla steg. Ditt stall (frågorna), Showroom, Design (frivilligt) och Skicka in.
      Montering och Dina tankar tas bort. Döp boxarna och bilderna ligger på sista sidan. */
   const SEC = { Front: "Ditt stall", "Utförande": "Ditt stall", Tillval: "Design", "Mer till gården": "Design", Kund: "Skicka in" };
-  const all = [...out, ...rest].filter(x => x && x.pg !== "mont" && x.pg !== "tankar").map(x => SEC[x.sec] ? Object.assign({}, x, { sec: SEC[x.sec] }, x.id === "m-mer" ? { sub: "Tillval" } : {}) : x);
+  const all = [...out, ...rest].filter(x => x && x.pg !== "mont" && x.pg !== "tankar" && x.pg !== "mer").map(x => SEC[x.sec] ? Object.assign({}, x, { sec: SEC[x.sec] }, x.id === "m-mer" ? { sub: "Tillval" } : {}) : x);
   /* Skicka in (Carl 22/12): namn, telefon eller e-post och löftena syns. Allt frivilligt (Om ditt stall, Var ligger stallet, Döp boxarna)
      ligger kvar men hopfällt under Berätta mer om ditt stall. Sista blocket har bara Innan du skickar och integritetsraden. */
   const valfri = ["f2-hus", "k-adress"].map(id => all.find(x => x && x.id === id)).filter(Boolean);
@@ -15622,7 +15622,7 @@ function f2VagTopp() { const top = document.querySelector("#wiz .cfg-top"); if (
   const v = f2Vag(), pdf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', van = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>', mer = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v15H3zM12 9v7M8.5 12.5h7"/></svg>';
   const html = `<button type="button" class="f2v-send" data-f2send>Skicka in ritningen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     <div class="f2v-mer"><button type="button" class="f2v-merb" data-f2vmer aria-expanded="false" aria-controls="f2vmeny">Mer <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div class="f2v-meny" id="f2vmeny" hidden><button type="button" data-f2alt="pdf"><i>${pdf}</i><span><b>Ladda ner som PDF</b><small>Spara ritningen och dina val</small></span></button><button type="button" data-f2alt="van"><i>${van}</i><span><b>Skicka till en vän</b><small>Fråga någon du litar på</small></span></button><button type="button" data-wjump="p-stolpe"><i>${mer}</i><span><b>Gör stallet ännu mer ditt</b><small>Stolpar, dörrar, dekor och tillval</small></span></button></div></div>`;
+    <div class="f2v-meny" id="f2vmeny" hidden><button type="button" data-f2alt="pdf"><i>${pdf}</i><span><b>Ladda ner som PDF</b><small>Spara ritningen och dina val</small></span></button><button type="button" data-f2alt="van"><i>${van}</i><span><b>Skicka till en vän</b><small>Fråga någon du litar på</small></span></button><button type="button" data-wjump="p-stolpe"><i>${mer}</i><span><b>Gör stallet ännu mer ditt</b><small>Stolpar, dörrar, dekor och kulor</small></span></button></div></div>`;
   if (!el) { el = document.createElement("div"); el.className = "f2v-top"; const s = top.querySelector(".cfg-steps"); if (s) s.insertAdjacentElement("afterend", el); else top.prepend(el) }
   if (el.dataset.v !== v) { el.innerHTML = html; el.dataset.v = v } }
 addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-f2vag-set],[data-f2vmer]"); const meny = document.getElementById("f2vmeny");
@@ -16795,6 +16795,120 @@ function f2FonSkydd(fn) { return function (dr) { if (!dr) return fn.apply(this, 
     const lika = JSON.stringify(W) === fore; dr.wins = W; if (!lika) winSync(dr, true) } catch (_) {} return r } }
 f2TightSlut = f2FonSkydd(f2TightSlut);
 { const _t19 = f2Tight; f2Tight = function (dr) { try { if ((f2MattLas() || {}).L) return false } catch (_) {} return _t19.apply(this, arguments) } }
+
+/* ================= Sista steget (Carl 23/12 och 24/12, punkt 12 till 16, ren mockup "Att granska: sista steget") =================
+   Namn, e-post och telefon. Berätta mer om ditt stall syns direkt med tre snabbval, Var ligger stallet och en rad för text och bilder.
+   Inga mått och ingen Döp boxarna. Innan du skickar visas bara när något verkligen är fel. Under knappen: Inte redo än? PDF eller en vän. */
+const F2BM_HUS = [["finns", "Ja, vi bygger om"], ["bygg", "Nej, det är ett nybygge"]];
+const F2BM_NAR = [["Inom 3 månader", "Inom 3 månader"], ["I år", "I år"], ["Längre fram", "Längre fram"]];
+function f2BmHtml() { const q = (D.ui && D.ui.q255) || {}, pr = D.project || {}, c = D.customer || {}, k = f2Kund(), e = f2Esc;
+  const ort = [c.zip, c.city].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  let bilder = 0; try { bilder = (D.attachments || []).length } catch (_) {}
+  const oppen = !!(f2St().bmTxt || String(k.txt || "").trim() || bilder);
+  const rad = (rub, attr, val, opts) => `<div class="f2bm-q"><p class="f2bm-l">${e(rub)}</p><div class="f2bm-v" role="group" aria-label="${e(rub)}">${opts.map(([v, t]) => `<button type="button" class="f2bm-b" ${attr}="${e(v)}" aria-pressed="${val === v}">${e(t)}</button>`).join("")}</div></div>`;
+  let bild = ""; try { bild = attachUI("Lägg till bilder", "Foto på stallet idag, en egen skiss eller ritning") } catch (_) {}
+  return `<section class="f2bm" aria-labelledby="f2bm-h"><p class="f2bm-h" id="f2bm-h"><b>Berätta mer om ditt stall</b> <em>· frivilligt</em></p>
+    ${rad("Finns stallet redan?", "data-f2bmhus", q.hus, F2BM_HUS)}${rad("Vill ni att Myrby monterar?", "data-f2mont", pr.mount, F2V_MONT)}${rad("När ska stallet vara klart?", "data-f2nar", pr.when, F2BM_NAR)}
+    <label class="field f2bm-ort"><span>Var ligger stallet?</span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${e(ort)}" placeholder="Ort eller postnummer" autocomplete="address-level2"></label>
+    <button type="button" class="f2bm-mer" data-f2bmtxt aria-expanded="false" aria-controls="f2bm-in"${oppen ? " hidden" : ""}><i aria-hidden="true">+</i>Skriv något eller lägg till bilder</button>
+    <div class="f2bm-in" id="f2bm-in"${oppen ? "" : " hidden"}><label class="f2-txt"><span>Berätta gärna mer</span><textarea data-f2k="txt" rows="3" placeholder="Till exempel storlek på boxarna, hästarna eller annat vi bör veta">${e(k.txt || "")}</textarea></label>${bild}</div></section>` }
+if (F2_VISNING) f2KundMer = function () { return f2BmHtml() };
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2bmhus],[data-f2bmtxt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.hasAttribute("data-f2bmtxt")) { f2St().bmTxt = true; const i = document.getElementById("f2bm-in"); if (i) i.hidden = false; b.hidden = true; try { saveD() } catch (_) {}
+    setTimeout(() => { try { i.querySelector("textarea").focus() } catch (_) {} }, 30); f2Track("Rita: berätta mer", { oppen: true }); return }
+  const v = b.dataset.f2bmhus; D.ui.q255 = Object.assign({}, D.ui.q255); D.ui.q255.hus = D.ui.q255.hus === v ? "" : v; try { saveD() } catch (_) {}
+  b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b && D.ui.q255.hus === v))); f2Track("Rita: finns stallet", { v }) }, true);
+
+/* Krav för att skicka: namn, e-post och telefon. Felen visas vid fälten. */
+function f2KravFel() { const c = D.customer || {}, name = String(c.name || "").trim(), ph = phoneDigits174(c.phone), em = String(c.email || "").trim();
+  return { name: !name, email: !em ? "tom" : !mail252(em) ? "fel" : "", phone: !ph ? "tom" : ph.length < 6 ? "kort" : "" } }
+{ const _ps28 = publicSend; publicSend = function () {
+  try { if (isPublic() && F2_VISNING && f2On() && D.ui && D.ui.kind === "stall") { const f = f2KravFel(), bad = [];
+    if (f.name) bad.push(kundErr174("customer.name", "Skriv ditt namn så vet vi vem vi pratar med."));
+    if (f.email) bad.push(kundErr174("customer.email", f.email === "tom" ? "Skriv din e-post så kan vi skicka förslaget." : "E-postadressen ser inte rätt ut."));
+    if (f.phone) bad.push(kundErr174("customer.phone", f.phone === "tom" ? "Skriv ditt telefonnummer så kan vi ringa upp." : "Telefonnumret ser för kort ut."));
+    if (f.name || f.email || f.phone) { const g = bad.filter(Boolean); try { (g[0] || document.querySelector("#wiz .field")).scrollIntoView({ block: "center", behavior: "smooth" }) } catch (_) {}
+      try { toast("Fyll i det som är markerat i rött") } catch (_) {} try { f2Track("Rita: skicka saknas", { namn: f.name, epost: !!f.email, tel: !!f.phone }) } catch (_) {} return } } } catch (_) {}
+  return _ps28.apply(this, arguments) } }
+{ const _wm28 = wizMissing; wizMissing = function () { try { if (isPublic() && F2_VISNING && f2On()) { const f = f2KravFel(), m = []; if (f.name) m.push("ditt namn"); if (f.email) m.push("e-post"); if (f.phone) m.push("telefon"); return m.join(", ") } } catch (_) {} return _wm28.apply(this, arguments) } }
+
+/* Innan du skickar: bara vid riktiga fel. Något ryms inte eller sticker ut, en ingång står i vägen, eller stallgången är för smal för att leda en häst. */
+function f2FelLista(dr) { const ut = []; if (!dr || !dr.walls) return ut; let lay = []; try { lay = layout(dr) } catch (_) {}
+  const namn = m => { if (!m) return "Något"; if (m.t === "box") { const o = lay.find(o => o.m && o.m.id === m.id); return ("Box " + ((o && o.nr) || "")).trim() } return m.name || "Rummet" };
+  try { ovfInfo(dr).forEach(o => ut.push({ k: "ovf", text: `${namn(o.mod)} ryms inte. Den sticker ut ${mm(Math.round(o.over))} mm genom ytterväggen.` })) } catch (_) {}
+  try { f2Avvik(dr).filter(x => x.t === "dorr").forEach(x => ut.push({ k: "dorr", text: x.text })) } catch (_) {}
+  try { const a = aisle(dr); if (a > 0 && a < GANG_MIN && (gangRad281(dr, "N") || gangRad281(dr, "S"))) ut.push({ k: "gang", text: `Stallgången blir ${mm(a)} mm. Det är för smalt för att leda en häst, det behövs minst ${mm(GANG_MIN)} mm.` }) } catch (_) {}
+  return ut }
+const f2FelSig = L => L.map(x => x.text).join("|");
+function f2FelHtml() { try { if (!F2_VISNING || !D.drawing) return ""; const L = f2FelLista(D.drawing); if (!L.length || f2St().felOk === f2FelSig(L)) return "";
+  return `<div class="f2fel" role="region" aria-labelledby="f2fel-h"><p class="f2fel-h" id="f2fel-h"><i aria-hidden="true">!</i>${L.length === 1 ? "En sak att titta på" : L.length + " saker att titta på"}</p>${L.map(x => `<p class="f2fel-t">${f2Esc(x.text)}</p>`).join("")}
+    <div class="f2fel-k"><button type="button" class="f2fel-visa" data-f2fel="visa">Visa i ritningen <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button><button type="button" class="f2fel-ok" data-f2fel="ok">Säljaren löser det</button></div></div>` } catch (_) { return "" } }
+if (F2_VISNING) f2KollaHtml = function () { return f2FelHtml() };
+{ const _sc28 = sendCard252; sendCard252 = function () { const h = _sc28.apply(this, arguments); try { if (f2On() && F2_VISNING && f2Vag() !== "exakt") { const c = f2FelHtml(); if (c) return h + `<div id="q-f2-kolla">${c}</div>` } } catch (_) {} return h } }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2fel]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
+  if (b.dataset.f2fel === "ok") { f2St().felOk = f2FelSig(f2FelLista(D.drawing)); try { saveD() } catch (_) {} const r = b.closest(".f2fel"); if (r) r.remove(); f2Track("Rita: fel", { val: "saljaren" }); return }
+  f2Track("Rita: fel", { val: "visa" }); f2TillShow(null, "Ändra i ritningen. Tryck sedan på Skicka in ritningen.") }, true);
+{ const _pl28 = publicLines; publicLines = function (d) { const L = _pl28.apply(this, arguments);
+  try { if (!F2_VISNING || !d || !d.drawing || !Array.isArray(L)) return L; const F = f2FelLista(d.drawing).filter(x => x.k !== "dorr"); if (!F.length) return L;
+    const ok = ((d.ui || {}).f2 || {}).felOk === f2FelSig(f2FelLista(d.drawing));
+    L.push(["#", "Att titta på i ritningen"], ...F.map(x => ["Fel", x.text]), ["Kunden", ok ? "Valde Säljaren löser det" : "Skickade som det är"]) } catch (_) {} return L } }
+
+/* Under skicka-knappen: Inte redo än? Ladda ner som PDF eller skicka till en vän (Carl 24/12, en lugn rad med två tydliga knappar) */
+function f2IrRad() { try { const pa = F2_VISNING && document.body.classList.contains("f2-kundpg") && !document.querySelector("#wiz .thero"); const ft = document.querySelector("#wiz .wiz-foot .in");
+  if (!pa) { document.querySelectorAll("#wiz .f2ir").forEach(x => x.remove()); document.body.classList.remove("f2-irpa"); return } if (!ft || ft.querySelector(".f2ir")) return;
+  const sm = innerWidth < 700, pdf = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', van = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 11.5h6M19 8.5v6"/></svg>';
+  ft.insertAdjacentHTML("beforeend", `<div class="f2ir"><span class="f2ir-t">Inte redo än?</span><button type="button" class="f2ir-b" data-f2alt="pdf">${pdf}<span>${sm ? "Ladda ner PDF" : "Ladda ner som PDF"}</span></button><button type="button" class="f2ir-b" data-f2alt="van">${van}<span>${sm ? "Till en vän" : "Skicka till en vän"}</span></button></div>`);
+  document.body.classList.add("f2-irpa") } catch (_) {} }
+let f2IrT = 0; try { new MutationObserver(() => { if (f2IrT) return; f2IrT = setTimeout(() => { f2IrT = 0; f2IrRad() }, 60) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+
 </script>
+<style>
+/* ===== Sista steget (Carl 24/12, punkt 12 till 16) ===== */
+body.f2-vis.f2-kundpg #wiz .send252{display:none}
+#wiz .f2kk2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#wiz .f2kk2 .field{margin:0}
+.f2bm{margin:6px 0 4px;padding:18px 20px 16px;border-radius:20px;background:#fbf8f1;box-shadow:inset 0 0 0 1.5px #e4dccb;display:flex;flex-direction:column;gap:14px}
+.f2bm-h{margin:0;font-family:var(--f-display,"EB Garamond",Georgia,serif);font-size:24px;line-height:1.1;color:#1f3a28}
+.f2bm-h b{font-weight:500}
+.f2bm-h em{font-family:var(--f-body,inherit);font-style:normal;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a0802f}
+.f2bm-q{display:flex;flex-direction:column;gap:8px}
+.f2bm-l{margin:0;font-size:15px;font-weight:800;color:#23412a}
+.f2bm-v{display:flex;flex-wrap:wrap;gap:8px}
+.f2bm-b{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px #d9cfbb;color:#23412a;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s,box-shadow .15s}
+.f2bm-b:hover{box-shadow:inset 0 0 0 1.5px #23412a}
+.f2bm-b[aria-pressed="true"]{background:#23412a;box-shadow:none;color:#fff}
+.f2bm-b:focus-visible,.f2bm-mer:focus-visible,.f2ir-b:focus-visible,.f2fel button:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
+.f2bm-ort{margin:0}
+.f2bm-mer{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:6px 4px;border:0;background:none;color:#23412a;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.f2bm-mer i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#23412a;color:#fff;font-style:normal;font-size:18px;line-height:1}
+.f2bm-mer[hidden],.f2bm-in[hidden]{display:none!important}
+.f2bm-in{display:flex;flex-direction:column;gap:12px}
+.f2bm-in .f2-txt{display:flex;flex-direction:column;gap:6px;font-weight:700;color:#23412a}
+.f2bm-in textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d9cfbb;border-radius:14px;background:#fff;font:inherit;font-size:15px;resize:vertical}
+/* bara vid riktiga fel */
+.f2fel{margin:0 0 14px;padding:16px 18px;border-radius:18px;background:#fbf0dc;box-shadow:inset 0 0 0 2px #e2b96a;display:flex;flex-direction:column;gap:8px;color:#3d2f12}
+.f2fel-h{margin:0;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;color:#5c4313}
+.f2fel-h i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#b8862e;color:#fff;font-style:normal;font-weight:900;font-size:15px}
+.f2fel-t{margin:0;font-size:15px;line-height:1.45}
+.f2fel-k{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.f2fel-k button{min-height:42px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.f2fel-visa{background:#23412a;color:#fff}
+.f2fel-visa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.f2fel-ok{background:#fff;color:#23412a;box-shadow:inset 0 0 0 1.5px #d9cfbb}
+/* Inte redo än? under skicka-knappen */
+body.f2-irpa #wiz .wiz-foot .in{flex-wrap:wrap;row-gap:10px}
+.f2ir{flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.f2ir-t{font-size:14px;font-weight:700;color:#5d6658;margin-right:2px}
+.f2ir-b{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px #23412a;color:#23412a;font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.f2ir-b:hover{background:#eef3ec}
+.f2ir-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (max-width:700px){
+  #wiz .f2kk2{grid-template-columns:1fr}
+  .f2bm{padding:16px 14px}
+  .f2ir{justify-content:stretch;flex-wrap:wrap}
+  .f2ir-t{flex:1 0 100%;text-align:center;margin:0}
+  .f2ir-b{flex:1;justify-content:center;padding:0 10px}
+}
+</style>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=n18c"></script>
 </html>
