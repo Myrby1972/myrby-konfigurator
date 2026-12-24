@@ -8383,7 +8383,7 @@ function zUi244(){const c=document.getElementById("cfgcanvas");if(!c)return;let 
   if(!c.classList.contains("v-plan")){if(u)u.remove();
     if(!r){r=document.createElement("label");r.className="wslide zslide244";
       r.innerHTML=`<span class="ws-t">Zooma</span><span class="ws-l">Hela bilden</span><input type="range" class="vrange" id="zoompos" min="0" max="100" step="1" value="0" style="--p:0%" aria-label="Zooma in i bilden"><span class="ws-l">Nära</span>`;c.appendChild(r)}
-    const i=r.querySelector("input"),v=Math.round(100*Math.log(Z244.z)/Z_LN244);if(+i.value!==v)i.value=v;i.style.setProperty("--p",v+"%");
+    const i=r.querySelector("input"),v=(c.classList.contains("gl3d-on")&&window.__gl3d&&window.__gl3d.zoomLevel)?Math.round(100*window.__gl3d.zoomLevel()):Math.round(100*Math.log(Z244.z)/Z_LN244);if(+i.value!==v)i.value=v;i.style.setProperty("--p",v+"%");
     c.classList.toggle("zpan244",Z244.z>1);return}
   if(r)r.remove();
   if(!u){u=document.createElement("div");u.className="zoom244";u.setAttribute("role","group");u.setAttribute("aria-label","Zooma bilden");
@@ -16931,6 +16931,32 @@ body.f2-irpa #wiz .wiz-foot .in{flex-wrap:wrap;row-gap:10px}
 @container (max-width:699.98px){#cfgcanvas .wljus{top:10px;right:10px;bottom:auto}#cfgcanvas .wljus .wl{min-height:34px}}
 </style>
 <script>document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ljus]");if(!b)return;e.preventDefault();e.stopPropagation();const P=window.__P27;P&&P.valj&&P.valj(b.dataset.ljus)},!0)</script>
+<script>/* ===== Rättningar efter genomgången som besökare (Carl 24/12) ===== */
+/* Bugg 2: en box eller ett rum går inte att dra smalare än minsta måttet (box 2 200 mm, rum 1 500 mm). Förut kunde box 2 bli 1 638 mm. */
+{ const _ra5 = rsApply; rsApply = function (dr, st) {
+  if (!dr || !st || !dr.walls || typeof f2On !== "function" || !f2On()) return _ra5.apply(this, arguments);
+  const fore = {}; Object.keys(dr.walls).forEach(k => (dr.walls[k] || []).forEach(m => { if (m && m.id) fore[m.id] = +m.w || 0 }));
+  const sp = f2GavSpar(dr, st), r = _ra5.apply(this, arguments);
+  const min = m => m.t === "box" ? F2M.minBox : m.t === "room" ? F2M.minRum : 0;
+  const fel = Object.keys(dr.walls).some(k => (dr.walls[k] || []).some(m => { const mn = m && min(m), w = +(m && m.w) || 0; return mn && w < mn - 1 && w < (fore[m.id] == null ? 1e9 : fore[m.id]) - 1 }));
+  if (!fel) return r;
+  f2GavAter(dr, st, sp); try { autoAll(dr) } catch (_) {}
+  if (!st.f2minSagt) { st.f2minSagt = 1; try { toast(`Boxen kan inte bli smalare än ${mm(F2M.minBox)} mm. Vill du ha färre boxar kan du ta bort en.`) } catch (_) {} try { f2Track("Rita: minsta bredd", { vagg: st.k }) } catch (_) {} }
+  const m = (dr.walls[st.k] || [])[st.i]; return m ? +m.w : r } }
+/* Bugg 4: "Ingången står framför box …" visas när läget är nytt, inte igen vid varje senare ändring (vrid box, lägg till box) */
+{ const _ds = dibSoon244; dibSoon244 = function (force) { try { if (force && f2On()) force = false } catch (_) {} return _ds.call(this, force) } }
+{ const _dt = dibToast244; let sist = null; dibToast244 = function (dr, force) { try { if (f2On() && dr) { const lay = layout(dr), hit = [];
+      (dr.doors || []).forEach(d => { const p0 = +d.p || 0, p1 = p0 + (+d.w || 0); lay.forEach(o => { if (!o.door && o.k === d.k && o.m.t === "box" && o.start < p1 - 20 && o.start + (+o.m.w) > p0 + 20) hit.push(o.nr) }) });
+      const k = [...new Set(hit)].join(",") + "|" + (dr.doors || []).map(d => d.id + d.k).join(); if (hit.length && k === sist) return; sist = hit.length ? k : null } } catch (_) {} return _dt.apply(this, arguments) } }
+/* samma sak för fönstren: "Ett fönster flyttades åt sidan för ingången" sägs en gång per ingång, inte vid varje ändring */
+{ const _tf = toast, sagt = new Set(); toast = function (m) { try { if (typeof m === "string" && f2On() && /flyttades åt sidan för ingången|inte plats och togs bort/.test(m)) { const k = m + "|" + ((D.drawing || {}).doors || []).map(d => d.id + d.k).join(); if (sagt.has(k)) return; sagt.add(k) } } catch (_) {} return _tf.apply(this, arguments) } }
+/* Bugg 5: varningar och fel får en varningsikon, inte en grön bock */
+const F2_TVARN = /^(Fyll i|Ingången står framför|Boxen kan inte|Det gick inte|Det finns ingen plats|.*(får inte plats|ryms inte|stannar här|för kort|saknas))/i;
+{ const _tv = toast; toast = function (m) { const r = _tv.apply(this, arguments); try { const t = document.getElementById("toast"); if (!t) return r; const v = typeof m === "string" && F2_TVARN.test(m); t.classList.toggle("varn", v);
+    if (v) { const sv = t.querySelector("svg"); if (sv) sv.outerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>' } } catch (_) {} return r } }
+{ const _ta = toastAct174; toastAct174 = function () { try { const t = document.getElementById("toast"); if (t) t.classList.remove("varn") } catch (_) {} return _ta.apply(this, arguments) } }
+</script>
+<style>#toast.varn svg{color:#e0a84a}</style>
 <script>/* Mätning i PostHog (Carl 24/12): vilka vyer kunden tittar på och hur länge, ljusvalet, och om reglagen och 3D används.
    Bara händelser, inget som syns eller ändrar verktyget. Rita: vy {vy, fran, tid (s i förra vyn)}, Rita: ljus {ljus}, Rita: vy används {vad} en gång per besök. */
 (()=>{const t=(e,p)=>{try{ph252(e,p)}catch(_){}},en={};let vy=null,t0=Date.now();
@@ -16943,5 +16969,5 @@ addEventListener("click",e=>{const c=e.target&&e.target.closest;if(!c)return;con
   if(f)engang("3D "+f.dataset.gl)},!0);
 addEventListener("input",e=>{const a=e.target&&e.target.getAttribute&&e.target.getAttribute("aria-label")||"";if(/stallgången/i.test(a))engang("gå i stallgången");else if(/^Zooma/i.test(a))engang("zoom")},!0);
 addEventListener("pointerdown",e=>{try{if(!e.target.closest||!e.target.closest("#cfgcanvas canvas"))return;const v=vyNu();if(v==="iso"||v==="walk"){const x=e.clientX,y=e.clientY,m=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>12){engang(v==="iso"?"vrida 3D":"titta runt i stallgången");off()}},off=()=>{removeEventListener("pointermove",m,!0);removeEventListener("pointerup",off,!0)};addEventListener("pointermove",m,!0);addEventListener("pointerup",off,!0)}}catch(_){}},!0)})()</script>
-<script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27b"></script>
+<script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27c"></script>
 </html>
