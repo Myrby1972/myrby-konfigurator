@@ -14361,7 +14361,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
     const nu = [["Du kliver in i ditt stall i 3D", "Gå runt och se det från alla håll."], ["Flytta och byt fritt", "Boxar, rum, front och kulör."], ["Skicka in när du vill", "Eller ladda ner som PDF och dela med en vän."]];
     aside = `<aside class="f2n-side f2n-nu" aria-label="Det här händer nu"><b class="f2n-st">Det här händer nu</b><ol>${nu.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>${hjalp}</aside>`;
   } else {
-    const rum = f2qRum(st.rum), sk3 = f2qSkiss(st.n, st.form, rum), bild = `<span class="f2n-skiss">${sk3 || f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length && !sk3 ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
+    const rum = n >= 2 || st.svar[2] ? f2qRum(st.rum) : [], sk3 = f2qSkiss(st.n, st.form, rum), bild = `<span class="f2n-skiss">${sk3 || f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length && !sk3 ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
     const rader = n === 1 ? `<p class="f2n-forst"><b>${e(T[0].charAt(0).toUpperCase() + T[0].slice(1))}.</b> Efter fråga 6 ser du stallet i 3D.</p>`
       : `<ul class="f2n-svar">${F2N_STEG.slice(0, n).map((r, i) => `<li class="f2n-rad${i + 1 === n ? " nu" : ""}"><span>${r}</span><b>${e(T[i])}</b></li>`).join("")}</ul>`;
     aside = `<aside class="f2n-side" aria-label="Ditt stall"><p class="f2n-sh"><b class="f2n-st">Ditt stall</b><span>ritas medan du svarar</span></p>${bild}${rader}${hjalp}${forra}</aside>`;
@@ -16804,18 +16804,22 @@ const F2BM_NAR = [["Inom 3 månader", "Inom 3 månader"], ["I år", "I år"], ["
 function f2BmHtml() { const q = (D.ui && D.ui.q255) || {}, pr = D.project || {}, c = D.customer || {}, k = f2Kund(), e = f2Esc;
   const ort = [c.zip, c.city].map(x => String(x || "").trim()).filter(Boolean).join(" ");
   let bilder = 0; try { bilder = (D.attachments || []).length } catch (_) {}
-  const oppen = !!(f2St().bmTxt || String(k.txt || "").trim() || bilder);
+  const har = !!(String(k.txt || "").trim() || bilder), oppen = f2St().bmTxt != null ? !!f2St().bmTxt : har;
   const rad = (rub, attr, val, opts) => `<div class="f2bm-q"><p class="f2bm-l">${e(rub)}</p><div class="f2bm-v" role="group" aria-label="${e(rub)}">${opts.map(([v, t]) => `<button type="button" class="f2bm-b" ${attr}="${e(v)}" aria-pressed="${val === v}">${e(t)}</button>`).join("")}</div></div>`;
   let bild = ""; try { bild = attachUI("Lägg till bilder", "Foto på stallet idag, en egen skiss eller ritning") } catch (_) {}
   return `<section class="f2bm" aria-labelledby="f2bm-h"><p class="f2bm-h" id="f2bm-h"><b>Berätta mer om ditt stall</b> <em>· frivilligt</em></p>
     ${rad("Finns stallet redan?", "data-f2bmhus", q.hus, F2BM_HUS)}${rad("Vill ni att Myrby monterar?", "data-f2mont", pr.mount, F2V_MONT)}${rad("När ska stallet vara klart?", "data-f2nar", pr.when, F2BM_NAR)}
     <label class="field f2bm-ort"><span>Var ligger stallet?</span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${e(ort)}" placeholder="Ort eller postnummer" autocomplete="address-level2"></label>
-    <button type="button" class="f2bm-mer" data-f2bmtxt aria-expanded="false" aria-controls="f2bm-in"${oppen ? " hidden" : ""}><i aria-hidden="true">+</i>Skriv något eller lägg till bilder</button>
-    <div class="f2bm-in" id="f2bm-in"${oppen ? "" : " hidden"}><label class="f2-txt"><span>Berätta gärna mer</span><textarea data-f2k="txt" rows="3" placeholder="Till exempel storlek på boxarna, hästarna eller annat vi bör veta">${e(k.txt || "")}</textarea></label>${bild}</div></section>` }
+    ${oppen ? "" : f2BmKnapp(false, har)}
+    <div class="f2bm-in" id="f2bm-in"${oppen ? "" : " hidden"}><label class="f2-txt"><span>Berätta gärna mer</span><textarea data-f2k="txt" rows="3" placeholder="Till exempel storlek på boxarna, hästarna eller annat vi bör veta">${e(k.txt || "")}</textarea></label>${bild}</div>${oppen ? f2BmKnapp(true, har) : ""}</section>` }
+function f2BmKnapp(oppen, har) { return `<button type="button" class="f2bm-mer" data-f2bmtxt aria-expanded="${oppen}" aria-controls="f2bm-in"><i aria-hidden="true">${oppen ? "−" : "+"}</i><span>${oppen ? "Fäll ihop" : har ? "Visa din text och dina bilder" : "Skriv något eller lägg till bilder"}</span></button>` }
 if (F2_VISNING) f2KundMer = function () { return f2BmHtml() };
 addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2bmhus],[data-f2bmtxt]"); if (!b || !f2On()) return; e.preventDefault(); e.stopPropagation();
-  if (b.hasAttribute("data-f2bmtxt")) { f2St().bmTxt = true; const i = document.getElementById("f2bm-in"); if (i) i.hidden = false; b.hidden = true; try { saveD() } catch (_) {}
-    setTimeout(() => { try { i.querySelector("textarea").focus() } catch (_) {} }, 30); f2Track("Rita: berätta mer", { oppen: true }); return }
+  if (b.hasAttribute("data-f2bmtxt")) { const i = document.getElementById("f2bm-in"), opp = b.getAttribute("aria-expanded") !== "true"; f2St().bmTxt = opp; try { saveD() } catch (_) {}
+    let bilder = 0; try { bilder = (D.attachments || []).length } catch (_) {} const har = !!(String(f2Kund().txt || "").trim() || bilder);
+    if (i) { i.hidden = !opp; b.outerHTML = ""; i.insertAdjacentHTML(opp ? "afterend" : "beforebegin", f2BmKnapp(opp, har)) }
+    if (opp) setTimeout(() => { try { i.querySelector("textarea").focus() } catch (_) {} }, 30); else { try { document.querySelector("[data-f2bmtxt]").focus() } catch (_) {} }
+    f2Track("Rita: berätta mer", { oppen: opp }); return }
   const v = b.dataset.f2bmhus; D.ui.q255 = Object.assign({}, D.ui.q255); D.ui.q255.hus = D.ui.q255.hus === v ? "" : v; try { saveD() } catch (_) {}
   b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b && D.ui.q255.hus === v))); f2Track("Rita: finns stallet", { v }) }, true);
 
@@ -16881,7 +16885,7 @@ body.f2-vis.f2-kundpg #wiz .send252{display:none}
 .f2bm-ort{margin:0}
 .f2bm-mer{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:6px 4px;border:0;background:none;color:#23412a;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .f2bm-mer i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#23412a;color:#fff;font-style:normal;font-size:18px;line-height:1}
-.f2bm-mer[hidden],.f2bm-in[hidden]{display:none!important}
+.f2bm-in[hidden]{display:none!important}
 .f2bm-in{display:flex;flex-direction:column;gap:12px}
 .f2bm-in .f2-txt{display:flex;flex-direction:column;gap:6px;font-weight:700;color:#23412a}
 .f2bm-in textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #d9cfbb;border-radius:14px;background:#fff;font:inherit;font-size:15px;resize:vertical}
