@@ -7949,10 +7949,11 @@ boxMove2=function(dr,k,id,t,snap){const len=rowLen244(dr,k),g=msel244(),ids=new 
 /* Raden minns om den stod mot väggens slut (c.end244, c.len244). Det som ändrar läget med flit (drag, ombyggnad av raden)
    sätter minnet direkt, så att förankringen aldrig drar tillbaka något kunden flyttat bort från väggen. */
 let af244busy=false;
-function rowMark244(dr,k){const c=dr.cfg?.[k];if(c){c.end244=Math.round(rowEnd244(dr,k));c.len244=Math.round(rowLen244(dr,k))}}
+const rowFp244=(dr,k)=>(dr.walls[k]||[]).map(m=>(m.t||"")+(m.id||"")+":"+Math.round(+m.w||0)).join(",");
+function rowMark244(dr,k){const c=dr.cfg?.[k];if(c){c.end244=Math.round(rowEnd244(dr,k));c.len244=Math.round(rowLen244(dr,k));c.fp244=rowFp244(dr,k)}}
 const flush244=(e,len)=>e>=len-SNAP244&&e<=len+1;
 {const _af=autoFill;autoFill=function(dr,k){if(af244busy||!dr||!dr.walls)return _af(dr,k);
-  const c=dr.cfg?.[k],ms0=dr.walls[k]||[],was=c&&c.len244!=null?flush244(c.end244,c.len244):flush244(rowEnd244(dr,k),rowLen244(dr,k));
+  const c=dr.cfg?.[k],ms0=dr.walls[k]||[],was=c&&c.len244!=null&&c.fp244===rowFp244(dr,k)?flush244(c.end244,c.len244):flush244(rowEnd244(dr,k),rowLen244(dr,k));
   const anch=!S.noAnch244&&was&&ms0.some(m=>m.t==="gap"&&m.gapBox)&&rowItems244(dr,k).length>0,train=was&&!S.noAnch244?wallTrain244(dr,k):null;
   _af(dr,k);
   if(anch){const ms=dr.walls[k]||[],diff=rowLen244(dr,k)-rowEnd244(dr,k);let gi=-1;ms.forEach((m,i)=>{if(m.t==="gap"&&m.gapBox)gi=i});
@@ -12851,7 +12852,7 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 #q255.f2n .f2n-skiss{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(120px,18vh,170px);padding:16px;box-sizing:border-box;border-radius:14px;background:var(--paper);border:1px solid #e6dfcf}
 #q255.f2n .f2n-skiss .f2q-boxar{max-width:100%}
 #q255.f2n .f2n-skiss .f2q-rad i{border:2px solid var(--g);background:var(--gl);border-radius:4px}
-#q255.f2n .f2n-skiss .f2q-rad i.f2q-tom{border-color:transparent;background:none}
+#q255.f2n .f2n-skiss .f2q-rad i.f2q-rm{display:grid;place-items:center;min-width:0;overflow:hidden;border-color:#b8964a;background:#f3e6c4} #q255.f2n .f2n-skiss .f2q-rm b{font-style:normal;font-size:10.5px;font-weight:800;color:#6b5427;line-height:1;white-space:nowrap} #q255.f2n .f2n-skiss .f2q-mrum .f2q-rad{gap:4px} #q255.f2n .f2n-skiss .f2q-mrum{max-width:100%} #q255.f2n .f2n-skiss .f2q-rad i.f2q-tom{border-color:transparent;background:none}
 #q255.f2n .f2n-skiss .f2q-gang{height:14px}
 #q255.f2n .f2n-rumtag{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
 #q255.f2n .f2n-rumtag i{padding:4px 10px;border-radius:999px;background:#f3e6c4;color:#6b5427;font-style:normal;font-size:12px;font-weight:900}
@@ -13050,7 +13051,7 @@ body.f2 .gl3d-top .gl3d-vinkel button[aria-pressed="true"]{background:#d8b257;co
 .f2k-h{margin:0;font-family:"EB Garamond",Georgia,serif;font-weight:400;font-size:1.9rem;color:#f3ecdd;line-height:1}
 .f2k-sub{margin:0 0 6px;font-size:.8rem;color:#c9c2a8}
 .f2k-l{margin:10px 0 2px;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c9c2a8}
-.f2k-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.f2k-chips.f2k-2{grid-template-columns:1fr 1fr}
+.f2k-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.f2k-chips.f2k-2{grid-template-columns:1fr 1fr} .f2k-chips.f2k-rot .f2k-chip:first-child{grid-column:1/-1}
 .f2k-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:0;background:#2a4a32;color:#f3ecdd;box-shadow:inset 0 0 0 1px #3f5f47;cursor:pointer;font:inherit;padding:6px 4px}
 .f2k-chip b{font-size:.95rem}.f2k-chip small{font-size:.66rem;color:#d8b257;font-weight:700}
 .f2k-chip[aria-pressed="true"]{background:#f3ecdd;color:#1e3932;box-shadow:none}.f2k-chip[aria-pressed="true"] small{color:#8a6d2f}
@@ -13509,7 +13510,7 @@ body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top 
 #q255.f2n .f2n-antin{box-sizing:border-box;display:flex;align-items:center;gap:clamp(20px,3vw,44px);width:300px;max-width:100%;height:clamp(70px,9.4vh,86px);padding:0 28px 0 48px;margin:0;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #23412a,0 0 0 6px rgba(216,178,87,.32);cursor:text;transition:box-shadow .15s}
 #q255.f2n .f2n-antin:hover{box-shadow:inset 0 0 0 2px #23412a,0 0 0 6px rgba(216,178,87,.45)}
 #q255.f2n .f2n-antin:focus-within{box-shadow:inset 0 0 0 2.5px #23412a,0 0 0 6px rgba(216,178,87,.6)}
-#q255.f2n .f2n-antin input{width:2.4ch;flex:0 0 auto;border:0;outline:0;background:none;padding:0;font-family:var(--f-display,"EB Garamond",Georgia,serif);font-size:clamp(42px,6vh,56px);line-height:1;color:#23412a;text-align:center;font-variant-numeric:tabular-nums}
+#q255.f2n .f2n-antin input::selection{background:rgba(216,178,87,.35);color:#23412a} #q255.f2n .f2n-antin input{caret-color:#23412a;width:2.4ch;flex:0 0 auto;border:0;outline:0;background:none;padding:0;font-family:var(--f-display,"EB Garamond",Georgia,serif);font-size:clamp(42px,6vh,56px);line-height:1;color:#23412a;text-align:center;font-variant-numeric:tabular-nums}
 #q255.f2n .f2n-antin span{font-size:clamp(17px,2.2vh,20px);font-weight:700;color:#23412a}
 #q255.f2n .f2n-antmsg{margin:-6px 0 0;width:300px;max-width:100%;text-align:left;font-size:15px;color:#4a5148;min-height:1.3em}
 #q255.f2n .f2n-antmsg.fel{color:#8a5a12;font-weight:600}
@@ -13614,7 +13615,7 @@ body.f2-puffpå #wiz .f2-showpg .f2-cta .f2-cta-b,body.f2-puffpå #wiz .f2v-top 
 #q255 .fx-blanda span{display:grid;gap:2px}
 #q255 .fx-blanda b{font-size:15px;font-weight:800}
 #q255 .fx-blanda small{font-size:13.5px;color:#4a5148}
-#q255 .fx-blanda.av{box-shadow:inset 0 0 0 1.5px #cfc6b2;padding-left:18px}
+#q255 .fx-blanda.av{background:#23412a;box-shadow:none;color:#fff;padding-left:18px} #q255 .fx-blanda.av:hover{background:#1a3021} #q255 .fx-blanda.av b{color:#fff} #q255 .fx-blanda.av small{color:#d9e4d6}
 #q255 .fx-blanda:focus-visible{outline:3px solid #d8b257;outline-offset:2px}
 #q255 .fx-blrub{margin:0;padding:10px 14px;border-radius:12px;background:#fbf3df;color:#5c4813;font-size:15px;line-height:1.4}
 #q255 .fx-blrub b{color:#3d3212}
@@ -14222,6 +14223,15 @@ const f2qName = id => { const p = prod(id); return p ? p.name.replace(" mellanv�
 const f2Yta = (fin, ral) => ((F2_YTA.find(y => y[0] === fin) || [])[1] || "") + (/ulverlack/.test(fin || "") ? " " + (((RALC[ral || "RAL 9005"] || [ral])[0]) || "").toLowerCase() : "");
 function f2qTxt(st) { const fm = f2Form(st.n, st.form); return [st.n + (st.n === 1 ? " box" : " boxar") + (st.n > 1 ? ", " + f2FormSmall(fm) : ""), f2qRum(st.rum).join(", ") || "Inga extra rum", f2Valda(st, 3).map(f2qName).join(" + "), f2Valda(st, 4).map(f2qName).join(" + "), String(st.fill || "").replace("Plast ", ""), f2Yta(st.finish, st.ral)] }
 /* bilden till fråga 1: boxarna i två rader, som stallet ritas */
+/* Skissen med rummen i raderna (Carl 23/12, punkt 3): samma mall som ritar showroomet, så rummen står där de hamnar. */
+function f2qSkiss(n, form, rum) { try { if (!rum || !rum.length) return ""; const fm = f2Form(n, form); if (f2ArL(fm)) return "";
+  const t = f2Tpl(n, rum, 0, form), std = f2Std(), kort = { Spolspilta: "Spol", Sadelkammare: "Sadel", Foderkammare: "Foder", Torkrum: "Tork" };
+  const rad = r => { const d = []; for (let i = 0; i < ((r && r.n) || 0); i++) d.push({ w: std }); ((r && (r.rooms || r.roomsEnd)) || []).forEach(x => d.push({ w: f2RoomW(x), r: x })); return d };
+  const A = rad(t.A), B = rad(t.B), len = r => r.reduce((a, x) => a + x.w, 0), max = Math.max(len(A), len(B), 1), enh = max / std;
+  const html = r => { if (!r.length) return ""; const fyll = max - len(r), mall = r.map(x => x.w + "fr").join(" ") + (fyll > 1 ? ` ${fyll}fr` : "");
+    return `<span class="f2q-rad" style="grid-template-columns:${mall}">${r.map(x => x.r ? `<i class="f2q-rm" style="aspect-ratio:${x.w}/${std}" title="${esc(x.r)}"><b>${esc(kort[x.r] || x.r)}</b></i>` : "<i></i>").join("")}</span>` };
+  const w = Math.min(96, 10 + enh * (B.length ? 17 : 15));
+  return `<span class="f2q-boxar f2q-mrum" style="inline-size:${Math.round(w)}%">${html(A)}${B.length ? `<span class="f2q-gang"></span>${html(B)}` : ""}</span>` } catch (_) { return "" } }
 function f2qBoxar(n, form) {
   const fm = f2Form(n, form);
   if (f2ArL(fm)) { const g = n >= 6 ? 2 : 1, a = n - g, cols = Math.max(a, 1), w = Math.min(92, 8 + cols * 9), col = fm === "Lh" ? cols : 1;
@@ -14351,7 +14361,7 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
     const nu = [["Du kliver in i ditt stall i 3D", "Gå runt och se det från alla håll."], ["Flytta och byt fritt", "Boxar, rum, front och kulör."], ["Skicka in när du vill", "Eller ladda ner som PDF och dela med en vän."]];
     aside = `<aside class="f2n-side f2n-nu" aria-label="Det här händer nu"><b class="f2n-st">Det här händer nu</b><ol>${nu.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join("")}</ol>${hjalp}</aside>`;
   } else {
-    const rum = f2qRum(st.rum), bild = `<span class="f2n-skiss">${f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
+    const rum = f2qRum(st.rum), sk3 = f2qSkiss(st.n, st.form, rum), bild = `<span class="f2n-skiss">${sk3 || f2qBoxar(st.n, st.form).replace(/width:(\d+)%/, (m, w) => `width:${Math.min(96, Math.round(w * 1.75))}%`)}${rum.length && !sk3 ? `<span class="f2n-rumtag">${rum.map(r => `<i>${e(r)}</i>`).join("")}</span>` : ""}</span>`;
     const rader = n === 1 ? `<p class="f2n-forst"><b>${e(T[0].charAt(0).toUpperCase() + T[0].slice(1))}.</b> Efter fråga 6 ser du stallet i 3D.</p>`
       : `<ul class="f2n-svar">${F2N_STEG.slice(0, n).map((r, i) => `<li class="f2n-rad${i + 1 === n ? " nu" : ""}"><span>${r}</span><b>${e(T[i])}</b></li>`).join("")}</ul>`;
     aside = `<aside class="f2n-side" aria-label="Ditt stall"><p class="f2n-sh"><b class="f2n-st">Ditt stall</b><span>ritas medan du svarar</span></p>${bild}${rader}${hjalp}${forra}</aside>`;
@@ -14371,12 +14381,14 @@ const f2nEnter = () => { try { return matchMedia("(pointer:fine) and (min-width:
 } }
 /* Fråga 1 (Carl och Nikki 17/12): antalet skrivs in i ett fält, inga plus, minus eller snabbval. Ditt stall ritas om medan kunden skriver. */
 function f2AntalLas(v) { const t = String(v || "").replace(/\D/g, ""); if (!t) return null; const n = +t; return n >= 1 && n <= F2_MAX ? n : 0 }
-function f2AntalFokus(slut) { const i = document.querySelector("#q255 [data-f2qnin]"); if (!i) return; try { i.focus({ preventScroll: true }); const l = i.value.length; i.setSelectionRange(slut ? l : 0, l) } catch (_) {} }
+function f2AntalFokus(slut) { const i = document.querySelector("#q255 [data-f2qnin]"); if (!i) return; try { i.focus({ preventScroll: true }); const l = i.value.length; i.setSelectionRange(l, l); i.__f2ny = !slut } catch (_) {} }
 document.addEventListener("input", e => { const i = e.target.closest && e.target.closest("#q255 [data-f2qnin]"); if (!i) return; const st = window.__q255S; if (!st) return;
   const ren = i.value.replace(/\D/g, "").slice(0, 2); if (ren !== i.value) i.value = ren;
   const n = f2AntalLas(ren), msg = document.getElementById("f2n-antmsg");
   if (n) { if (n !== st.n) { st.n = n; st.svar[1] = 1; q255Render(); f2AntalFokus(true) } else if (msg) { msg.textContent = `Skriv antalet, från 1 till ${F2_MAX}.`; msg.classList.remove("fel") } }
   else if (msg) { msg.textContent = ren ? `Skriv ett tal från 1 till ${F2_MAX}.` : `Skriv antalet, från 1 till ${F2_MAX}.`; msg.classList.toggle("fel", !!ren) } }, true);
+document.addEventListener("focusin", e => { const i = e.target.closest && e.target.closest("#q255 [data-f2qnin]"); if (i) { i.__f2ny = true; setTimeout(() => { try { const l = i.value.length; i.setSelectionRange(l, l) } catch (_) {} }, 0) } }, true);
+document.addEventListener("beforeinput", e => { const i = e.target.closest && e.target.closest("#q255 [data-f2qnin]"); if (!i || !i.__f2ny) return; i.__f2ny = false; if (e.inputType === "insertText" && /^[0-9]+$/.test(e.data || "")) { e.preventDefault(); i.value = e.data.slice(0, 2); i.setSelectionRange(i.value.length, i.value.length); i.dispatchEvent(new Event("input", { bubbles: true })) } }, true);
 document.addEventListener("focusout", e => { const i = e.target.closest && e.target.closest("#q255 [data-f2qnin]"); if (!i) return; const st = window.__q255S; if (st && !f2AntalLas(i.value)) { i.value = st.n; const msg = document.getElementById("f2n-antmsg"); if (msg) { msg.textContent = `Skriv antalet, från 1 till ${F2_MAX}.`; msg.classList.remove("fel") } } }, true);
 document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest("#q255 [data-f2qnin]"); if (!i || e.key !== "Enter" || e.isComposing) return; e.preventDefault();
   if (!f2AntalLas(i.value)) { i.value = (window.__q255S || {}).n || 1; return } const go = document.querySelector("#q255 .f2n-go"); if (go) go.click() }, true);
@@ -14627,7 +14639,7 @@ function f2IntroHtml() {
       <div class="f2h-cta"><button type="button" class="f2h-go" data-f2start>${kub}Kliv in i showroomet${pil}</button><button type="button" class="f2h-bok" data-bok258="oppna" aria-haspopup="dialog">${pen}Boka en stallplanerare</button></div>
       <p class="f2h-tr">Kostnadsfritt och inget är bindande. Hellre prata? Ring <a href="tel:+4617185790">0171-857 90</a></p>
     </div>
-    <div class="f2h-bild" role="img" aria-label="Optimal-stall i Myrbygrönt med dekorkulor i mässing, fotorealistisk bild från Myrbys digitala showroom"><span class="f2h-chip f2h-c1"><i></i>Fotorealistisk 3D</span><span class="f2h-chip f2h-c2">Alla nio fronter</span><span class="f2h-chip f2h-c3">Gå runt i stallgången</span>
+    <div class="f2h-bild" role="img" aria-label="Optimal-stall i Myrbygrönt med dekorkulor i mässing, fotorealistisk bild från Myrbys digitala showroom">
       <span class="f2h-cap"><small>Exempel från showroomet</small><b>Optimal i Myrbygrönt med dekorkulor i mässing</b></span></div></div></div>`;
 }
 
@@ -15210,16 +15222,16 @@ function f2VyHtml(n, cur) {
       <button type="button" class="fx-pil v" data-fxsteg="-1" aria-label="Föregående">${pil("M15 5l-7 7 7 7")}</button><button type="button" class="fx-pil h" data-fxsteg="1" aria-label="Nästa">${pil("M9 5l7 7-7 7")}</button><span class="fx-nr" aria-live="polite">${i + 1} / ${L.length}</span></div>
     <div class="fx-info"><div><b>${e(x.namn)}</b><small>${e(x.txt)}</small></div>${f2VyValdKnapp(n, x.id, valda)}<span class="fx-las">${ib(x.id, false)}</span></div></div>
     <div class="fx-lista${bl ? " blanda" : ""}" role="group" aria-label="${n === 3 ? "Fronter" : "Mellanväggar"}"><p>${n === 3 ? "Alla nio fronter" : "Alla sex mellanväggar"}</p>${L.map(y => { const nr = valda.indexOf(y.id) + 1;
-      return `<div class="fx-radw${nr ? " valt" : ""}"><button type="button" class="fx-rad${nr ? " valt" : ""}" data-fxid="${e(y.id)}" aria-current="${y.id === x.id}" aria-checked="${!!nr}"${bl ? ` aria-label="${nr ? "Ta bort" : "Välj"} ${e(y.namn)}"` : ""}><img src="https://myrby1972.github.io/myrby-konfigurator/kort/liten/${e(y.id)}.jpg" alt="" loading="lazy" decoding="async"><span><b>${e(y.namn)}</b>${y.tag ? `<em>${e(y.tag)}</em>` : ""}</span>${nr === 1 && valda.length > 1 ? `<i class="fx-hu">${hu}</i>` : ""}${bl ? `<i class="fx-box" aria-hidden="true">${nr ? F2_VY_OK : ""}</i>` : ""}</button></div>` }).join("")}</div>
+      return `<div class="fx-radw${nr ? " valt" : ""}"><button type="button" class="fx-rad${nr ? " valt" : ""}" data-fxid="${e(y.id)}" aria-current="${y.id === x.id}" aria-checked="${!!nr}"${bl ? ` aria-label="${nr ? "Ta bort" : "Välj"} ${e(y.namn)}"` : ""}><img src="https://myrby1972.github.io/myrby-konfigurator/kort/liten/${e(y.id)}.jpg" alt="" loading="lazy" decoding="async"><span><b>${e(y.namn)}</b>${y.tag ? `<em>${e(y.tag)}</em>` : ""}</span>${bl ? `<i class="fx-box" aria-hidden="true">${nr ? F2_VY_OK : ""}</i>` : ""}</button></div>` }).join("")}</div>
     <div class="fx-blrad${bl ? " pa" : ""}">${bl ? `<p class="fx-sum">${valda.length > 1 ? f2VySum(n, valda) : `<strong>Välj alla ${n === 3 ? "fronter" : "mellanväggar"} du vill blanda.</strong> Tryck på en bild för att välja den eller ta bort den.`}</p><button type="button" class="fx-blanda av" data-fxblanda="av"><span><b>Bara en ${n === 3 ? "front" : "mellanvägg"}</b><small>Behåll ${e(f2qName(valda[0]))}</small></span></button>` : `<button type="button" class="fx-blanda" data-fxblanda="pa"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM13 13h7v7h-7zM4 13h7v7H4z"/></svg></i><span><b>Blanda flera ${n === 3 ? "fronter" : "mellanväggar"}</b><small>Olika ${n === 3 ? "fronter" : "mellanväggar"} till olika boxar</small></span></button>`}</div></div>`;
 }
 function f2VyValdKnapp(n, id, valda) { const nr = valda.indexOf(id) + 1, hu = n === 3 ? "Huvudfront" : "Huvudvägg";
   if (!nr) return `<button type="button" class="fx-vald fx-lagg" data-fxck="${f2Esc(id)}"><i>+</i>Lägg till</button>`;
   if (valda.length === 1) return `<span class="fx-vald"><i>${F2_VY_OK}</i>Ditt val</span>`;
-  return `<button type="button" class="fx-vald" data-fxck="${f2Esc(id)}" title="Tryck för att ta bort"><i>${F2_VY_OK}</i>${nr === 1 ? hu : "Vald"}</button>` }
+  return `<button type="button" class="fx-vald" data-fxck="${f2Esc(id)}" title="Tryck för att ta bort"><i>${F2_VY_OK}</i>Vald</button>` }
 function f2VySum(n, valda) { const nm = valda.map(id => f2qName(id)), lista = nm.length === 2 ? nm.join(" och ") : nm.slice(0, -1).join(", ") + " och " + nm[nm.length - 1];
   const ord = n === 3 ? ["fronter", "huvudfronten", "boxar som får"] : ["mellanväggar", "huvudväggen", "väggar som blir"];
-  return `<strong>${nm.length} ${ord[0]} valda: ${f2Esc(lista)}.</strong> ${f2Esc(nm[0])} är ${ord[1]} och ritas i alla boxar. I showroomet väljer du vilka ${ord[2]} ${f2Esc(nm.slice(1).join(" eller "))}.` }
+  return `<strong>${nm.length} ${ord[0]} valda: ${f2Esc(lista)}.</strong> I showroomet väljer du vilka ${ord[2]} ${f2Esc(nm.slice(1).join(" eller "))}.` }
 function f2VyToggla(st, n, id) { const l = f2Valda(st, n).slice(), i = l.indexOf(id);
   if (i >= 0) { if (l.length === 1) { try { toast(n === 3 ? "Minst en front behövs" : "Minst en mellanvägg behövs") } catch (_) {} return } l.splice(i, 1) } else l.push(id);
   if (n === 3) { st.fronter = l; st.front = l[0]; const ok = fillsFor(l[0]); if (!ok.includes(st.fill)) st.fill = ok[0] } else { st.vaggar = l; st.wall = l[0] }
@@ -15902,7 +15914,7 @@ function f2RKortHtml(o) {
     ${q(3, "Hur långt ska rummet vara?")}<div class="f2k-egen"><label class="f2k-in"><span class="f2k-sr">Rummets längd i millimeter, från väggen in mot stallgången</span><input type="text" inputmode="numeric" data-f2rlw value="${mm(d)}" placeholder="t.ex. 3 000"><i>mm</i></label><button type="button" class="f2k-ok" data-f2rlok>OK</button></div>
     <p class="f2k-tips">Längden räknas från väggen in mot stallgången.</p>
     ${(() => { const rr = +m.rot || 0, okk = `<span class="f2k-bock" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`;
-      return `${q(4, "Vart pekar dörren?")}<div class="f2k-chips f2k-2 f2k-rot">${[[0, "Stallgången", 0], [90, "Åt vänster", 90], [-90, "Åt höger", -90], [180, "Ytterväggen", 180]].map(([v, t, a]) => `<button type="button" class="f2k-chip" data-f2rrot="${v}" aria-pressed="${rr === v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${o.k === "S" && Math.abs(a) !== 90 ? a + 180 : a}deg)"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${t}</b>${rr === v ? okk : ""}</button>`).join("")}</div>
+      return `${q(4, "Vart pekar dörren?")}<div class="f2k-chips f2k-2 f2k-rot">${[[0, "Stallgången", 0], [90, "Åt vänster", 90], [-90, "Åt höger", -90]].map(([v, t, a]) => `<button type="button" class="f2k-chip" data-f2rrot="${v}" aria-pressed="${rr === v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${o.k === "S" && Math.abs(a) !== 90 ? a + 180 : a}deg)"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${t}</b>${rr === v ? okk : ""}</button>`).join("")}</div>
       <p class="f2k-tips">${rr ? "Hela rummet är vridet, med dörren." : "Vrid hela rummet, med dörren, till exempel mot en box eller en ledig yta."}</p>` })()}
     ${q(5, "Vill du flytta rummet?")}<div class="f2k-chips f2k-2 f2k-flytt"><button type="button" class="f2k-chip" data-f2rflytt="-1" ${forst ? "disabled" : ""}>${ik("M19 12H5M11 6l-6 6 6 6")}<b>Åt vänster</b></button><button type="button" class="f2k-chip" data-f2rflytt="1" ${sist ? "disabled" : ""}><b>Åt höger</b>${ik("M5 12h14M13 6l6 6-6 6")}</button>
     ${o.k === "N" || o.k === "S" ? `<button type="button" class="f2k-chip f2k-sida" data-f2rsida="${o.k === "N" ? "S" : "N"}">${ik("M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5")}<b>Till ${F2_VAGGNAMN[o.k === "N" ? "S" : "N"].replace("Långsida", "långsida")}</b></button>` : ""}</div>
@@ -16545,13 +16557,13 @@ f2KortHtml = function (o) {
     ${av ? `<p class="f2k-avvik"><i aria-hidden="true">i</i><span>${e(av.text)}</span></p>` : ""}
     <p class="f2k-tips">${e(djTxt)}</p>
     ${!rot && (g.andra.length || c.helaD) ? `<label class="f2k-hela"><input type="checkbox" data-f2khela ${hela ? "checked" : ""}><span>Samma djup på hela ${sida.charAt(0).toLowerCase() + sida.slice(1)}</span></label>` : ""}
-    ${fl.length > 1 ? `${q("Front i den här boxen")}<div class="f2k-chips f2k-valen">${fl.map((id, i) => valj("data-f2kfront", id, id === ff, e(f2qName(id)), i === 0 ? "Huvudfront" : "")).join("")}</div>` : ""}
+    ${fl.length > 1 ? `${q("Front i den här boxen")}<div class="f2k-chips f2k-valen">${fl.map((id, i) => valj("data-f2kfront", id, id === ff, e(f2qName(id)), "")).join("")}</div>` : ""}
     ${wl.length > 1 && kant.length ? `${q(kant.length > 1 ? "Mellanväggarna vid den här boxen" : "Mellanväggen vid den här boxen")}${kant.map(p => { const nb = p.nb, mot = !nb ? "den lediga ytan" : nb.t === "box" ? "box " + (f2Nr(dr, nb.id) || "") : nb.t === "room" ? (F2_BEST[nb.name] || (nb.name || "rummet").toLowerCase()) : "den lediga ytan";
-      return `<p class="f2k-l2">Väggen mot ${e(mot)}</p><div class="f2k-chips f2k-valen">${wl.map((id, i) => valj("data-f2kvagg", id, id === p.w, e(f2qName(id)), i === 0 ? "Huvudvägg" : "").replace("data-f2kvagg=", `data-f2kkey="${e(p.key)}" data-f2kvagg=`)).join("")}</div>` }).join("")}` : ""}
+      return `<p class="f2k-l2">Väggen mot ${e(mot)}</p><div class="f2k-chips f2k-valen">${wl.map((id, i) => valj("data-f2kvagg", id, id === p.w, e(f2qName(id)), "").replace("data-f2kvagg=", `data-f2kkey="${e(p.key)}" data-f2kvagg=`)).join("")}</div>` }).join("")}` : ""}
     ${q("Dörren")}${opt ? `<div class="f2k-chips f2k-2 f2k-typ2">${valj("data-f2kslag", "0", !slag, "Skjutdörr")}${valj("data-f2kslag", "1", slag, "Slagdörr", smal && !slag ? "Förslag under 2,5 m" : "")}</div>
       ${smal && !slag ? `<p class="f2k-tips">Boxen är smalare än 2,5 m. Då brukar en slagdörr passa bättre än en skjutdörr.</p>` : ""}` : ""}
     <p class="f2k-l2">${opt && !slag ? "Dörren glider åt" : "Dörren öppnas åt"}</p><div class="f2k-chips f2k-2 f2k-dorr">${[["L", "Till vänster"], ["R", "Till höger"]].map(([v, t]) => { const on = (v === "R") === h; return `<button type="button" class="f2k-chip" data-f2kdir="${v}" aria-pressed="${on}">${F2V_DORR(v === "R", opt && !slag)}<b>${t}</b>${on ? ok : ""}</button>` }).join("")}</div>
-    ${q("Vart pekar fronten?")}<div class="f2k-chips f2k-2 f2k-rot">${[[0, "Stallgången", 0], [90, "Åt vänster", 90], [-90, "Åt höger", -90], [180, "Ytterväggen", 180]].map(([v, t, a]) => `<button type="button" class="f2k-chip" data-f2krot="${v}" aria-pressed="${rot === v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${o.k === "S" && Math.abs(a) !== 90 ? a + 180 : a}deg)"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${t}</b>${rot === v ? ok : ""}</button>`).join("")}</div>
+    ${q("Vart pekar fronten?")}<div class="f2k-chips f2k-2 f2k-rot">${[[0, "Stallgången", 0], [90, "Åt vänster", 90], [-90, "Åt höger", -90]].map(([v, t, a]) => `<button type="button" class="f2k-chip" data-f2krot="${v}" aria-pressed="${rot === v}"><svg viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${o.k === "S" && Math.abs(a) !== 90 ? a + 180 : a}deg)"><path d="M12 4v16M6 14l6 6 6-6"/></svg><b>${t}</b>${rot === v ? ok : ""}</button>`).join("")}</div>
     <p class="f2k-tips">${rot ? "Hela boxen är vriden, med front, dörr och ingång." : "Vrid hela boxen, med front, dörr och ingång, till exempel mot en ledig yta."}</p>
     ${q("Placering")}<div class="f2k-chips f2k-plac"><button type="button" class="f2k-chip" data-f2kvagg2="1" aria-expanded="${!!D.ui.f2kFlytta}">${pil("M5 12h14M13 6l6 6-6 6")}<b>Flytta till annan vägg</b></button></div>
     ${(() => { const ms = dr.walls[o.k] || [], i = ms.findIndex(m => m.id === o.m.id), forst = !ms.slice(0, i).some(m => m.t !== "gap"), sist = !ms.slice(i + 1).some(m => m.t !== "gap");
@@ -16630,6 +16642,31 @@ function f2FlyttaTill(id, k) { const dr = D.drawing; if (!dr) return; const snap
     if (a && b) Object.assign(ram.style, { top: Math.min(a[1], b[1]) + "px", height: Math.abs(b[1] - a[1]) + "px" }); if (mid) el.style.top = mid[1] + "px";
     el.innerHTML = `<i aria-hidden="true">↕</i>${mm(drag.v)} mm` }, { capture: true, passive: false });
   const upp = e => { if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return; const d = drag; drag = null; el.classList.remove("pa"); if (d.v !== d.i.d) { if (d.i.rotB) f2KortBredd(d.v); else f2KortDjup(d.v) } setTimeout(visa, 50) };
+  addEventListener("pointerup", upp, true); addEventListener("pointercancel", upp, true);
+  setInterval(() => { try { if (!drag) visa() } catch (_) {} }, 250);
+})();
+
+/* Dra djupet på rummen (Carl 23/12, punkt 8): när ett rumskort är öppet visar en guldram rummet, och handtaget på framkanten drar rummets
+   längd från väggen in mot stallgången. Steg om 50 mm, 1 000 till 9 000 mm. Rum som är vridna åt sidan dras inte. */
+(() => { let el = null, ram = null, drag = null;
+  const svgEl = () => document.querySelector("#cfgcanvas svg.pretty");
+  const skarm = (x, y) => { const sv = svgEl(), m = sv && sv.getScreenCTM(); return m ? [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f] : null };
+  const plan = (x, y) => { const sv = svgEl(), m = sv && sv.getScreenCTM(); if (!m) return null; const p = sv.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m.inverse()) };
+  const info = () => { const o = typeof f2KortRum === "function" ? f2KortRum() : null; if (!o || !(o.k === "N" || o.k === "S") || Math.abs(+o.m.rot || 0) === 90) return null;
+    const x0 = +o.start, x1 = x0 + (+o.m.w || 0), d = +o.m.d || 3000; if (!(x1 > x0)) return null; return { o, k: o.k, x0, x1, d, W: +D.drawing.W } };
+  const rita = (i, d) => { const yF = i.k === "N" ? d : i.W - d, yB = i.k === "N" ? 0 : i.W, a = skarm(i.x0, yB), b = skarm(i.x1, yF), mid = skarm((i.x0 + i.x1) / 2, yF); if (!a || !b || !mid) return false;
+    Object.assign(ram.style, { left: Math.min(a[0], b[0]) + "px", top: Math.min(a[1], b[1]) + "px", width: Math.abs(b[0] - a[0]) + "px", height: Math.abs(b[1] - a[1]) + "px" }); el.style.left = mid[0] + "px"; el.style.top = mid[1] + "px"; return mid };
+  const visa = () => { const i = !drag && info(); if (!i) { if (!drag) { if (el) el.hidden = true; if (ram) ram.hidden = true } return }
+    if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "f2-djupdra f2-rumdra"; document.body.appendChild(el);
+      ram = document.createElement("div"); ram.className = "f2-djupram f2-rumram"; document.body.appendChild(ram); el.addEventListener("pointerdown", ned) }
+    const mid = rita(i, i.d), cv = document.getElementById("cfgcanvas"), r = cv && cv.getBoundingClientRect(); if (!mid || !r || mid[1] < r.top || mid[1] > r.bottom) { el.hidden = true; ram.hidden = true; return }
+    el.innerHTML = `<i aria-hidden="true">↕</i>Dra djupet`; el.setAttribute("aria-label", `Dra djupet på ${(i.o.m.name || "rummet").toLowerCase()}`); el.hidden = false; ram.hidden = false };
+  const ned = e => { const i = info(); if (!i) return; e.preventDefault(); e.stopPropagation(); const p = plan(e.clientX, e.clientY); if (!p) return;
+    drag = { i, y0: p.y, v: i.d, id: e.pointerId }; try { el.setPointerCapture(e.pointerId) } catch (_) {} el.classList.add("pa") };
+  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; e.preventDefault(); const p = plan(e.clientX, e.clientY); if (!p) return;
+    const dy = (p.y - drag.y0) * (drag.i.k === "N" ? 1 : -1); drag.v = Math.max(1000, Math.min(9000, Math.round((drag.i.d + dy) / 50) * 50)); rita(drag.i, drag.v);
+    el.innerHTML = `<i aria-hidden="true">↕</i>${mm(drag.v)} mm` }, { capture: true, passive: false });
+  const upp = e => { if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return; const d = drag; drag = null; el.classList.remove("pa"); if (d.v !== d.i.d) { try { f2RumLangd(d.v) } catch (_) {} } setTimeout(visa, 50) };
   addEventListener("pointerup", upp, true); addEventListener("pointercancel", upp, true);
   setInterval(() => { try { if (!drag) visa() } catch (_) {} }, 250);
 })();
