@@ -16985,6 +16985,185 @@ const F2_DES3D = ["stolp", "f2dorr", "dekor", "f2kulor"];
           if ((k === "dekor" || k === "f2kulor") && D.ui.view === "iso") setTimeout(() => { try { const g = window.__gl3d; if (g && !sjalv && D.ui.view === "iso" && (wizPages()[S.wizStep] || {}).key === k && g.view !== "photo") g.photo(0) } catch (_) {} }, 1800) } } } } catch (_) {}
     return _rw.apply(this, arguments) }; try { Object.keys(_rw).forEach(k => { try { renderWiz[k] = _rw[k] } catch (_) {} }); Object.defineProperty(renderWiz, "dir", { get() { return _rw.dir }, set(v) { _rw.dir = v } }) } catch (_) {} }
 </script>
+<script>/* ===== Sista steget och Nästa-knapparna (Carl 25/12 01.20) =====
+   1–2: "Vill ni att Myrby monterar?" och "När ska stallet vara klart?" tas bort (det går Myrby igenom i efterhand).
+   3–4: "Berätta gärna mer" och bilderna syns direkt, och det står tydligt att allt i rutan är frivilligt.
+   Löftena (Kostnadsfritt, Inget är bindande, Svar inom …) står på en rad ovanför namn, e-post och telefon. */
+function f2BmHtml2() { const q = (D.ui && D.ui.q255) || {}, c = D.customer || {}, k = f2Kund(), e = f2Esc;
+  const ort = [c.zip, c.city].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  const rad = (rub, attr, val, opts) => `<div class="f2bm-q"><p class="f2bm-l">${e(rub)}</p><div class="f2bm-v" role="group" aria-label="${e(rub)}">${opts.map(([v, t]) => `<button type="button" class="f2bm-b" ${attr}="${e(v)}" aria-pressed="${val === v}">${e(t)}</button>`).join("")}</div></div>`;
+  let bild = ""; try { bild = attachUI("Lägg till bilder", "Foto på stallet idag, en egen skiss eller ritning") } catch (_) {}
+  return `<section class="f2bm f2bm2" aria-labelledby="f2bm-h" aria-describedby="f2bm2-sub">
+    <div class="f2bm2-top"><p class="f2bm-h" id="f2bm-h"><b>Berätta mer om ditt stall</b></p><span class="f2bm2-frv">Frivilligt</span></div>
+    <p class="f2bm2-sub" id="f2bm2-sub">Inget här behövs för att skicka. Fyll i det du vill, resten går vi igenom tillsammans.</p>
+    ${rad("Finns stallet redan?", "data-f2bmhus", q.hus, F2BM_HUS)}
+    <label class="field f2bm-ort"><span>Var ligger stallet?</span><input class="input" type="text" id="w-customer-city" data-dpath="customer.city" value="${e(ort)}" placeholder="Ort eller postnummer" autocomplete="address-level2"></label>
+    <div class="f2bm-in" id="f2bm-in"><label class="f2-txt"><span>Berätta gärna mer</span><textarea data-f2k="txt" rows="3" placeholder="Till exempel storlek på boxarna, hästarna eller annat vi bör veta">${e(k.txt || "")}</textarea></label>${bild}</div></section>` }
+/* 25/12 01.40 (Carl): hela sista steget ska synas utan att skrolla och kännas lätt. Den frivilliga rutan blir tre rader:
+   rubrik med Frivilligt, en rad med Vi bygger om / Nybygge och orten, och en textruta med Lägg till bild inuti. */
+function f2BmHtml3() { const q = (D.ui && D.ui.q255) || {}, c = D.customer || {}, k = f2Kund(), e = f2Esc;
+  const ort = [c.zip, c.city].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  const HUS = [["finns", "Vi bygger om"], ["bygg", "Nybygge"]];
+  let bild = ""; try { bild = attachUI("Lägg till bild", "") } catch (_) {}
+  return `<section class="f2bm f2bm3" aria-labelledby="f2bm-h">
+    <div class="f2bm3-top"><p class="f2bm3-h" id="f2bm-h">Vill du berätta mer?</p><span class="f2bm2-frv">Frivilligt</span></div>
+    <div class="f2bm3-rad"><div class="f2bm-v f2bm3-v" role="group" aria-label="Finns stallet redan?">${HUS.map(([v, t]) => `<button type="button" class="f2bm-b" data-f2bmhus="${e(v)}" aria-pressed="${q.hus === v}">${e(t)}</button>`).join("")}</div>
+      <input class="input f2bm3-ort" type="text" id="w-customer-city" data-dpath="customer.city" value="${e(ort)}" placeholder="Var ligger stallet?" aria-label="Var ligger stallet? Ort eller postnummer" autocomplete="address-level2"></div>
+    <div class="f2bm3-txt" id="f2bm-in"><textarea data-f2k="txt" rows="1" aria-label="Berätta gärna mer" placeholder="Berätta gärna mer, till exempel om hästarna, boxarna eller hur ni vill ha det">${e(k.txt || "")}</textarea><div class="f2bm3-bild">${bild}<span class="f2bm3-bt">Foto på stallet idag, en skiss eller en ritning</span></div></div></section>` }
+if (typeof F2_VISNING !== "undefined" && F2_VISNING) f2KundMer = function () { return f2BmHtml3() };
+/* löftena överst på sidan, före namn, e-post och telefon */
+{ const flytta = A => { if (!Array.isArray(A)) return; const it = A.findIndex(x => x && x.id === "f2-trygg"), ik = A.findIndex(x => x && x.id === "k-kontakt"); if (it > ik && ik >= 0) { const [t] = A.splice(it, 1); A.splice(ik, 0, t) } };
+  const _wp = wizPages; wizPages = function () { const L = _wp.apply(this, arguments); try { if (f2On() && Array.isArray(L)) { flytta(L); L.forEach(p => p && flytta(p.list)) } } catch (_) {} return L };
+  try { Object.keys(_wp).forEach(k => { try { wizPages[k] = _wp[k] } catch (_) {} }) } catch (_) {} }
+/* 6: "Ditt stall · 8 boxar · Materiallista" bredvid Tillbaka tas bort (Carl: onödigt). Materiallistan står i stället på ritningsbladet. */
+{ const _pf = priceFoot; priceFoot = function () { try { if (f2On()) return "" } catch (_) {} return _pf.apply(this, arguments) } }
+/* 7: materiallistan på bladet "Din stallinredning är klar", under tabellen */
+let F2_MATK = "";
+function f2MatFill() { try { if (!f2On() || !D.drawing) return; const tb = document.querySelector("#wiz .fsheet .ftb"); if (!tb) return;
+  let rows = []; try { rows = drwMaterials2(D.drawing).rows || [] } catch (_) {} const key = JSON.stringify(rows); let el = tb.parentElement.querySelector(":scope>.f2-fmat");
+  if (el && el.dataset.k === key) return; if (!el) { el = document.createElement("section"); el.className = "f2-fmat"; el.setAttribute("aria-label", "Materiallista"); tb.insertAdjacentElement("afterend", el) }
+  el.dataset.k = key; const e = f2Esc;
+  el.innerHTML = `<div class="f2-fmat-h"><b>Materiallista</b><span>Uppdateras när du ritar</span></div>` + (rows.length ? `<div class="f2-fmat-l">${rows.map(([c, x, n]) => `<div class="f2-fmat-r"><span>${c ? `<i>${e(c)}</i>` : ""}${e(x)}</span><b>${e(String(n))}</b></div>`).join("")}</div>` : `<p class="f2-fmat-f">Listan fylls på när du ritar.</p>`) + `<p class="f2-fmat-f">Priser kommer i ditt förslag. Inget är bindande.</p>` } catch (_) {} }
+/* bladet krymper bilderna så att hela bladet får plats utan att skrolla; materiallistan räknas inte, den får skrollas fram under */
+{ const _fit = fit197; fit197 = function () { const el = document.querySelector("#wiz .f2-fmat"); if (el) el.style.display = "none"; try { return _fit.apply(this, arguments) } finally { if (el) el.style.display = "" } } }
+function f2TryggFlytt() { try { const t = document.getElementById("q-f2-trygg"), n = document.getElementById("w-customer-name"), f = n && n.closest("label, .field");
+    if (t && f && f.previousElementSibling !== t && !t.contains(f)) { f.parentElement.insertBefore(t, f); t.classList.add("f2-trygg-upp") } } catch (_) {} }
+try { new MutationObserver(() => { if (document.querySelector("#wiz .fsheet .ftb")) f2MatFill(); if (document.getElementById("q-f2-trygg")) f2TryggFlytt(); const w = document.getElementById("wiz"); if (w) { const p = !!document.getElementById("w-customer-name") && f2On(); if (w.classList.contains("f2-kund3") !== p) w.classList.toggle("f2-kund3", p) } }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+</script>
+<style>
+.f2-fmat{margin-top:18px;padding-top:14px}
+.f2-trygg-upp{margin:-6px 0 6px}
+.f2-trygg-upp .f2-ktrygg{margin:0!important}
+.f2-fmat-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.f2-fmat-h b{font:400 1.35rem/1.1 "EB Garamond",Georgia,serif;color:var(--green)}
+.f2-fmat-h span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:#857c6c;font-weight:700}
+.f2-fmat-l{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.f2-fmat-r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e6dfcf;font-size:.92rem;color:#26352e}
+.f2-fmat-r i{font-style:normal;font-weight:800;color:#9a7b2f;margin-right:8px}
+.f2-fmat-r b{font-weight:800;color:var(--green)}
+.f2-fmat-f{margin:10px 0 0;font-size:.85rem;color:#6b756f}
+@media (max-width:1180px){.f2-fmat-l{grid-template-columns:1fr}}
+#wiz .ftb b{white-space:nowrap}
+.f2bm2-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.f2bm2-frv{flex:none;padding:5px 12px;border-radius:999px;background:#e6efe3;color:#23412a;font-size:13px;font-weight:800;letter-spacing:.02em}
+.f2bm2-sub{margin:-6px 0 2px;font-size:15px;line-height:1.4;color:#5b6b61}
+.f2bm2 .f2bm-in{display:flex;flex-direction:column;gap:12px;margin-top:-4px}
+.f2bm2 .f2-txt{margin-top:0!important}
+/* löftena på en rad */
+.f2-ktrygg{flex-wrap:nowrap!important;gap:6px 14px!important;margin:0 0 4px!important;font-size:clamp(.74rem,.95vw,.92rem)!important;white-space:nowrap}
+.f2-ktrygg li{flex:none}
+/* sista steget utan skroll (Carl 25/12 01.40 och 01.58): allt syns, och den frivilliga rutan fyller ut höjden som finns */
+#wiz.f2-kund3 #wizscroll{padding-top:8px!important;padding-bottom:10px!important;display:flex!important;flex-direction:column!important}
+#wiz.f2-kund3 #wizscroll>.wiz-step.cfgstep{flex:1 0 auto!important}
+#wiz.f2-kund3 #wizscroll .wiz-step.cfgstep{margin-top:0!important;display:flex!important;flex-direction:column!important;min-height:100%!important;box-sizing:border-box;padding-bottom:4px!important}
+#wiz.f2-kund3 #wizscroll .qblock{margin:0 0 14px!important;padding-top:0!important;padding-bottom:0!important}
+#wiz.f2-kund3 #q-k-namn h2{margin:0 0 12px!important}
+#wiz.f2-kund3 .f2-trygg-upp{margin:0 0 16px!important;padding:0!important}
+#wiz.f2-kund3 #q-k-namn .field,#wiz.f2-kund3 #q-k-kontakt .field{margin:0!important;gap:6px!important;row-gap:6px!important}
+#wiz.f2-kund3 #q-k-namn .field>span,#wiz.f2-kund3 #q-k-kontakt .field>span{line-height:1.2!important;margin:0!important}
+#wiz.f2-kund3 #q-k-kontakt .f2kk2{gap:12px!important}
+#wiz.f2-kund3 #q-f2-mer{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;margin-bottom:12px!important}
+#wiz .f2bm3{flex:1 1 auto;display:flex;flex-direction:column;gap:12px!important;padding:18px 18px 16px!important;margin:0!important;border-radius:20px}
+.f2bm3-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.f2bm3-h{margin:0;font-family:var(--f-display,"EB Garamond",Georgia,serif);font-size:23px;line-height:1.1;color:#1f3a28}
+.f2bm3-rad{display:flex;gap:8px;align-items:center}
+.f2bm3-v{flex:none;flex-wrap:nowrap!important;gap:8px!important}
+#wiz .f2bm3 .f2bm-b{min-height:46px!important;padding:0 16px!important;font-size:15px!important;white-space:nowrap}
+#wiz .f2bm3 .f2bm3-ort{flex:1;min-width:0;height:46px!important;min-height:46px!important;font-size:15px!important;background:#fff!important}
+.f2bm3-txt{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+#wiz .f2bm3-txt textarea{flex:1 1 auto;width:100%;min-height:92px;max-height:300px;box-sizing:border-box;padding:12px 14px!important;border:1.5px solid #d9cfb8!important;border-radius:14px!important;background:#fff!important;color:#1f3a28!important;color-scheme:light;box-shadow:none!important;font:inherit;font-size:15px;line-height:1.45;resize:none;outline:none}
+#wiz .f2bm3-txt textarea::placeholder{color:#8b958e}
+#wiz .f2bm3-txt textarea:focus{border-color:#23412a!important;box-shadow:0 0 0 3px rgba(35,65,42,.12)!important}
+.f2bm3-bild{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#wiz .f2bm3-bild label.updrop,#wiz .f2bm3-bild label.drop{display:inline-flex!important;align-items:center;gap:8px;width:auto!important;min-height:40px!important;margin:0!important;padding:0 16px!important;border:1.5px solid #d9cfb8!important;border-radius:999px!important;background:#fff!important;outline:0!important;box-shadow:none!important;cursor:pointer;font-size:14px}
+#wiz .f2bm3-bild label.drop:hover{border-color:#23412a!important}
+#wiz .f2bm3-bild label.drop:focus-within{border-color:#23412a!important;box-shadow:0 0 0 3px rgba(35,65,42,.12)!important}
+#wiz .f2bm3-bild label.drop svg{width:18px!important;height:18px!important;margin:0!important;color:#3b7248}
+#wiz .f2bm3-bild label.drop br,#wiz .f2bm3-bild label.drop .muted{display:none!important}
+#wiz .f2bm3-bild label.drop b{font-weight:800;color:#23412a}
+.f2bm3-bt{font-size:13px;color:#7c8a81}
+.f2bm3-bild .att{flex-basis:100%;margin:0}
+#wiz.f2-kund3 #q-r-skicka{margin:0!important}
+#wiz.f2-kund3 #q-r-skicka .priv252{margin:0!important;font-size:12.5px!important;line-height:1.35!important}
+@media (max-width:1100px){.f2bm3-rad{flex-wrap:wrap}#wiz .f2bm3 .f2bm3-ort{flex-basis:100%}}
+@media (max-width:1380px){#wiz .f2bm3 .f2bm-b{padding:0 12px!important;font-size:14px!important}.f2bm3-bt{display:none}}
+/* Carl 02.00: på sista sidan behövs inte stallets namn, Ritning/3D/Stallgången och Ångra. Bladet flyttar upp. */
+body.f2 #cfgplan.pg-kund>.cfg-head{display:none!important}
+body.f2 #cfgplan.pg-kund>.fsheet{margin-top:6px}
+/* lägre skärmar: tätare, så att allt ändå syns */
+@media (max-height:900px){#wiz.f2-kund3 #q-k-namn .f2-kk{margin-bottom:4px!important}#wiz.f2-kund3 #q-k-namn h2{font-size:28px!important;margin-bottom:8px!important}#wiz.f2-kund3 .f2-trygg-upp{margin-bottom:12px!important}#wiz.f2-kund3 #wizscroll .qblock{margin-bottom:10px!important}#wiz.f2-kund3 #w-customer-name,#wiz.f2-kund3 #w-customer-email,#wiz.f2-kund3 #w-customer-phone{height:46px!important;min-height:46px!important}#wiz .f2bm3{padding:14px 16px!important;gap:10px!important}#wiz .f2bm3 .f2bm-b,#wiz .f2bm3 .f2bm3-ort{min-height:42px!important;height:42px!important}#wiz .f2bm3-txt textarea{min-height:70px}#wiz.f2-kund3 #wizscroll .wiz-step.cfgstep{padding-top:10px!important}}
+@media (max-height:800px){.f2bm3-txt{flex-direction:row!important;align-items:stretch}#wiz .f2bm3-txt textarea{flex:1 1 0!important;width:auto!important;min-width:0!important}.f2bm3-bild{flex:none;align-items:flex-end;flex-wrap:nowrap}.f2bm3-bt{display:none!important}.f2bm3-bild .att{display:none}#wiz .f2bm3-bild label.drop{padding:0 12px!important;white-space:nowrap}}
+@media (max-height:820px){#wiz.f2-kund3 #q-k-namn .f2-kk{display:none!important}#wiz.f2-kund3 #q-k-namn h2{font-size:25px!important}#wiz.f2-kund3 #w-customer-name,#wiz.f2-kund3 #w-customer-email,#wiz.f2-kund3 #w-customer-phone{height:42px!important;min-height:42px!important}#wiz.f2-kund3 #wizscroll .qblock{margin-bottom:8px!important}#wiz.f2-kund3 .f2-trygg-upp{margin-bottom:8px!important}#wiz .f2bm3-txt textarea{min-height:54px}#wiz .f2bm3-bild label.drop{min-height:36px!important}#wiz .f2bm3{gap:8px!important;padding:12px 14px!important}}
+/* 5: alla knappar som tar kunden till nästa steg är Myrbygröna med vit text */
+#wiz .wiz-foot .btn.btn[data-wnext],#wiz .wiz-foot [data-wnext][data-wnext],#wiz .wiz-foot .btn.lg.grow.f2-footsend,#wiz .wiz-foot .btn.lg.grow[data-v252send],#wiz .wiz-foot .btn.lg.grow[data-wsend],#q255 .q255-pri.f2n-go.f2n-go,.q255-pri.gold.f2n-go.f2n-go,body.f2 #wiz .wiz-foot .btn.btn[data-wnext],body.f2 #wiz .wiz-foot [data-wnext][data-wnext],body.f2 #wiz .wiz-foot .btn.lg.grow.f2-footsend,body.f2 #wiz .wiz-foot .btn.lg.grow[data-v252send],body.f2 #wiz .wiz-foot .btn.lg.grow[data-wsend],body.f2 #q255 .q255-pri.f2n-go.f2n-go,body.f2 .q255-pri.gold.f2n-go.f2n-go{background:#23412a!important;background-image:none!important;color:#fff!important;border-color:#23412a!important;box-shadow:0 10px 24px rgba(35,65,42,.26)!important}
+#wiz .wiz-foot .btn.btn[data-wnext]:hover,#wiz .wiz-foot [data-wnext][data-wnext]:hover,#wiz .wiz-foot .btn.lg.grow.f2-footsend:hover,#wiz .wiz-foot .btn.lg.grow[data-v252send]:hover,#wiz .wiz-foot .btn.lg.grow[data-wsend]:hover,#q255 .q255-pri.f2n-go.f2n-go:hover,.q255-pri.gold.f2n-go.f2n-go:hover,body.f2 #wiz .wiz-foot .btn.btn[data-wnext]:hover,body.f2 #wiz .wiz-foot [data-wnext][data-wnext]:hover,body.f2 #wiz .wiz-foot .btn.lg.grow.f2-footsend:hover,body.f2 #wiz .wiz-foot .btn.lg.grow[data-v252send]:hover,body.f2 #wiz .wiz-foot .btn.lg.grow[data-wsend]:hover,body.f2 #q255 .q255-pri.f2n-go.f2n-go:hover,body.f2 .q255-pri.gold.f2n-go.f2n-go:hover{background:#1a3021!important;color:#fff!important}
+#wiz .wiz-foot .btn.btn[data-wnext] svg,#wiz .wiz-foot [data-wnext][data-wnext] svg,#wiz .wiz-foot .btn.lg.grow.f2-footsend svg,#wiz .wiz-foot .btn.lg.grow[data-v252send] svg,#wiz .wiz-foot .btn.lg.grow[data-wsend] svg,#q255 .q255-pri.f2n-go.f2n-go svg,.q255-pri.gold.f2n-go.f2n-go svg,body.f2 #wiz .wiz-foot .btn.btn[data-wnext] svg,body.f2 #wiz .wiz-foot [data-wnext][data-wnext] svg,body.f2 #wiz .wiz-foot .btn.lg.grow.f2-footsend svg,body.f2 #wiz .wiz-foot .btn.lg.grow[data-v252send] svg,body.f2 #wiz .wiz-foot .btn.lg.grow[data-wsend] svg,body.f2 #q255 .q255-pri.f2n-go.f2n-go svg,body.f2 .q255-pri.gold.f2n-go.f2n-go svg{color:#fff!important;stroke:#fff!important}
+#wiz .wiz-foot [data-wnext]:disabled,body.f2 #wiz .wiz-foot [data-wnext]:disabled{opacity:.55}
+</style>
+<script>/* ===== Sista steget, lugnare (Carl 25/12 02.28) =====
+   Den frivilliga rutan är hopfälld igen: "Skriv något eller lägg till bilder" vecklar ut exakt det gamla (Berätta gärna mer + Lägg till bilder + Fäll ihop).
+   Platsen som blir över används till att lugna kunden: ritningen behöver inte vara perfekt, vi tar fram ett kostnadsförslag och ringer eller mejlar för att stämma av. */
+function f2BmHtml4() { const q = (D.ui && D.ui.q255) || {}, c = D.customer || {}, k = f2Kund(), e = f2Esc;
+  const ort = [c.zip, c.city].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  const HUS = [["finns", "Vi bygger om"], ["bygg", "Nybygge"]];
+  let bilder = 0; try { bilder = (D.attachments || []).length } catch (_) {}
+  const har = !!(String(k.txt || "").trim() || bilder), oppen = f2St().bmTxt != null ? !!f2St().bmTxt : har;
+  let bild = ""; try { bild = attachUI("Lägg till bilder", "Foto på stallet idag, en egen skiss eller ritning") } catch (_) {}
+  return `<section class="f2bm f2bm3 f2bm4" aria-labelledby="f2bm-h">
+    <div class="f2bm3-top"><p class="f2bm3-h" id="f2bm-h">Vill du berätta mer?</p><span class="f2bm2-frv">Frivilligt</span></div>
+    <div class="f2bm3-rad"><div class="f2bm-v f2bm3-v" role="group" aria-label="Finns stallet redan?">${HUS.map(([v, t]) => `<button type="button" class="f2bm-b" data-f2bmhus="${e(v)}" aria-pressed="${q.hus === v}">${e(t)}</button>`).join("")}</div>
+      <input class="input f2bm3-ort" type="text" id="w-customer-city" data-dpath="customer.city" value="${e(ort)}" placeholder="Var ligger stallet?" aria-label="Var ligger stallet? Ort eller postnummer" autocomplete="address-level2"></div>
+    ${oppen ? "" : f2BmKnapp(false, har)}
+    <div class="f2bm-in" id="f2bm-in"${oppen ? "" : " hidden"}><label class="f2-txt"><span>Berätta gärna mer</span><textarea data-f2k="txt" rows="3" placeholder="Till exempel storlek på boxarna, hästarna eller annat vi bör veta">${e(k.txt || "")}</textarea></label>${bild}</div>${oppen ? f2BmKnapp(true, har) : ""}</section>` }
+if (typeof F2_VISNING !== "undefined" && F2_VISNING) f2KundMer = function () { return f2BmHtml4() };
+const F2_LUGN_H = "Skicka in din ritning, vi tar det därifrån";
+function f2LugnHtml() { const bock = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>`;
+  const steg = [["Vi går igenom din ritning", "En stallplanerare tittar på allt du ritat"], ["Du får ett kostnadsförslag", "Kostnadsfritt, inom 1 till 5 arbetsdagar"], ["Vi ringer eller mejlar dig", "och stämmer av att det är så ni tänkt er"]];
+  return `<div class="f2-lugn" id="f2-lugn"><p class="f2-lugn-lead"><b>Ritningen behöver inte vara perfekt</b> och inget är bindande.</p>
+    <ol class="f2-lugn-steg">${steg.map(([t, u], i) => `<li><i aria-hidden="true">${i + 1}</i><b>${t}</b><span>${u}</span></li>`).join("")}</ol></div>` }
+function f2LugnFyll() { try { if (!f2On()) return; const n = document.getElementById("w-customer-name"); if (!n) return; const blk = document.getElementById("q-k-namn"), h = blk && blk.querySelector("h2"); if (!h) return;
+    if (h.textContent !== F2_LUGN_H) h.textContent = F2_LUGN_H;
+    if (!document.getElementById("f2-lugn")) h.insertAdjacentHTML("afterend", f2LugnHtml()) } catch (_) {} }
+try { new MutationObserver(f2LugnFyll).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+</script>
+<style>
+/* den frivilliga rutan växer inte längre, den är kompakt när den är hopfälld */
+#wiz.f2-kund3 #q-f2-mer{flex:none!important}
+#wiz .f2bm4{flex:none!important;gap:12px!important}
+#wiz .f2bm4 .f2bm-mer{margin:2px 0 0!important}
+#wiz .f2bm4 .f2bm-in{display:flex;flex-direction:column;gap:12px}
+#wiz .f2bm4 .f2bm-in[hidden]{display:none!important}
+#wiz .f2bm4 .f2-txt{margin:0!important}
+#wiz .f2bm4 .f2-txt textarea{background:#fff!important;color:#1f3a28!important;color-scheme:light}
+/* löftesraden ersätts av lugn-rutan */
+#wiz.f2-kund3 #q-f2-trygg,#wiz.f2-kund3 #q-k-namn .f2-kk{display:none!important}
+#wiz.f2-kund3 #q-k-namn h2{margin-top:2px!important}
+#wiz #f2-lugn.f2-lugn{display:block!important;width:100%;box-sizing:border-box;flex:none!important}
+#wiz #f2-lugn .f2-lugn-lead{display:block!important}
+#wiz #f2-lugn .f2-lugn-steg{display:grid!important}
+#wiz #f2-lugn .f2-lugn-bock{display:flex!important}
+.f2-lugn{margin:0;padding:14px 18px 12px;border-radius:18px;background:#eef3ea;border:1px solid #dbe6d6}
+.f2-lugn-lead{margin:0 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:1.4;color:#33463a}
+.f2-lugn-lead b{color:#1f3a28}
+.f2-lugn-steg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative}
+.f2-lugn-steg::before{content:"";position:absolute;left:14px;right:calc(33.333% - 14px);top:12px;border-top:1.5px dashed #a9bfa6}
+.f2-lugn-steg li{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+.f2-lugn-steg i{display:grid;place-items:center;width:26px;height:26px;margin-bottom:4px;border-radius:50%;background:#23412a;color:#fff;font-style:normal;font-weight:800;font-size:14px;box-shadow:0 0 0 4px #eef3ea}
+.f2-lugn-steg b{font-size:14.5px;line-height:1.25;color:#1f3a28}
+.f2-lugn-steg span{font-size:13px;line-height:1.3;color:#5b6b61}
+.f2-lugn-bock{display:flex;gap:18px;margin:10px 0 0;padding-top:9px;border-top:1px solid #dbe6d6;font-size:13.5px;color:#33463a}
+.f2-lugn-bock span{display:inline-flex;align-items:center;gap:6px}
+.f2-lugn-bock svg{width:15px;height:15px;fill:none;stroke:#9a7b2f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* autofyll gör fälten grå (Carl 25/12 02.52): fälten är alltid vita med mörk text */
+#wiz input.input,#wiz textarea{color-scheme:light}
+#wiz input:-webkit-autofill,#wiz input:-webkit-autofill:hover,#wiz input:-webkit-autofill:focus,#wiz input:-webkit-autofill:active,#wiz textarea:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1f3a28!important;caret-color:#1f3a28;transition:background-color 99999s ease 0s!important}
+#wiz input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #fff inset,0 0 0 3px rgba(35,65,42,.12)!important;box-shadow:0 0 0 1000px #fff inset,0 0 0 3px rgba(35,65,42,.12)!important}
+#wiz input:autofill{background:#fff!important;color:#1f3a28!important}
+@media (max-height:880px){#wiz.f2-kund3 #q-k-namn,#wiz.f2-kund3 #q-k-kontakt{row-gap:7px!important}#wiz.f2-kund3 #wizscroll .qblock{margin-bottom:7px!important}#wiz.f2-kund3 #q-k-namn h2{margin-bottom:4px!important}#wiz .f2bm4{padding-top:11px!important;padding-bottom:11px!important;gap:9px!important}#wiz .f2bm4 .f2bm-mer{margin:0!important}.f2-lugn{padding:12px 16px 11px}.f2-lugn-lead{margin-bottom:10px}}
+@media (max-height:820px){#wiz .f2-lugn-steg span{display:none}#wiz #f2-lugn.f2-lugn{padding:10px 14px 10px}#wiz .f2-lugn-lead{margin-bottom:8px}#wiz .f2-lugn-steg i{margin-bottom:2px}}
+@media (max-height:820px){.f2-lugn{padding:12px 14px 11px;margin-bottom:12px}.f2-lugn-lead{margin-bottom:10px;font-size:14px}.f2-lugn-steg span{font-size:12.5px}.f2-lugn-bock{margin-top:10px;padding-top:8px}}
+@media (max-width:1180px){.f2-lugn-steg b{font-size:13.5px}}
+</style>
 <script>/* Mätning i PostHog (Carl 24/12): vilka vyer kunden tittar på och hur länge, ljusvalet, och om reglagen och 3D används.
    Bara händelser, inget som syns eller ändrar verktyget. Rita: vy {vy, fran, tid (s i förra vyn)}, Rita: ljus {ljus}, Rita: vy används {vad} en gång per besök. */
 (()=>{const t=(e,p)=>{try{ph252(e,p)}catch(_){}},en={};let vy=null,t0=Date.now();
