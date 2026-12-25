@@ -17181,9 +17181,9 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 
 /* 4. Mina ritningar: kunden kan ha flera ritningar och prova olika lösningar. Allt sparas i kundens webbläsare. */
 const MR_KEY = "myrby.mina", MR_MAX = 12;
-let mrSenast = "", mrSkickadMark = false;
+let mrSenast = "", mrSkickadMark = false, mrAntal = -1;
 function mrLas() { try { const a = JSON.parse(localStorage.getItem(MR_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id && x.d && x.d.drawing) : [] } catch (_) { return [] } }
-function mrSkriv(a) { a = a.slice(0, MR_MAX); for (let n = a.length; n >= 1; n--) { try { localStorage.setItem(MR_KEY, JSON.stringify(a.slice(0, n))); return true } catch (_) {} } return false }
+function mrSkriv(a) { a = a.slice(0, MR_MAX); for (let n = a.length; n >= 0; n--) { try { localStorage.setItem(MR_KEY, JSON.stringify(a.slice(0, n))); mrAntal = n; return true } catch (_) {} } return false }
 const mrNyId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function mrNamnNytt(a) { let n = a.length + 1; const har = new Set(a.map(x => x.namn)); while (har.has("Ritning " + n)) n++; return "Ritning " + n }
 function mrHash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return t.length + ":" + h }
@@ -17208,12 +17208,12 @@ const MR_IC = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 const MR_SOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`;
 function mrKnapp() { try { const top = document.querySelector("#wiz .wiz-top"), sp = top && top.querySelector(".pubsave"); let b = top && top.querySelector("[data-mr]");
   const visa = !!(sp && isPublic() && D && D.ui && D.ui.kind === "stall" && (S.wizStep || 0) > 0 && !S.pubDone);
-  if (!visa) { if (b) b.remove(); return } const n = mrLas().length;
+  if (!visa) { if (b) b.remove(); return } if (mrAntal < 0) mrAntal = mrLas().length; const n = mrAntal;
   const html = `${MR_IC}<span>Mina ritningar</span>${n > 1 ? `<em>${n}</em>` : ""}`;
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "pubclose mr-knapp"; b.setAttribute("data-mr", ""); b.setAttribute("aria-label", "Mina ritningar"); b.title = "Mina ritningar"; sp.insertAdjacentElement("beforebegin", b) }
   if (b.dataset.k !== String(n)) { b.dataset.k = String(n); b.innerHTML = html } } catch (_) {} }
 function mrRad(x, nu) { const e = f2Esc, sum = sammanfattning286(x.d), tid = mrDatum(x.t);
-  const tagg = nu ? `<span class="mr-tag mr-nu">Öppen nu</span>` : x.skickad ? `<span class="mr-tag">Skickad till Myrby</span>` : "";
+  const tagg = (nu ? `<span class="mr-tag mr-nu">Öppen nu</span>` : "") + (x.skickad ? `<span class="mr-tag">Skickad till Myrby</span>` : "");
   return `<li class="mr-rad${nu ? " mr-ar-nu" : ""}" data-mrid="${e(x.id)}"><div class="mr-bild" aria-hidden="true">${mrBild(x.d)}</div>
     <div class="mr-text"><input class="mr-namn" value="${e(x.namn)}" maxlength="40" aria-label="Namn på ritningen" data-mrnamn="${e(x.id)}"><small>${e(sum)}</small><small>Sparad ${e(tid)}</small>${tagg}</div>
     <div class="mr-knappar">${nu ? "" : `<button type="button" class="mr-oppna" data-mroppna="${e(x.id)}">Öppna</button><button type="button" class="mr-bort" data-mrbort="${e(x.id)}" aria-label="Ta bort ${e(x.namn)}">${MR_SOP}</button>`}</div></li>` }
@@ -17247,13 +17247,13 @@ addEventListener("change", e => { const i = e.target.closest && e.target.closest
   x.namn = i.value.trim() || x.namn; i.value = x.namn; mrSkriv(a) }, true);
 addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-mrnamn]")) { e.preventDefault(); e.target.blur() } }, true);
 /* Välkommen tillbaka: de andra ritningarna står under den sparade */
-function mrValkommen() { try { const card = document.querySelector("#pubmodal .w286c"); if (!card || card.querySelector(".mr-w")) return; const a = mrLas(); if (!a.length) return;
+function mrValkommen() { try { const card = document.querySelector("#pubmodal .w286c"); if (!card || card.querySelector(".mr-w")) return; card.setAttribute("data-mrw", ""); const a = mrLas(); if (!a.length) return;
   let nuId = ""; try { nuId = (D && D.ui && D.ui.ritId) || ((pubLoad() || {}).d || {}).ui.ritId || "" } catch (_) {}
   const andra = a.filter(x => x.id !== nuId).sort((x, y) => y.t - x.t); if (!andra.length) return; const e = f2Esc;
   const rader = andra.slice(0, 3).map(x => `<button type="button" class="mr-wrad" data-mroppna="${e(x.id)}"><span class="mr-bild" aria-hidden="true">${mrBild(x.d)}</span><span class="mr-wt"><b>${e(x.namn)}</b><small>${e(sammanfattning286(x.d))}</small></span><i>Öppna</i></button>`).join("");
   const w = card.querySelector(".w286"), html = `<div class="mr-w"><small>Dina andra ritningar</small>${rader}${andra.length > 3 ? `<button type="button" class="mr-walla" data-mr>Visa alla ${a.length} ritningar</button>` : ""}</div>`;
   if (w) w.insertAdjacentHTML("afterend", html); else { const b = card.querySelector(".pm-btns"); if (b) b.insertAdjacentHTML("beforebegin", html) } } catch (_) {} }
-try { new MutationObserver(() => { mrKnapp(); mrValkommen() }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+let mrRaf = 0; try { new MutationObserver(() => { if (mrRaf) return; mrRaf = requestAnimationFrame(() => { mrRaf = 0; mrKnapp(); if (document.querySelector("#pubmodal .w286c:not([data-mrw])")) mrValkommen() }) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 </script>
 <style>
 /* Tillbaka till ritningen: samma ljusa kort, ingen skicka-puff runt den */
@@ -17275,7 +17275,7 @@ body.f2-puffpå #wiz .wiz-foot .f2rit{box-shadow:none!important;animation:none!i
 .mr-namn{font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;color:#1f3a28;border:1.5px solid transparent;border-radius:8px;padding:3px 6px;margin:-3px -6px 1px;background:transparent;width:100%;box-sizing:border-box;color-scheme:light}
 .mr-namn:hover{border-color:#e2d9c6}.mr-namn:focus{outline:none;border-color:#23412a;background:#fff}
 .mr-text small{font-size:13px;color:#5b6b61;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mr-tag{align-self:flex-start;margin-top:4px;padding:3px 9px;border-radius:999px;background:#f3ead6;color:#6b5420;font-size:12px;font-weight:800}
+.mr-tag{align-self:flex-start;display:inline-block;margin:4px 6px 0 0;padding:3px 9px;border-radius:999px;background:#f3ead6;color:#6b5420;font-size:12px;font-weight:800}
 .mr-tag.mr-nu{background:#23412a;color:#fff}
 .mr-knappar{display:flex;align-items:center;gap:6px}
 .mr-oppna{height:40px;padding:0 16px;border-radius:999px;border:0;background:#23412a;color:#fff;font-family:inherit;font-weight:800;font-size:14px;line-height:1;cursor:pointer}
