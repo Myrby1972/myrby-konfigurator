@@ -16957,6 +16957,34 @@ const F2_TVARN = /^(Fyll i|Ingången står framför|Boxen kan inte|Det gick inte
 { const _ta = toastAct174; toastAct174 = function () { try { const t = document.getElementById("toast"); if (t) t.classList.remove("varn") } catch (_) {} return _ta.apply(this, arguments) } }
 </script>
 <style>#toast.varn svg{color:#e0a84a}</style>
+<script>/* ===== Bättre flöde efter genomgången som besökare (Carl 24/12) ===== */
+/* Förklaringsrutorna: välkomstrutan i showroomet är den enda. Rutorna "Det behöver inte vara exakt", "En ingång till" och "En box till"
+   visas inte längre: kvittot efter varje ändring säger redan vad som hände ("Ingång tillagd. Dra den dit du vill ha den."), och det viktiga
+   ("exakta mått tar vi fram tillsammans") står i välkomstrutan. Rutan för Anteckning finns kvar, den förklarar ett verktyg. */
+{ const _pc = f2PlanCoach; f2PlanCoach = function () { try { const st = D.ui && D.ui.f2; if (st && st.intro18) { st.planCoach = 1; return } } catch (_) {} return _pc.apply(this, arguments) } }
+{ const _fi = f2Info; f2Info = function (nyc) { try { const st = D.ui && D.ui.f2; if (st && st.intro18 && (nyc === "ing" || nyc === "box")) { st.info = st.info || {}; st.info[nyc] = 1; return true } } catch (_) {} return _fi.apply(this, arguments) } }
+{ const _h = f2In18Html; f2In18Html = function () { return _h.apply(this, arguments).replace("Inget är bindande.</p>", "Det behöver inte vara exakt: måtten tar vi fram tillsammans när vi ringer. Inget är bindande.</p>") } }
+/* Skicka-puffen kommer inte mitt i 3D eller stallgången: rör kunden bilden väntar den tills kunden har stannat upp i 8 sekunder */
+{ const _pv = f2PuffVisa; let senast = 0;
+  addEventListener("pointerdown", e => { if (e.target && e.target.closest && e.target.closest("#cfgcanvas")) senast = Date.now() }, true);
+  addEventListener("input", e => { if (e.target && /^(walkpos|zoompos)$/.test(e.target.id || "")) senast = Date.now() }, true);
+  addEventListener("wheel", e => { if (e.target && e.target.closest && e.target.closest("#cfgcanvas")) senast = Date.now() }, { capture: true, passive: true });
+  f2PuffVisa = function (v) { try { const vy = (D.ui || {}).view, kvar = 8000 - (Date.now() - senast); if ((vy === "iso" || vy === "walk") && kvar > 0) { clearTimeout(f2PuffVisa.t); f2PuffVisa.t = setTimeout(() => { try { if (f2PuffSteg()) f2PuffVisa(v) } catch (_) {} }, kvar + 200); return false } } catch (_) {} return _pv.apply(this, arguments) } }
+/* Fråga 1: varningen om längden säger vilka rum den räknar med och att boxarna annars blir smalare (förut "och rummen" innan rummen valts,
+   och ritningen visade sedan alla boxar fast varningen sa färre) */
+{ const _ph = f2PlatsHtml; f2PlatsHtml = function (p) { let h = _ph.apply(this, arguments);
+  try { if (p && p.fel === "langd") { const st = f2St(), rum = (st.rum || []).map(x => String(x).toLowerCase()), rt = rum.length ? " med " + andList244(rum) : "";
+      h = h.split(" boxar och rummen").join(" boxar" + rt).replace(/(får inte plats i [^<]*? längd)(\.)<\/b>/, `$1 med vår förvalda boxbredd (${mm(f2Std())} mm)$2</b>`).replace(/(Det ryms \d+ boxar[^<]*?\.)/, `$1 Vill du ha ${p.n} ändå blir boxarna smalare.`) } } catch (_) {} return h } }
+/* Design: stolpar, dörrar, dekorbräda och kulor syns i 3D medan kunden väljer (i ritningen syns de inte). Kulor och dekorbräda i fotovinkeln.
+   Byter kunden själv till Ritning i Design får den vara kvar där. */
+const F2_DES3D = ["stolp", "f2dorr", "dekor", "f2kulor"];
+{ let sjalv = false, senast = "";
+  addEventListener("click", e => { const v = e.target && e.target.closest && e.target.closest("#wiz [data-view]"); if (v) { try { if (F2_DES3D.includes((wizPages()[S.wizStep] || {}).key)) sjalv = true } catch (_) {} } }, true);
+  const _rw = renderWiz; renderWiz = function () { try { if (f2On() && D.ui) { const k = (wizPages()[S.wizStep] || {}).key || "";
+      if (k !== senast) { senast = k; if (F2_DES3D.includes(k) && !sjalv && typeof drawLvl === "function" && drawLvl(wizPages()) >= 2) { if (D.ui.view === "plan") D.ui.view = "iso";
+          if ((k === "dekor" || k === "f2kulor") && D.ui.view === "iso") setTimeout(() => { try { const g = window.__gl3d; if (g && !sjalv && D.ui.view === "iso" && (wizPages()[S.wizStep] || {}).key === k && g.view !== "photo") g.photo(0) } catch (_) {} }, 1800) } } } } catch (_) {}
+    return _rw.apply(this, arguments) }; try { Object.keys(_rw).forEach(k => { try { renderWiz[k] = _rw[k] } catch (_) {} }); Object.defineProperty(renderWiz, "dir", { get() { return _rw.dir }, set(v) { _rw.dir = v } }) } catch (_) {} }
+</script>
 <script>/* Mätning i PostHog (Carl 24/12): vilka vyer kunden tittar på och hur länge, ljusvalet, och om reglagen och 3D används.
    Bara händelser, inget som syns eller ändrar verktyget. Rita: vy {vy, fran, tid (s i förra vyn)}, Rita: ljus {ljus}, Rita: vy används {vad} en gång per besök. */
 (()=>{const t=(e,p)=>{try{ph252(e,p)}catch(_){}},en={};let vy=null,t0=Date.now();
