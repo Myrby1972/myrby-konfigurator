@@ -13663,7 +13663,9 @@ const F2_FORM_MYRBY = { en: "En rad", tva: "Två rader", L: "L-format, boxar lä
 const f2Form = (n, f) => { f = f || "auto"; if (f === "auto") return n <= 3 ? "en" : "tva"; if (f === "tva" && n < 2) return "en"; if (f2ArL(f) && n < 3) return n < 2 ? "en" : "tva"; return f };
 const f2FormNamn = f => (F2_FORMER.find(x => x[0] === f) || ["", ""])[1];
 const f2FormSmall = f => f === "L" ? "L-format åt vänster" : f === "Lh" ? "L-format åt höger" : f2FormNamn(f).toLowerCase();
-function f2On() { try { return D && D.ui && D.ui.kind === "stall" && !/[?&]flode=gammalt/.test(location.search) } catch (_) { return false } }
+/* Showroomflödet gäller bara hemsidan (myrby.com, där MYRBY_PUBLIC alltid är satt). I Säljportalen gäller
+   ritverktygets säljarflöde med Exakta mått, Rita själv och Dra in, som med ?flode=gammalt (Carl 28/12). */
+function f2On() { try { return D && D.ui && D.ui.kind === "stall" && !(/[?&]flode=gammalt/.test(location.search) || !window.MYRBY_PUBLIC) } catch (_) { return false } }
 function f2St() { D.ui.f2 = D.ui.f2 || { n: 4, rum: ["Spolspilta", "Sadelkammare"], gen: false, exakt: false }; return D.ui.f2 }
 const f2Esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const f2Ic = (d, s = 30) => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -14563,7 +14565,7 @@ function f2BokaKort() {
 
 /* L-format: hörnets handtag visas även i showroomet, så att väggen mellan box 1 och gavelboxen går att dra (Carl 11/12).
    Från början tar box 1 hörnet. Dras väggen tillbaka blir hörnet tomt, och sedan kan gavelboxen dras upp i hörnet. */
-try { if (!/[?&]flode=gammalt/.test(location.search) && typeof RITSTEG278 !== "undefined" && Array.isArray(RITSTEG278)) F2_RAIL.forEach(k => { if (!RITSTEG278.includes(k)) RITSTEG278.push(k) }) } catch (_) {}
+try { if (!(/[?&]flode=gammalt/.test(location.search) || !window.MYRBY_PUBLIC) && typeof RITSTEG278 !== "undefined" && Array.isArray(RITSTEG278)) F2_RAIL.forEach(k => { if (!RITSTEG278.includes(k)) RITSTEG278.push(k) }) } catch (_) {}
 
 /* Dörrarna direkt i Front-kortet (Carl 14/12): åt vilket håll skjutdörrarna glider (Optimal) eller hur dörrarna är hängda, för alla
    med ett tryck utan att öppna något. "Vänd en box i taget" öppnar en liten plan där varje box vänds med ett tryck. */
@@ -14647,7 +14649,7 @@ function f2IntroHtml() {
 
 /* ================= Runda 2 (Carl 12/12): Anteckning i stället för Lapp, och tydligt att man skriver på ritningen ================= */
 const F2_PEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-if (!/[?&]flode=gammalt/.test(location.search) && typeof lappBtn260 === "function") {
+if (!(/[?&]flode=gammalt/.test(location.search) || !window.MYRBY_PUBLIC) && typeof lappBtn260 === "function") {
   lappBtn260 = function () { const n = lappar260(D.drawing).length, on = L260.lage;
     return `<button type="button" class="vm-btn lapp260-btn f2-ant${on ? " on" : ""}" data-l260="ny" aria-pressed="${on}" title="Skriv en anteckning direkt på ritningen"><i class="lapp260-ic" aria-hidden="true">${on ? "×" : F2_PEN}</i><span class="f2-ant-t"><b>${on ? "Tryck i ritningen" : "Anteckning"}</b><small>${on ? "där anteckningen ska sitta" : "Skriv direkt på ritningen"}</small></span>${n && !on ? `<em>${n}</em>` : ""}</button>` };
   const _lp = lappPop260; lappPop260 = function (e, lapp, ny) { const r = _lp.apply(this, arguments);
@@ -14738,7 +14740,7 @@ function f2Intresse() { document.querySelectorAll("#wiz .mmc .mmc-add").forEach(
   if (/^\+ Lägg till$/.test(t)) a.innerHTML = "+ Intresserad"; else if (/Tillagd$/.test(t)) a.innerHTML = a.innerHTML.replace("Tillagd", "Intresserad") }) }
 try { new MutationObserver(() => { if (f2On() && F2_VISNING && document.querySelector("#wiz .mmc .mmc-add")) f2Intresse() }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 /* tillvalen: sidan Gården (Något mer till gården) tas bort tills vidare */
-try { if (F2_VISNING && !/[?&]flode=gammalt/.test(location.search) && typeof TV223P !== "undefined") { const i = TV223P.findIndex(p => p.nav === "Gården"); if (i >= 0) TV223P.splice(i, 1) } } catch (_) {}
+try { if (F2_VISNING && !(/[?&]flode=gammalt/.test(location.search) || !window.MYRBY_PUBLIC) && typeof TV223P !== "undefined") { const i = TV223P.findIndex(p => p.nav === "Gården"); if (i >= 0) TV223P.splice(i, 1) } } catch (_) {}
 
 /* sista sidan: Döp boxarna, valfritt. Skriver kunden ett namn går ritningen till stallgången, vid den boxen. */
 function f2NamnHtml() { let n = ""; try { n = namesUI() } catch (_) {} if (!n) return "";
@@ -15967,7 +15969,7 @@ document.addEventListener("change", e => { const el = e.target.closest && e.targ
 const F2Q_KEY = "myrby.f2q";
 function f2qGlom() { try { localStorage.removeItem(F2Q_KEY) } catch (_) {} }
 function f2qLas() { try { const o = JSON.parse(localStorage.getItem(F2Q_KEY) || "null"); if (o && o.st && o.st.steg >= 1 && Date.now() - (o.t || 0) < 180 * 864e5) return o } catch (_) {} return null }
-const f2NyttFlode = () => !/[?&]flode=gammalt/.test(location.search);
+const f2NyttFlode = () => !(/[?&]flode=gammalt/.test(location.search) || !window.MYRBY_PUBLIC);
 function f2qSpara() { try { if (!isPublic() || !q255On() || !f2NyttFlode()) return; const st = window.__q255S; if (!st || !st.introSett || !(st.steg >= 1) || (S.wizStep || 0) > 0 || S.pubDone || f2HarShowroom()) return;
   const kopia = JSON.parse(JSON.stringify(st)); delete kopia.vant;
   localStorage.setItem(F2Q_KEY, JSON.stringify({ st: kopia, vag: (D.ui && D.ui.f2vag) || "", f2: (D.ui && D.ui.f2) || null, t: Date.now() })) } catch (_) {} }
