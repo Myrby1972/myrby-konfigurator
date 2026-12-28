@@ -17313,5 +17313,33 @@ addEventListener("click",e=>{const c=e.target&&e.target.closest;if(!c)return;con
   if(f)engang("3D "+f.dataset.gl)},!0);
 addEventListener("input",e=>{const a=e.target&&e.target.getAttribute&&e.target.getAttribute("aria-label")||"";if(/stallgången/i.test(a))engang("gå i stallgången");else if(/^Zooma/i.test(a))engang("zoom")},!0);
 addEventListener("pointerdown",e=>{try{if(!e.target.closest||!e.target.closest("#cfgcanvas canvas"))return;const v=vyNu();if(v==="iso"||v==="walk"){const x=e.clientX,y=e.clientY,m=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>12){engang(v==="iso"?"vrida 3D":"titta runt i stallgången");off()}},off=()=>{removeEventListener("pointermove",m,!0);removeEventListener("pointerup",off,!0)};addEventListener("pointermove",m,!0);addEventListener("pointerup",off,!0)}}catch(_){}},!0)})()</script>
+<script>/* ===== Mätning: box över 4 m (Carl 28/12, efter Täby 26/12) =====
+   Täby fick med egna mått en box på 6 000 mm på långsidan innan kunden hade dragit i något, men vägen dit är inte hittad.
+   Händelsen "Rita: jättebox" skickas en gång per box och sidladdning när en box blir bredare än 4 050 mm invändigt.
+   Den talar om hur stallet såg ut, kundens mått och val, de senaste händelserna och om kunden just drog i en kant eller skrev en bredd.
+   Bara mätning: ingenting i ritningen ändras. Bara hemsidan (isPublic). */
+(() => {
+  const SENAST = [], sagd = new Set(), GRANS = 4050;
+  let kantT = 0, t = 0;
+  { const _ft = f2Track; f2Track = function (ev, p) { try { SENAST.push(String(ev).replace("Rita: ", "") + (p && Object.keys(p).length ? " " + JSON.stringify(p).slice(0, 60) : "")); if (SENAST.length > 10) SENAST.shift() } catch (_) {} return _ft.apply(this, arguments) } }
+  { const _ra = rsApply; rsApply = function () { kantT = Date.now(); return _ra.apply(this, arguments) } }
+  const rad = (dr, k) => (dr.walls[k] || []).map(m => m.t === "box" ? Math.round(inW246(dr, m)) : m.t === "gap" ? `(${Math.round(+m.w || 0)})` : (m.name || m.t)).join(" ");
+  const koll = () => { try {
+    if (!isPublic() || !f2On() || !D || !D.drawing || !D.drawing.walls) return;
+    const dr = D.drawing, st = f2St(), k = f2Kund();
+    for (const v of ["N", "S", "W", "E"]) for (const m of (dr.walls[v] || [])) {
+      if (m.t !== "box" || sagd.has(m.id)) continue;
+      const w = inW246(dr, m); if (!(w > GRANS)) continue;
+      sagd.add(m.id);
+      const nr = (() => { try { const o = layout(dr).find(o => o.m && o.m.id === m.id); return o && o.nr || "" } catch (_) { return "" } })();
+      f2Track("Rita: jättebox", { bredd: Math.round(w), vagg: v, nr, L: Math.round(+dr.L), W: Math.round(+dr.W), form: st.form || "", n: st.n,
+        kundL: k.L || "", kundB: k.B || "", plats: (k.plats && k.plats.val) || "", front: dr.front || "",
+        rader: ["N", "S", "W", "E"].map(x => [x, rad(dr, x)]).filter(x => x[1]).map(x => x[0] + ": " + x[1]).join(" | "),
+        lagen: Object.entries(dr.cfg || {}).map(([x, c]) => x + "=" + (c && c.mode || "")).join(" "),
+        kant: kantT ? Math.round((Date.now() - kantT) / 1000) : -1, senaste: SENAST.slice(-8).join(" · "),
+        sida: ((wizPages()[S.wizStep] || {}).key) || "" }) } } catch (_) {} };
+  { const _rr = renderResume; renderResume = function () { const r = _rr.apply(this, arguments); clearTimeout(t); t = setTimeout(koll, 120); return r } }
+})();
+</script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27c"></script>
 </html>
