@@ -16834,8 +16834,11 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 /* Krav för att skicka: namn, e-post och telefon. Felen visas vid fälten. */
 function f2KravFel() { const c = D.customer || {}, name = String(c.name || "").trim(), ph = phoneDigits174(c.phone), em = String(c.email || "").trim();
   return { name: !name, email: !em ? "tom" : !mail252(em) ? "fel" : "", phone: !ph ? "tom" : ph.length < 6 ? "kort" : "" } }
+/* Kopian hos Myrby (Spara, PDF, Skriv ut, Dela) har bara namn och e-post och ska alltid gå fram. Telefonkravet gäller när kunden
+   skickar in ritningen (Carl 25/12 och 28/12). sparaKopia269 sätter D.ui.spara269 just före skicket; äldre än en minut räknas inte. */
+const f2Kopia = () => { try { const k = D.ui && D.ui.spara269; return !!k && Date.now() - (+k.at || 0) < 60000 } catch (_) { return false } };
 { const _ps28 = publicSend; publicSend = function () {
-  try { if (isPublic() && F2_VISNING && f2On() && D.ui && D.ui.kind === "stall") { const f = f2KravFel(), bad = [];
+  try { if (isPublic() && F2_VISNING && f2On() && D.ui && D.ui.kind === "stall" && !f2Kopia()) { const f = f2KravFel(), bad = [];
     if (f.name) bad.push(kundErr174("customer.name", "Skriv ditt namn så vet vi vem vi pratar med."));
     if (f.email) bad.push(kundErr174("customer.email", f.email === "tom" ? "Skriv din e-post så kan vi skicka förslaget." : "E-postadressen ser inte rätt ut."));
     if (f.phone) bad.push(kundErr174("customer.phone", f.phone === "tom" ? "Skriv ditt telefonnummer så kan vi ringa upp." : "Telefonnumret ser för kort ut."));
