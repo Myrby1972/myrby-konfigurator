@@ -16945,10 +16945,10 @@ body.f2-irpa #wiz .wiz-foot .in{flex-wrap:wrap;row-gap:10px}
   const fore = {}; Object.keys(dr.walls).forEach(k => (dr.walls[k] || []).forEach(m => { if (m && m.id) fore[m.id] = +m.w || 0 }));
   const sp = f2GavSpar(dr, st), r = _ra5.apply(this, arguments);
   const min = m => m.t === "box" ? F2M.minBox : m.t === "room" ? F2M.minRum : 0;
-  const fel = Object.keys(dr.walls).some(k => (dr.walls[k] || []).some(m => { const mn = m && min(m), w = +(m && m.w) || 0; return mn && w < mn - 1 && w < (fore[m.id] == null ? 1e9 : fore[m.id]) - 1 }));
+  let felId = null; const fel = Object.keys(dr.walls).some(k => (dr.walls[k] || []).some(m => { const mn = m && min(m), w = +(m && m.w) || 0; const b = mn && w < mn - 1 && w < (fore[m.id] == null ? 1e9 : fore[m.id]) - 1; if (b && !felId && m.t === "box") felId = m.id; return b }));
   if (!fel) return r;
   f2GavAter(dr, st, sp); try { autoAll(dr) } catch (_) {}
-  if (!st.f2minSagt) { st.f2minSagt = 1; try { toast(`Boxen kan inte bli smalare än ${mm(F2M.minBox)} mm. Vill du ha färre boxar kan du ta bort en.`) } catch (_) {} try { f2Track("Rita: minsta bredd", { vagg: st.k }) } catch (_) {} }
+  if (!st.f2minSagt) { st.f2minSagt = 1; let visad = false; try { visad = felId && typeof f2MinRuta === "function" && f2MinRuta(felId) } catch (_) {} if (!visad) try { toast(`Boxen kan inte bli smalare än ${mm(F2M.minBox)} mm. Vill du ha färre boxar kan du ta bort en.`) } catch (_) {} try { f2Track("Rita: minsta bredd", { vagg: st.k }) } catch (_) {} }
   const m = (dr.walls[st.k] || [])[st.i]; return m ? +m.w : r } }
 /* Bugg 4: "Ingången står framför box …" visas när läget är nytt, inte igen vid varje senare ändring (vrid box, lägg till box) */
 { const _ds = dibSoon244; dibSoon244 = function (force) { try { if (force && f2On()) force = false } catch (_) {} return _ds.call(this, force) } }
@@ -17340,6 +17340,90 @@ addEventListener("pointerdown",e=>{try{if(!e.target.closest||!e.target.closest("
         sida: ((wizPages()[S.wizStep] || {}).key) || "" }) } } catch (_) {} };
   { const _rr = renderResume; renderResume = function () { const r = _rr.apply(this, arguments); clearTimeout(t); t = setTimeout(koll, 120); return r } }
 })();
+</script>
+<style>/* Rutan när en box inte kan bli smalare och när hörnboxen förklaras (Carl 28/12) */
+#f2min{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:2147483600;width:min(440px,calc(100vw - 24px));padding:18px 18px 14px;border-radius:16px;background:#1f3a2a;color:#fff;font:15px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 14px 36px rgba(0,0,0,.3);animation:f2minIn .2s ease}
+@keyframes f2minIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#f2min{animation:none}}
+@media (max-width:900px){#f2min{bottom:150px}}
+#f2min .f2min-h{margin:0 28px 4px 0;font-size:17px;font-weight:700}
+#f2min .f2min-t{margin:0 0 12px;color:#dfe8e1}
+#f2min .f2min-k{display:flex;flex-wrap:wrap;gap:8px}
+#f2min button{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+#f2min .f2min-p{border:0;background:#dcc089;color:#1f3a2a}
+#f2min .f2min-s{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff}
+#f2min .f2min-x{position:absolute;top:8px;right:8px;min-height:36px;width:36px;padding:0;border:0;background:transparent;color:#fff;font-size:22px;font-weight:400}
+#f2min .f2min-f{margin:10px 0 0;font-size:13px;color:#b9c9bd}
+</style>
+<script>/* ===== När en box inte kan bli smalare, och hörnboxen förklaras (Carl 28/12, efter Täby 26/12) =====
+   Täby drog i väggen mellan box 1 och 2 cirka 20 gånger och fick varje gång bara "Boxen kan inte bli smalare …".
+   Box 2 var hörnboxen i L-format (16,7 m²), som tar hörnet enligt regeln 11/12. Ingen regel ändras här, bara förklaringar och knappar:
+   - Rutan säger vilken box som inte kan bli smalare och har knapparna Gör hörnet tomt (när en hörnbox står i raden),
+     Flytta boxen till den andra långsidan (bara när den får plats där, f2FlyttaTill) och Ta bort boxen (f2KryssBort).
+   - I ritningen står "Hörnbox" på boxen som tar hörnet. Trycker kunden på den förklaras den en gång.
+   - Gör hörnet tomt är samma som att dra väggen tillbaka (cornerSet), med kundens mått passas ritningen in igen (f2MattPassa), Ångra finns.
+   - Rutan "Det behöver inte vara exakt" täcker inte längre ritningen efter första ändringen.
+   Bara på hemsidan (isPublic) i showroomflödet. Säljportalen är oförändrad. */
+const f2HornPa = () => { try { return isPublic() && f2On() && F2_VISNING } catch (_) { return false } };
+/* boxarna som tar ett hörn: [{ id, key, k, nr }] */
+function f2Horn() { const dr = D.drawing, ut = []; if (!dr || !dr.walls) return ut;
+  try { cornerInfo(dr).filter(c => c.on).forEach(c => { const m = (dr.walls[c.row] || [])[c.rIdx]; if (m && m.t === "box") ut.push({ id: m.id, key: c.key, k: c.row, nr: (() => { try { return f2Nr(dr, m.id) } catch (_) { return "" } })() }) }) } catch (_) {}
+  return ut }
+const f2HornEl = id => [...document.querySelectorAll("#cfgcanvas svg.pretty [data-bmove]")].find(e => (e.getAttribute("data-bmove") || "").split("|")[1] === id);
+const f2Innanfor = (el, r) => { const b = el.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; return x >= r.x && x <= r.right && y >= r.y && y <= r.bottom };
+/* boxens yta som ritningen visar den, till exempel "16,67 m²" */
+const f2HornYta = id => { const el = f2HornEl(id); if (!el) return ""; const r = el.getBoundingClientRect(), t = [...document.querySelectorAll("#cfgcanvas svg.pretty text")].find(x => /m²/.test(x.textContent) && f2Innanfor(x, r)); return t ? t.textContent.trim() : "" };
+/* i ritningen står "Hörnbox" i stället för "Hästbox" på boxen som tar hörnet */
+function f2HornEtikett() { if (!f2HornPa()) return; f2Horn().forEach(h => { const el = f2HornEl(h.id); if (!el) return; const r = el.getBoundingClientRect();
+  document.querySelectorAll("#cfgcanvas svg.pretty text").forEach(x => { if (/^\s*hästbox\s*$/i.test(x.textContent) && f2Innanfor(x, r)) x.textContent = x.textContent.replace(/hästbox/i, m => m === m.toUpperCase() ? "HÖRNBOX" : "Hörnbox") }) }) }
+{ let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(f2HornEtikett, 60) }).observe(document.documentElement, { childList: true, subtree: true }) }
+/* Gör hörnet tomt: samma som att dra väggen tillbaka i ritningen */
+function f2HornTomt(key) { const dr = D.drawing; if (!dr || !key) return; const snap = JSON.stringify(dr), h = f2Horn().find(x => x.key === key);
+  cornerSet(dr, key, false); try { autoAll(dr) } catch (_) {} try { f2RestSist(dr) } catch (_) {}
+  try { if ((f2MattLas() || {}).L) f2MattPassa(dr) } catch (_) {} f2St().andrat = true;
+  try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() }
+  toastAct174(h && h.nr ? `Hörnet är tomt. Box ${h.nr} är en vanlig box nu` : "Hörnet är tomt", "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
+  try { f2Track("Rita: hörnet tomt", {}) } catch (_) {} }
+/* rutan, samma utseende för minsta bredd och hörnboxen */
+function f2MinRutaVisa(id, h, t, knappar, fot, till) { let el = document.getElementById("f2min"); if (el) el.remove();
+  el = document.createElement("div"); el.id = "f2min"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", h);
+  el.innerHTML = `<button type="button" class="f2min-x" data-f2min="stang" aria-label="Stäng">×</button><p class="f2min-h">${esc(h)}</p><p class="f2min-t">${esc(t)}</p>
+    <div class="f2min-k">${knappar.map((k, i) => `<button type="button" class="${i ? "f2min-s" : "f2min-p"}" data-f2min="${k[0]}"${k[2] ? ` data-v="${esc(k[2])}"` : ""}>${esc(k[1])}</button>`).join("")}</div>${fot ? `<p class="f2min-f">${esc(fot)}</p>` : ""}`;
+  el.dataset.id = id || ""; el.dataset.till = till || ""; document.body.appendChild(el);
+  clearTimeout(window.__f2minT); window.__f2minT = setTimeout(() => { const x = document.getElementById("f2min"); if (x && !x.matches(":hover")) x.remove() }, 16000) }
+/* en box kan inte bli smalare (anropas från kantdraget, se felId i f2-omslaget runt rsApply) */
+function f2MinRuta(id) {
+  const dr = D.drawing; if (!dr || !id) return false;
+  let k = null, m = null; for (const kk of ["N", "S", "W", "E"]) { const x = (dr.walls[kk] || []).find(y => y.id === id); if (x) { k = kk; m = x; break } }
+  if (!m || m.t !== "box") return false;
+  const nr = (() => { try { return f2Nr(dr, id) || "" } catch (_) { return "" } })(), namn = `Box ${nr}`.trim();
+  const till = k === "N" ? "S" : "N", tillNamn = (F2_VAGGNAMN[till] || "").replace("Långsida", "långsida");
+  const km = (() => { try { return f2MattLas() || {} } catch (_) { return {} } })();
+  /* får boxen plats på den andra långsidan? Med kundens mått måste den rymmas i väggen som den är (15/12). */
+  const ryms = (k === "N" || k === "S") && (() => { if (!km.L) return true; try { return wallLen2(dr, till) - used(dr, till) >= (+m.w || 0) - 1 } catch (_) { return false } })();
+  const fler = (() => { try { return f2Boxes(dr) > 1 } catch (_) { return true } })();
+  const horn = f2Horn().find(h => h.k === k && h.id !== id), hy = horn ? f2HornYta(horn.id) : "";
+  const knappar = [];
+  if (horn) knappar.push(["horn", "Gör hörnet tomt", horn.key]);
+  if (ryms) knappar.push(["flytta", `Flytta ${namn.toLowerCase()} till ${tillNamn}`]);
+  if (fler) knappar.push(["bort", `Ta bort ${namn.toLowerCase()}`]);
+  const t = (horn ? `Box ${horn.nr} tar hörnet och blir därför större${hy ? ` (${hy})` : ""}. Vill du ha en vanlig box där blir hörnet tomt. ` : "")
+    + (km.L ? `Stallet är ritat i dina mått, ${mm(km.L)} mm, så väggen står kvar. ` : "") + (horn ? "" : "Behöver du plats för något annat?");
+  f2MinRutaVisa(id, `${namn} kan inte bli smalare än ${mm(F2M.minBox)} mm`, t.trim(), knappar, "Exakta mått tar vi fram tillsammans när vi ringer.", till);
+  try { f2Track("Rita: minsta bredd ruta", { box: nr, knappar: knappar.map(x => x[0]).join(",") }) } catch (_) {}
+  return true }
+/* trycker kunden på hörnboxen förklaras den, en gång per box */
+{ const sett = new Set(), _ko = f2KortOppna; f2KortOppna = function (id, typ) { const r = _ko.apply(this, arguments);
+  try { if (f2HornPa() && (!typ || typ === "box") && !sett.has(id)) { const h = f2Horn().find(x => x.id === id); if (h) { sett.add(id); const y = f2HornYta(id);
+    f2MinRutaVisa(id, `Box ${h.nr} är en hörnbox`, `Den tar hörnet och blir därför större${y ? ` (${y})` : ""}. Vill du ha en vanlig box här blir hörnet tomt, och gavelboxen kan ta hörnet i stället.`, [["horn", "Gör hörnet tomt", h.key], ["stang", "Behåll hörnboxen"]]) } } } catch (_) {}
+  return r } }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2min]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const el = document.getElementById("f2min"), id = el && el.dataset.id, till = el && el.dataset.till; if (el) el.remove();
+  if (b.dataset.f2min === "bort" && id) f2KryssBort(id);
+  if (b.dataset.f2min === "flytta" && id && till) f2FlyttaTill(id, till);
+  if (b.dataset.f2min === "horn") f2HornTomt(b.dataset.v) }, true);
+/* rutan "Det behöver inte vara exakt" täcker inte ritningen efter första ändringen */
+{ const _pc = f2PlanCoach; f2PlanCoach = function () { if (f2HornPa()) { try { const st = D.ui && D.ui.f2; if (st) st.planCoach = true } catch (_) {} return } return _pc.apply(this, arguments) } }
 </script>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27c"></script>
 </html>
