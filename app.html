@@ -17125,12 +17125,18 @@ function f2BmHtml4() { const q = (D.ui && D.ui.q255) || {}, c = D.customer || {}
 if (typeof F2_VISNING !== "undefined" && F2_VISNING) f2KundMer = function () { return f2BmHtml4() };
 const F2_LUGN_H = "Skicka in din ritning, vi tar det därifrån";
 function f2LugnHtml() { const bock = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>`;
-  const steg = [["Vi går igenom din ritning", "En stallplanerare tittar på allt du ritat"], ["Du får ett kostnadsförslag", "Kostnadsfritt, inom 1 till 5 arbetsdagar"], ["Vi ringer eller mejlar dig", "och stämmer av att det är så ni tänkt er"]];
+  const steg = [["Vi går igenom din ritning", "En stallplanerare tittar på allt du ritat"], ["Du får ett kostnadsförslag", "Kostnadsfritt, inom 1 till 5 arbetsdagar"]];
   return `<div class="f2-lugn" id="f2-lugn"><p class="f2-lugn-lead"><b>Ritningen behöver inte vara perfekt</b> och inget är bindande.</p>
     <ol class="f2-lugn-steg">${steg.map(([t, u], i) => `<li><i aria-hidden="true">${i + 1}</i><b>${t}</b><span>${u}</span></li>`).join("")}</ol></div>` }
 function f2LugnFyll() { try { if (!f2On()) return; const n = document.getElementById("w-customer-name"); if (!n) return; const blk = document.getElementById("q-k-namn"), h = blk && blk.querySelector("h2"); if (!h) return;
     if (h.textContent !== F2_LUGN_H) h.textContent = F2_LUGN_H;
-    if (!document.getElementById("f2-lugn")) h.insertAdjacentHTML("afterend", f2LugnHtml()) } catch (_) {} }
+    if (!document.getElementById("f2-lugn")) h.insertAdjacentHTML("afterend", f2LugnHtml());
+    f2TelHint() } catch (_) {} }
+/* Carl 30/12: inget löfte om samtal i stegen, men en lugn rad vid telefonen så att ett samtal aldrig känns oväntat */
+function f2TelHint() { const t = document.getElementById("w-customer-phone"); if (!t || document.getElementById("f2-telhint")) return;
+  const g = t.closest(".fgrid"); if (!g) return;
+  g.insertAdjacentHTML("afterend", `<p class="f2-telhint" id="f2-telhint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11.5 11.5 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a1.6 1.6 0 0 1-1.7 1.6C11 18.4 5.6 13 5 5.2a1.6 1.6 0 0 1 1.6-1.7z"/></svg>Vi ringer bara om vi har en fråga om din ritning.</p>`);
+  t.setAttribute("aria-describedby", "f2-telhint") }
 try { new MutationObserver(f2LugnFyll).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
 </script>
 <style>
@@ -17425,5 +17431,14 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
 /* rutan "Det behöver inte vara exakt" täcker inte ritningen efter första ändringen */
 { const _pc = f2PlanCoach; f2PlanCoach = function () { if (f2HornPa()) { try { const st = D.ui && D.ui.f2; if (st) st.planCoach = true } catch (_) {} return } return _pc.apply(this, arguments) } }
 </script>
+<style>
+/* Carl 30/12: två steg i Skicka in-rutan, och raden under telefonfältet */
+#wiz #f2-lugn .f2-lugn-steg{grid-template-columns:repeat(2,minmax(0,1fr))}
+#wiz #f2-lugn .f2-lugn-steg::before{right:calc(50% - 19px)}
+#wiz .f2-telhint{display:flex;align-items:center;gap:7px;margin:8px 2px 0;font-size:13.5px;line-height:1.35;color:#4f5f55}
+#wiz .f2-telhint svg{flex:none;width:15px;height:15px;fill:none;stroke:#23412a;stroke-width:1.8;stroke-linejoin:round}
+/* låga skärmar: stegen och raden tar inte mer plats än de tre stegen gjorde */
+@media (max-height:860px){#wiz .f2-telhint{margin-top:3px;font-size:12.5px;line-height:1.25}#wiz #f2-lugn.f2-lugn{padding-top:8px;padding-bottom:8px}#wiz #f2-lugn .f2-lugn-lead{margin-bottom:5px}#wiz #f2-lugn .f2-lugn-steg i{margin-bottom:0}}
+</style>
 <script type="module" src="https://myrby1972.github.io/myrby-konfigurator/gl3d/gl3d.js?v=p27c"></script>
 </html>
