@@ -11456,6 +11456,9 @@ body.f2 .cfg.f2railon #cfgplan .ichips194{display:none!important}
 .f2-dr i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-weight:700}
 .f2-dr:disabled{opacity:.42;cursor:not-allowed}
 .f2-ghost{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;padding:9px 14px;border-radius:12px;background:var(--green);color:#fff;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+/* zoomraden tonas bort medan en box, ett rum eller en del dras, så att långsida B syns hela (Carl 2/1) */
+body.f2.f2-swapdrag #cfgcanvas>.zoom244,body.f2.f2-dragging #cfgcanvas>.zoom244{opacity:0!important;pointer-events:none!important}
+body.f2 #cfgcanvas>.zoom244{transition:opacity .15s ease}
 body.f2-dragging{cursor:grabbing;user-select:none}
 #cfgcanvas.f2-over{box-shadow:inset 0 0 0 3px #c9a86a;border-radius:12px}
 /* Ritning, 3D och Stallgången: samma pulserande guldring som punkterna i ritningen */
@@ -14161,6 +14164,15 @@ function f2Dra(v, pt) {
   const end = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.on) return; d.g.remove(); document.body.classList.remove("f2-dragging"); const c = document.getElementById("cfgcanvas"); if (c) c.classList.remove("f2-over");
     d.b.__f2skip = Date.now(); const p = e.type === "pointerup" ? pt(e) : null; if (p) f2Dra(d.v, { x: p.x, y: p.y }) };
   document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true) })();
+/* skuggan som följer fingret får aldrig bli kvar (Carl 2/1): på iPad kan ett andra finger starta en ny dragning innan den första
+   är slut, och då tappade verktyget bort den första skuggan. När inget finger eller ingen musknapp längre är nere finns ingen dragning,
+   så då tas alla skuggor och landningsrutan bort. Körs efter dragningarnas egna slut (bubblingsfasen). */
+(() => { const nere = new Set();
+  addEventListener("pointerdown", e => nere.add(e.pointerId), true);
+  const upp = e => { nere.delete(e.pointerId); if (nere.size) return;
+    setTimeout(() => { if (nere.size) return; document.querySelectorAll(".f2-ghost").forEach(g => g.remove()); document.querySelectorAll(".f2-landa").forEach(l => { l.hidden = true });
+      document.body.classList.remove("f2-swapdrag", "f2-dragging"); document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran")) }, 0) };
+  addEventListener("pointerup", upp); addEventListener("pointercancel", upp) })();
 
 /* tar kunden bort eller flyttar något i ritningen efter showroomet följer antalet ritningen */
 document.addEventListener("pointerdown", e => { if (!f2On()) return; const c = e.target.closest && e.target.closest("#cfgcanvas.v-plan"); if (c && F2_RAIL.includes((wizPages()[S.wizStep] || {}).key) && e.target.closest("svg.pretty [data-delx],svg.pretty .delx,svg.pretty g[data-id],svg.pretty [data-drag]")) f2St().andrat = true }, true);
