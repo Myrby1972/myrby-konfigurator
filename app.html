@@ -6716,7 +6716,7 @@ function gangDjup281(dr,k,gang){return Math.floor((dr.W-depthMax(dr,k==="N"?"S":
 function gangRad281(dr,k){return (dr.walls[k]||[]).some(m=>m.t==="box")}
 /* Som setBoxD gör med raden, men utan att rita om (används mitt i autoFill). */
 function gangSatt281(dr,k,d){dr.cfg[k].d=d;(dr.walls[k]||[]).forEach(m=>{if(m.t==="box"||(m.t==="room"&&!m.dset))m.d=d})}
-function gangToast281(t){clearTimeout(S.afT);S.afT=setTimeout(()=>{try{toast(t)}catch(_){}},80)}
+function gangToast281(t){clearTimeout(S.afT);S.afT=setTimeout(()=>{try{if(isPublic()&&document.getElementById("q255"))return;toast(t)}catch(_){}},80)} /* inte medan kunden är på startsidan eller i frågorna, där syns ingen ritning (Carl 1/1) */
 /* Kunden ändrar djupet: stannar vid gränsen, och blir stallgången smalare än rekommenderat säger rutan det direkt
    (informationsrutan i panelen kan ligga under kanten). */
 {const _sbd170=setBoxD;setBoxD=function(k,v){const dr=D.drawing;let stopp=0;if(dr&&dr.walls&&(k==="N"||k==="S")){const mx=Math.max(BOXD_MIN,gangDjup281(dr,k,GANG_MIN));if(+v>mx){v=mx;stopp=1;setTimeout(()=>{try{toast(`Djupet blir ${mm(mx)} mm. Djupare går inte, stallgången behöver vara minst ${mm(GANG_MIN)} mm.`)}catch(_){}},50)}}
@@ -11287,6 +11287,7 @@ function forraLank286() {
 }
 function forraOppna286(fran) {
   const o = forraLas286(); if (!o) return;
+  try { if (typeof mrSparaNu === "function") mrSparaNu(); } catch (_) {}
   try { const bar = document.getElementById("undo265"); if (bar) bar.remove(); } catch (_) {}
   try { window.__q255S = null; if (typeof q255Close === "function") q255Close(); } catch (_) {}
   try { localStorage.removeItem("myrby.pub2.forra"); } catch (_) {}
@@ -15987,9 +15988,13 @@ function f2Tillbaka() {
     if (ny) { ny.__q255 = 1; ny.onclick = () => { pubModalClose(); try { forraSpara286(saved) } catch (_) {} f2qGlom(); try { ph252("Rita: välkommen tillbaka", { val: "ny" }) } catch (_) {} pubReset() } }
     return }
   if (saved || document.getElementById("pubmodal")) return;
-  const q = f2qLas(); if (!q) return;
-  try { D.ui = D.ui || {}; if (q.f2) D.ui.f2 = q.f2; if (q.vag) D.ui.f2vag = q.vag; f2VagKlass();
-    window.__q255S = q.st; q255Open(q.st.steg); toast("Välkommen tillbaka! Du fortsätter där du slutade."); f2Track("Rita: tillbaka till frågorna", { steg: q.st.steg }) } catch (_) {} }
+  const q = f2qLas();
+  const fortsatt = () => { if (!q) return;
+    try { D.ui = D.ui || {}; if (q.f2) D.ui.f2 = q.f2; if (q.vag) D.ui.f2vag = q.vag; f2VagKlass();
+      window.__q255S = q.st; q255Open(q.st.steg); toast("Välkommen tillbaka! Du fortsätter där du slutade."); f2Track("Rita: tillbaka till frågorna", { steg: q.st.steg }) } catch (_) {} };
+  /* Mina ritningar (Carl 1/1): finns sparade ritningar visar mrTillbaka Välkommen tillbaka med dem. Den delen läses in längre ner i filen, så vi väntar in den. */
+  const vanta = n => { if (typeof mrTillbaka === "function") { if (!mrTillbaka(q, fortsatt)) fortsatt() } else if (n < 200) setTimeout(() => vanta(n + 1), 25); else fortsatt() };
+  vanta(0) }
 try { if (isPublic()) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", f2Tillbaka); else f2Tillbaka() } } catch (_) {}
 
 /* ===== Första gången i showroomet: handtagen pulserar en gång i Myrbygrönt, och växeln förklaras en gång ===== */
@@ -17190,63 +17195,138 @@ addEventListener("click", e => { const b = e.target.closest && e.target.closest(
   D.ui.view = "plan"; renderWiz.dir = -1; S.wizStep = i; try { saveD() } catch (_) {} renderWiz(); try { const ws = document.getElementById("wizscroll"); if (ws) ws.scrollTop = 0 } catch (_) {}
   f2Track("Rita: tillbaka till ritningen", { fran }) }, true);
 
-/* 4. Mina ritningar: kunden kan ha flera ritningar och prova olika lösningar. Allt sparas i kundens webbläsare. */
+/* 4. Mina ritningar: kunden kan ha flera ritningar och prova olika lösningar. Allt sparas i kundens webbläsare.
+   Carl 1/1 2027, efter livetestet: kunden ska alltid hitta tillbaka till sina ritningar.
+   - En påbörjad ritning (kunden är i frågorna) sparas i listan från fråga 2, som typ "fragor" med frågornas svar (samma form som myrby.f2q).
+     Id:t följer med i svaren (st.ritId), så att samma post blir ritningen när frågorna är klara.
+   - Välkommen tillbaka visas alltid när det finns sparade ritningar, även när ingen ritning var öppen (mrTillbaka, anropas från f2Tillbaka).
+   - Knappen Mina ritningar finns även på startsidan och frågorna, och rutan bredvid frågorna leder till alla ritningar.
+   - Tiden (t) är när kunden senast ändrade något. Att bara öppna eller titta ändrar den inte: hi är en hash av innehållet,
+     och efter att en ritning lästs in räknas inget som en ändring förrän kunden själv har tryckt eller skrivit något. */
 const MR_KEY = "myrby.mina", MR_MAX = 12;
-let mrSenast = "", mrSkickadMark = false, mrAntal = -1;
-function mrLas() { try { const a = JSON.parse(localStorage.getItem(MR_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id && x.d && x.d.drawing) : [] } catch (_) { return [] } }
-function mrSkriv(a) { a = a.slice(0, MR_MAX); for (let n = a.length; n >= 0; n--) { try { localStorage.setItem(MR_KEY, JSON.stringify(a.slice(0, n))); mrAntal = n; return true } catch (_) {} } return false }
+let mrSenast = "", mrSkickadMark = false, mrAntal = -1, mrIds = null, mrInput = 0, mrBas = null, mrQT = 0;
+const mrArFragor = x => !!(x && x.typ === "fragor" && x.q && x.q.st);
+function mrLas() { try { const a = JSON.parse(localStorage.getItem(MR_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.id && ((x.d && x.d.drawing) || mrArFragor(x))) : [] } catch (_) { return [] } }
+/* senast ändrad först, så att det alltid är den äldsta som får ge plats när listan är full */
+function mrSkriv(a) { a = a.slice().sort((x, y) => (y.t || 0) - (x.t || 0)).slice(0, MR_MAX);
+  for (let n = a.length; n >= 0; n--) { try { localStorage.setItem(MR_KEY, JSON.stringify(a.slice(0, n))); mrAntal = n; mrIds = a.slice(0, n).map(x => x.id); return true } catch (_) {} } return false }
 const mrNyId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function mrNamnNytt(a) { let n = a.length + 1; const har = new Set(a.map(x => x.namn)); while (har.has("Ritning " + n)) n++; return "Ritning " + n }
 function mrHash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return t.length + ":" + h }
+/* det kunden har valt och ritat, utan räknare och vyval som ändras av sig själva när ritningen visas */
+function mrInnehall(d) { try { const ui = d.ui || {}, f2 = Object.assign({}, ui.f2); Object.keys(f2).forEach(k => { if (/^seen|coach|puff/i.test(k)) delete f2[k] });
+  return mrHash(JSON.stringify([d.drawing, d.spec, d.customer, d.project, d.notes, d.items, d.extra, f2, ui.f2vag || ""])) } catch (_) { return "" } }
+function mrSvarHash(st) { const k = Object.assign({}, st); delete k.vant; delete k.fran; delete k.ritId; return mrHash(JSON.stringify(k)) }
+/* kunden trycker eller skriver (inte i rutorna som öppnar en ritning) */
+{ const ta = e => { try { if (e.target && e.target.closest && e.target.closest("#pubmodal")) return } catch (_) {} mrInput = Date.now() };
+  addEventListener("pointerdown", ta, true); addEventListener("keydown", ta, true) }
+/* efter att en ritning lästs in räknas skillnader som brus tills kunden själv gör något */
+{ const _pr = pubRestore; pubRestore = function () { const r = _pr.apply(this, arguments); try { mrBas = { id: D.ui.ritId || "", t0: Date.now() } } catch (_) {} return r } }
+try { if (isPublic() && D && D.ui && D.ui.ritId && !mrInput) mrBas = { id: D.ui.ritId, t0: Date.now() } } catch (_) {}
+/* frågorna är öppna och kunden har svarat på minst en */
+function mrFragorNu() { try { const st = window.__q255S; if (!isPublic() || !q255On() || !f2NyttFlode() || !document.getElementById("q255")) return null;
+  if (!st || !st.introSett || !(st.steg >= 2) || (S.wizStep || 0) > 0 || S.pubDone || f2HarShowroom()) return null; return st } catch (_) { return null } }
 function mrKanSpara() { try { return isPublic() && D && D.ui && D.ui.kind === "stall" && D.drawing && (S.wizStep || 0) > 0 && !S.pubDone } catch (_) { return false } }
+/* id för ritningen som är öppen nu: den påbörjade i frågorna eller ritningen i verktyget */
+function mrNuId() { try { if (document.getElementById("q255")) { const st = window.__q255S; return st && st.introSett && st.steg >= 1 && !f2HarShowroom() ? st.ritId || "" : "" } return (S.wizStep || 0) > 0 && D && D.ui ? D.ui.ritId || "" : "" } catch (_) { return "" } }
+function mrSparaFragor(st) { const a = mrLas(); if (!st.ritId) { st.ritId = mrNyId(); try { f2qSpara() } catch (_) {} }
+  const i = a.findIndex(x => x.id === st.ritId), g = i >= 0 ? a[i] : null, kopia = JSON.parse(JSON.stringify(st)); delete kopia.vant;
+  const q = { st: kopia, vag: (D.ui && D.ui.f2vag) || "", f2: (D.ui && D.ui.f2) || null }, h = mrHash(JSON.stringify(q)), hi = mrSvarHash(st); mrSenast = st.ritId;
+  if (g && g.h === h) return;
+  const andrad = !g || !mrArFragor(g) || g.hi !== hi;
+  const post = { id: st.ritId, namn: g ? g.namn : mrNamnNytt(a), t: andrad || !g ? Date.now() : g.t, step: 0, typ: "fragor", q, h, hi, skickad: 0 };
+  if (i >= 0) a.splice(i, 1); a.unshift(post); mrSkriv(a); mrKnapp() }
 function mrSparaNu(namn) { try {
   if (S && S.pubDone) { if (mrSenast && !mrSkickadMark) { const a = mrLas(), x = a.find(y => y.id === mrSenast); if (x) { x.skickad = Date.now(); mrSkriv(a) } mrSkickadMark = true } return }
+  const st = mrFragorNu(); if (st) { mrSkickadMark = false; return mrSparaFragor(st) }
   if (!mrKanSpara()) return; mrSkickadMark = false;
-  const a = mrLas(); if (!D.ui.ritId) D.ui.ritId = mrNyId(); const i = a.findIndex(x => x.id === D.ui.ritId);
-  const d = pubSlim(D), h = mrHash(JSON.stringify(d)), step = S.wizStep || 0; mrSenast = D.ui.ritId;
-  if (i >= 0 && a[i].h === h && a[i].step === step && !namn) return;
-  const post = { id: D.ui.ritId, namn: namn || (i >= 0 ? a[i].namn : mrNamnNytt(a)), t: Date.now(), step, d, h, skickad: i >= 0 ? a[i].skickad || 0 : 0 };
+  const a = mrLas();
+  /* frågorna är klara (eller överhoppade): den påbörjade posten blir ritningen */
+  if (!D.ui.ritId) { const q = window.__q255S; D.ui.ritId = q && q.ritId && a.some(x => x.id === q.ritId && mrArFragor(x)) ? q.ritId : mrNyId() }
+  const id = D.ui.ritId, i = a.findIndex(x => x.id === id), g = i >= 0 ? a[i] : null;
+  const d = pubSlim(D), h = mrHash(JSON.stringify(d)), hi = mrInnehall(d), step = S.wizStep || 0; mrSenast = id;
+  if (g && g.h === h && g.step === step && !namn) return;
+  const brus = mrBas && mrBas.id === id && !(mrInput > mrBas.t0);
+  const andrad = !g || !!namn || mrArFragor(g) || (!brus && !!g.hi && g.hi !== hi);
+  const post = { id, namn: namn || (g ? g.namn : mrNamnNytt(a)), t: andrad ? Date.now() : g.t, step, d, h, hi, skickad: g ? g.skickad || 0 : 0 };
   if (i >= 0) a.splice(i, 1); a.unshift(post); mrSkriv(a); mrKnapp() } catch (_) {} }
 setInterval(mrSparaNu, 4000); addEventListener("pagehide", () => mrSparaNu()); document.addEventListener("visibilitychange", () => { if (document.hidden) mrSparaNu() });
+/* varje svar i frågorna sparas direkt, inte först efter fyra sekunder */
+{ const _qr = q255Render; q255Render = function () { const r = _qr.apply(this, arguments); clearTimeout(mrQT); mrQT = setTimeout(() => mrSparaNu(), 350); return r } }
 /* den förra ritningen (Börja på en ny ritning sparade undan den) blir Ritning 1 */
 setTimeout(() => { try { if (!isPublic() || mrLas().length) return; const o = forraLas286(); if (!o || !o.d) return; const id = mrNyId(); o.d.ui = o.d.ui || {}; o.d.ui.ritId = id;
-  mrSkriv([{ id, namn: "Ritning 1", t: o.t || Date.now(), step: o.step || 1, d: o.d, h: "", skickad: 0 }]); try { localStorage.setItem("myrby.pub2.forra", JSON.stringify(o)) } catch (_) {} mrKnapp() } catch (_) {} }, 1200);
+  mrSkriv([{ id, namn: "Ritning 1", t: o.t || Date.now(), step: o.step || 1, d: o.d, h: "", hi: mrInnehall(o.d), skickad: 0 }]); try { localStorage.setItem("myrby.pub2.forra", JSON.stringify(o)) } catch (_) {} mrKnapp() } catch (_) {} }, 1200);
 function mrDatum(t) { const d = new Date(t || Date.now()), nu = new Date(), kl = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
   if (d.toDateString() === nu.toDateString()) return "i dag " + kl; const ig = new Date(nu); ig.setDate(nu.getDate() - 1); if (d.toDateString() === ig.toDateString()) return "i går " + kl;
   return d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" }) }
-function mrBild(d) { try { const dr = d.drawing, m = 450; return planPretty(dr, { lvl: 3 }).replace(/viewBox="[^"]*"/, `viewBox="${-m} ${-m} ${+dr.L + 2 * m} ${+dr.W + 2 * m}" preserveAspectRatio="xMidYMid meet"`) } catch (_) { return "" } }
+/* "7 boxar, två rader" och "fråga 3 av 6" för en påbörjad ritning */
+function mrFragorSum(x) { try { return f2qTxt(x.q.st)[0] } catch (_) { return "" } }
+function mrFragorVar(x) { const s = +x.q.st.steg || 1; return s > F2N ? "alla frågor besvarade" : `fråga ${s} av ${F2N}` }
+function mrSum(x) { return mrArFragor(x) ? mrFragorSum(x) : sammanfattning286(x.d) }
+/* skiss av en påbörjad ritning: boxarna i raderna (eller L-formen) och rummen i guld, som Ditt stall bredvid frågorna */
+function mrQSkiss(st) { const n = Math.max(1, +st.n || 1), fm = f2Form(n, st.form), rum = f2qRum(st.rum), L = f2ArL(fm);
+  const topp = fm === "en" ? n : Math.ceil(n / 2), ned = n - topp, rad = [Array(topp).fill(0), L ? [] : Array(ned).fill(0)];
+  rum.forEach((r, i) => rad[fm === "en" || L || i % 2 ? 0 : 1].push(1));
+  const kol = Math.max(rad[0].length, rad[1].length, 1), c = Math.min(14, 76 / kol), sida = L ? Math.min(ned, 3) : 0;
+  const x0 = (92 - kol * c) / 2, y1 = rad[1].length || L ? 8 : (66 - c) / 2, y2 = 58 - c, ut = [];
+  const ruta = (x, y, r) => ut.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(c - 2).toFixed(1)}" height="${(c - 2).toFixed(1)}" rx="1.5" fill="${r ? "#f3e3bf" : "#e7efe6"}" stroke="${r ? "#b39455" : "#7d8f80"}" stroke-width="1"/>`);
+  rad[0].forEach((r, i) => ruta(x0 + i * c, y1, r)); rad[1].forEach((r, i) => ruta(x0 + i * c, y2, r));
+  for (let i = 0; i < sida; i++) ruta(fm === "Lh" ? x0 + (kol - 1) * c : x0, y1 + (i + 1) * c, 0);
+  return `<svg viewBox="0 0 92 66" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${ut.join("")}</svg>` }
+function mrBild(x) { try {
+  if (mrArFragor(x)) return mrQSkiss(x.q.st);
+  const dr = x.d.drawing, m = 450; return planPretty(dr, { lvl: 3 }).replace(/viewBox="[^"]*"/, `viewBox="${-m} ${-m} ${+dr.L + 2 * m} ${+dr.W + 2 * m}" preserveAspectRatio="xMidYMid meet"`) } catch (_) { return "" } }
 const MR_IC = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M17 21H5a2 2 0 0 1-2-2V7"/></svg>`;
 const MR_SOP = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`;
-function mrKnapp() { try { const top = document.querySelector("#wiz .wiz-top"), sp = top && top.querySelector(".pubsave"); let b = top && top.querySelector("[data-mr]");
+function mrAntalNu() { if (mrAntal < 0 || !mrIds) { const a = mrLas(); mrAntal = a.length; mrIds = a.map(x => x.id) } return mrAntal }
+function mrKnappHtml(n) { return `${MR_IC}<span>Mina ritningar</span>${n > 1 ? `<em>${n}</em>` : ""}` }
+function mrKnapp() { try { mrQKnapp(); const top = document.querySelector("#wiz .wiz-top"), sp = top && top.querySelector(".pubsave"); let b = top && top.querySelector("[data-mr]");
   const visa = !!(sp && isPublic() && D && D.ui && D.ui.kind === "stall" && (S.wizStep || 0) > 0 && !S.pubDone);
-  if (!visa) { if (b) b.remove(); return } if (mrAntal < 0) mrAntal = mrLas().length; const n = mrAntal;
-  const html = `${MR_IC}<span>Mina ritningar</span>${n > 1 ? `<em>${n}</em>` : ""}`;
+  if (!visa) { if (b) b.remove(); return } const n = mrAntalNu();
   if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "pubclose mr-knapp"; b.setAttribute("data-mr", ""); b.setAttribute("aria-label", "Mina ritningar"); b.title = "Mina ritningar"; sp.insertAdjacentElement("beforebegin", b) }
-  if (b.dataset.k !== String(n)) { b.dataset.k = String(n); b.innerHTML = html } } catch (_) {} }
-function mrRad(x, nu) { const e = f2Esc, sum = sammanfattning286(x.d), tid = mrDatum(x.t);
-  const tagg = (nu ? `<span class="mr-tag mr-nu">Öppen nu</span>` : "") + (x.skickad ? `<span class="mr-tag">Skickad till Myrby</span>` : "");
-  return `<li class="mr-rad${nu ? " mr-ar-nu" : ""}" data-mrid="${e(x.id)}"><div class="mr-bild" aria-hidden="true">${mrBild(x.d)}</div>
-    <div class="mr-text"><input class="mr-namn" value="${e(x.namn)}" maxlength="40" aria-label="Namn på ritningen" data-mrnamn="${e(x.id)}"><small>${e(sum)}</small><small>Sparad ${e(tid)}</small>${tagg}</div>
+  if (b.dataset.k !== String(n)) { b.dataset.k = String(n); b.innerHTML = mrKnappHtml(n) } } catch (_) {} }
+/* på startsidan och frågorna: bara när det finns andra ritningar än den kunden är i */
+function mrQKnapp() { try { const hr = document.querySelector("#q255 .q258-hr"); if (!hr) return; let b = hr.querySelector("[data-mr]");
+  const n = isPublic() ? mrAntalNu() : 0, nu = mrNuId(), andra = n - (nu && mrIds.includes(nu) ? 1 : 0);
+  if (!(andra > 0)) { if (b) b.remove(); return }
+  if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "mr-qknapp"; b.setAttribute("data-mr", ""); b.setAttribute("aria-label", "Mina ritningar"); b.title = "Mina ritningar"; hr.insertAdjacentElement("afterbegin", b) }
+  if (b.dataset.k !== String(n)) { b.dataset.k = String(n); b.innerHTML = mrKnappHtml(n) } } catch (_) {} }
+function mrTaggar(x, nu) { const h = (nu ? `<span class="mr-tag mr-nu">Öppen nu</span>` : "") + (mrArFragor(x) ? `<span class="mr-tag mr-pab">Påbörjad · ${mrFragorVar(x)}</span>` : "") + (x.skickad ? `<span class="mr-tag">Skickad till Myrby</span>` : "");
+  return h ? `<span class="mr-taggar">${h}</span>` : "" }
+function mrRad(x, nu) { const e = f2Esc, sum = mrSum(x), rum = mrArFragor(x) && (+x.q.st.steg || 1) > 2 ? f2qTxt(x.q.st)[1] : "";
+  return `<li class="mr-rad${nu ? " mr-ar-nu" : ""}" data-mrid="${e(x.id)}"><div class="mr-bild" aria-hidden="true">${mrBild(x)}</div>
+    <div class="mr-text"><input class="mr-namn" value="${e(x.namn)}" maxlength="40" aria-label="Namn på ritningen" data-mrnamn="${e(x.id)}"><small>${e(sum + (rum ? " · " + rum : ""))}</small><small>Ändrad ${e(mrDatum(x.t))}</small>${mrTaggar(x, nu)}</div>
     <div class="mr-knappar">${nu ? "" : `<button type="button" class="mr-oppna" data-mroppna="${e(x.id)}">Öppna</button><button type="button" class="mr-bort" data-mrbort="${e(x.id)}" aria-label="Ta bort ${e(x.namn)}">${MR_SOP}</button>`}</div></li>` }
-function mrModal() { mrSparaNu(); const a = mrLas(), nuId = D && D.ui && D.ui.ritId;
+function mrModal() { mrSparaNu(); const a = mrLas(), nuId = mrNuId(), nu = a.find(x => x.id === nuId), iRitning = !!(nu && !mrArFragor(nu));
   const lista = a.slice().sort((x, y) => (y.id === nuId) - (x.id === nuId) || y.t - x.t);
   const m = pubModal(`<button type="button" class="pm-x" data-pmclose aria-label="Stäng">${svg("close", 18)}</button><div class="mr">
     <h2>Mina ritningar</h2><p class="mr-ingress">Rita gärna flera lösningar och jämför. Ritningarna sparas här i din webbläsare.</p>
     <ul class="mr-lista">${lista.map(x => mrRad(x, x.id === nuId)).join("")}</ul>
-    <div class="pm-btns"><button type="button" class="btn lg mr-kopia" data-mrkopia>${MR_IC} Prova en annan lösning</button></div>
-    <p class="mr-hjalp">Gör en kopia av ritningen du har öppen. Ändra fritt, den du har nu finns kvar här.</p>
-    <button type="button" class="w286-ny mr-ny" data-mrny>Börja på en ny ritning från början</button></div>`);
-  m.querySelector(".pm-card").classList.add("mr-card"); f2Track("Rita: mina ritningar", { val: "visad", antal: a.length }) }
+    ${iRitning ? `<div class="pm-btns"><button type="button" class="btn lg mr-kopia" data-mrkopia>${MR_IC} Prova en annan lösning</button></div>
+    <p class="mr-hjalp">Gör en kopia av ritningen du har öppen. Ändra fritt, den du har nu finns kvar här.</p>` : ""}
+    ${nuId ? `<button type="button" class="w286-ny mr-ny" data-mrny>Börja på en ny ritning från början</button>` : ""}</div>`);
+  m.classList.add("mr-over"); m.querySelector(".pm-card").classList.add("mr-card");
+  f2Track("Rita: mina ritningar", { val: "visad", antal: a.length, fran: document.getElementById("q255") ? "fragor" : "ritning" }) }
+/* öppna en påbörjad ritning: tillbaka till samma fråga med svaren ifyllda */
+function mrOppnaFragor(o) { pubReset(); const st = JSON.parse(JSON.stringify(o.q.st)); st.ritId = o.id; st.introSett = 1;
+  try { D.ui = D.ui || {}; if (o.q.f2) D.ui.f2 = JSON.parse(JSON.stringify(o.q.f2)); if (o.q.vag) D.ui.f2vag = o.q.vag; f2VagKlass() } catch (_) {}
+  window.__q255S = st; q255Open(st.steg); mrSenast = o.id }
 function mrOppna(id) { mrSparaNu(); const o = mrLas().find(x => x.id === id); if (!o) return;
-  try { const bar = document.getElementById("undo265"); if (bar) bar.remove() } catch (_) {}
-  try { window.__q255S = null; if (typeof q255Close === "function") q255Close() } catch (_) {}
-  pubModalClose(); S.pubDone = false; const d = JSON.parse(JSON.stringify(o.d)); d.ui = d.ui || {}; d.ui.ritId = o.id;
-  pubRestore({ d, step: o.step || 1, t: o.t }); try { f2VagKlass() } catch (_) {} mrSenast = o.id; mrKnapp();
-  toast(`${o.namn} är öppnad`); f2Track("Rita: mina ritningar", { val: "oppna" }) }
+  const fran = mrFragorNu(); try { const bar = document.getElementById("undo265"); if (bar) bar.remove() } catch (_) {}
+  pubModalClose(); S.pubDone = false;
+  if (mrArFragor(o)) mrOppnaFragor(o);
+  else {
+    /* den påbörjade ligger i listan, så frågornas egen kopia behövs inte längre */
+    try { if (fran && fran.ritId && mrLas().some(x => x.id === fran.ritId)) f2qGlom() } catch (_) {}
+    try { window.__q255S = null; if (typeof q255Close === "function") q255Close() } catch (_) {}
+    const d = JSON.parse(JSON.stringify(o.d)); d.ui = d.ui || {}; d.ui.ritId = o.id;
+    pubRestore({ d, step: o.step || 1, t: o.t }); try { f2VagKlass() } catch (_) {} mrSenast = o.id }
+  mrKnapp(); toast(`${o.namn} är öppnad`); f2Track("Rita: mina ritningar", { val: "oppna", typ: mrArFragor(o) ? "fragor" : "ritning" }) }
 function mrKopia() { mrSparaNu(); const a = mrLas(), gammal = a.find(x => x.id === D.ui.ritId), gNamn = gammal ? gammal.namn : "din förra ritning";
   D.ui.ritId = mrNyId(); const namn = mrNamnNytt(a); mrSparaNu(namn); try { pubStore() } catch (_) {} pubModalClose(); mrKnapp();
   toast(`${namn} är en kopia av ${gNamn}. Ändra fritt, ${gNamn} finns kvar under Mina ritningar.`); f2Track("Rita: mina ritningar", { val: "kopia" }) }
-function mrNy() { mrSparaNu(); pubModalClose(); try { f2qGlom() } catch (_) {} pubReset(); f2Track("Rita: mina ritningar", { val: "ny" }) }
+function mrNy() { mrSparaNu(); pubModalClose(); try { f2qGlom() } catch (_) {} window.__q255S = null; pubReset(); mrKnapp();
+  toast("Du börjar på en ny ritning. De andra finns kvar under Mina ritningar."); f2Track("Rita: mina ritningar", { val: "ny" }) }
 addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-mr],[data-mroppna],[data-mrbort],[data-mrkopia],[data-mrny]"); if (!t) return; e.preventDefault(); e.stopPropagation();
   if (t.matches("[data-mr]")) return mrModal();
   if (t.matches("[data-mroppna]")) return mrOppna(t.dataset.mroppna);
@@ -17257,14 +17337,61 @@ addEventListener("click", e => { const t = e.target.closest && e.target.closest(
 addEventListener("change", e => { const i = e.target.closest && e.target.closest("[data-mrnamn]"); if (!i) return; const a = mrLas(), x = a.find(y => y.id === i.dataset.mrnamn); if (!x) return;
   x.namn = i.value.trim() || x.namn; i.value = x.namn; mrSkriv(a) }, true);
 addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-mrnamn]")) { e.preventDefault(); e.target.blur() } }, true);
-/* Välkommen tillbaka: de andra ritningarna står under den sparade */
-function mrValkommen() { try { const card = document.querySelector("#pubmodal .w286c"); if (!card || card.querySelector(".mr-w")) return; card.setAttribute("data-mrw", ""); const a = mrLas(); if (!a.length) return;
+
+/* ---------- Välkommen tillbaka ---------- */
+/* rutan överst: den ritning kunden fortsätter med */
+function mrSenasteHtml(x) { const e = f2Esc, fr = mrArFragor(x), rad = [mrSum(x), fr ? mrFragorVar(x) : "", "ändrad " + mrDatum(x.t)].filter(Boolean).join(" · ");
+  return `<span class="mr-bild" aria-hidden="true">${mrBild(x)}</span><span class="mr-st"><small>Din senaste ritning</small><b>${e(x.namn)}${fr ? ` <em class="mr-tag mr-pab">Påbörjad</em>` : ""}</b><span>${e(rad)}</span></span>` }
+function mrAndraHtml(andra, alla) { const e = f2Esc; if (!andra.length) return "";
+  const rader = andra.slice(0, 3).map(x => `<button type="button" class="mr-wrad" data-mroppna="${e(x.id)}"><span class="mr-bild" aria-hidden="true">${mrBild(x)}</span><span class="mr-wt"><b>${e(x.namn)}${mrArFragor(x) ? ` <em class="mr-tag mr-pab">Påbörjad</em>` : ""}</b><small>${e([mrSum(x), mrArFragor(x) ? mrFragorVar(x) : "", "ändrad " + mrDatum(x.t)].filter(Boolean).join(" · "))}</small></span><i>Öppna</i></button>`).join("");
+  return `<div class="mr-w"><small>Dina andra ritningar</small>${rader}${andra.length > 3 ? `<button type="button" class="mr-walla" data-mr>Visa alla ${alla} ritningar</button>` : ""}</div>` }
+const mrValkommenText = (n, x) => n > 1 ? `Du har ${n} sparade ritningar. Fortsätt där du slutade.` : `Din stallritning från ${datum286(x.t)} är sparad. Fortsätt där du slutade.`;
+/* ingen ritning var öppen när kunden gick, men det finns sparade: q är frågornas svar om kunden var mitt i frågorna, fortsatt öppnar dem som förut.
+   Svarar false när det inte finns något att visa, då gör f2Tillbaka som förut. */
+function mrTillbaka(q, fortsatt) { try {
+  if (!isPublic() || document.getElementById("pubmodal")) return false;
+  const a = mrLas(), qId = q && q.st && q.st.ritId, andra0 = a.filter(x => x.id !== qId); if (!andra0.length) return false;
+  /* var kunden i frågorna är det den påbörjade kunden fortsätter med, annars den senast ändrade */
+  const senaste = q ? (a.find(x => x.id === qId) || { id: qId || "", namn: mrNamnNytt(a), t: q.t || Date.now(), typ: "fragor", q, skickad: 0 }) : andra0.slice().sort((x, y) => y.t - x.t)[0];
+  const andra = a.filter(x => x.id !== senaste.id).sort((x, y) => y.t - x.t), n = a.length + (a.some(x => x.id === senaste.id) ? 0 : 1);
+  /* bakom rutan syns startsidan, aldrig det gamla verktyget */
+  try { if (q255On() && !((S.wizStep || 0) > 0) && !document.getElementById("q255")) q255Open(1) } catch (_) {}
+  const m = pubModal(`<div class="pm-ic">${PUB_SAVE_IC}</div><h2>Välkommen tillbaka!</h2><p>${esc(mrValkommenText(n, senaste))}</p>
+    <div class="w286 mr-sen">${mrSenasteHtml(senaste)}</div>${mrAndraHtml(andra, n)}
+    <div class="pm-btns"><button type="button" class="btn gold lg" data-mrfort>Fortsätt med ${esc(senaste.namn)} ${svg("chev", 18)}</button></div>
+    <button type="button" class="w286-ny" data-mrwny>Börja på en ny ritning</button>`);
+  m.classList.add("mr-over"); const card = m.querySelector(".pm-card"); card.classList.add("w286c"); card.setAttribute("data-mrw", "");
+  /* frågorna eller startsidan ska alltid finnas bakom när rutan stängs */
+  const bakom = () => setTimeout(() => { try { if (q255On() && !((S.wizStep || 0) > 0) && !document.getElementById("q255") && !document.getElementById("pubmodal")) q255Open(1) } catch (_) {} }, 300);
+  m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-pmclose]")) bakom() });
+  m.querySelector("[data-mrfort]").onclick = () => { pubModalClose(); f2Track("Rita: välkommen tillbaka", { val: "fortsatt", lage: "mina", typ: senaste.typ === "fragor" ? "fragor" : "ritning" });
+    if (q) { fortsatt(); return } mrOppna(senaste.id) };
+  m.querySelector("[data-mrwny]").onclick = () => { pubModalClose(); f2Track("Rita: välkommen tillbaka", { val: "ny", lage: "mina" });
+    /* den påbörjade finns kvar i listan om kunden hunnit svara på något, och frågorna börjar om */
+    if (q) { try { if (qId && a.some(x => x.id === qId)) { f2qGlom(); window.__q255S = null; pubReset(); toast("Du börjar på en ny ritning. De andra finns kvar under Mina ritningar.") } else f2qGlom() } catch (_) {} }
+    bakom() };
+  f2Track("Rita: välkommen tillbaka", { val: "visad", lage: "mina", antal: n });
+  setTimeout(() => { try { m.querySelector("[data-mrfort]").focus() } catch (_) {} }, 60);
+  return true } catch (_) { return false } }
+/* Välkommen tillbaka när en ritning var öppen (welcome286): samma ruta överst, de andra ritningarna under, rätt datum och namn */
+function mrValkommen() { try { const card = document.querySelector("#pubmodal .w286c"); if (!card || card.hasAttribute("data-mrw")) return; card.setAttribute("data-mrw", ""); const a = mrLas(); if (!a.length) return;
   let nuId = ""; try { nuId = (D && D.ui && D.ui.ritId) || ((pubLoad() || {}).d || {}).ui.ritId || "" } catch (_) {}
-  const andra = a.filter(x => x.id !== nuId).sort((x, y) => y.t - x.t); if (!andra.length) return; const e = f2Esc;
-  const rader = andra.slice(0, 3).map(x => `<button type="button" class="mr-wrad" data-mroppna="${e(x.id)}"><span class="mr-bild" aria-hidden="true">${mrBild(x.d)}</span><span class="mr-wt"><b>${e(x.namn)}</b><small>${e(sammanfattning286(x.d))}</small></span><i>Öppna</i></button>`).join("");
-  const w = card.querySelector(".w286"), html = `<div class="mr-w"><small>Dina andra ritningar</small>${rader}${andra.length > 3 ? `<button type="button" class="mr-walla" data-mr>Visa alla ${a.length} ritningar</button>` : ""}</div>`;
-  if (w) w.insertAdjacentHTML("afterend", html); else { const b = card.querySelector(".pm-btns"); if (b) b.insertAdjacentHTML("beforebegin", html) } } catch (_) {} }
+  const nu = a.find(x => x.id === nuId), andra = a.filter(x => x.id !== nuId).sort((x, y) => y.t - x.t), n = a.length + (nu ? 0 : 1);
+  if (nu) { const w = card.querySelector(".w286"); if (w) { w.classList.add("mr-sen"); w.innerHTML = mrSenasteHtml(nu) }
+    const p = card.querySelector("h2 + p"); if (p) p.textContent = mrValkommenText(n, nu);
+    const go = card.querySelector("[data-pmgo]"); if (go) { const tn = [...go.childNodes].find(c => c.nodeType === 3 && c.textContent.trim()); if (tn) tn.textContent = `Fortsätt med ${nu.namn} ` } }
+  const html = mrAndraHtml(andra, n); if (!html) return;
+  const w = card.querySelector(".w286"); if (w) w.insertAdjacentHTML("afterend", html); else { const b = card.querySelector(".pm-btns"); if (b) b.insertAdjacentHTML("beforebegin", html) } } catch (_) {} }
+/* rutan bredvid frågorna: alla sparade ritningar, i stället för länken till bara den senaste (forraLank286) */
+function mrFragorLank() { try { if (!isPublic() || (S.wizStep || 0) > 0) return null; const nuId = mrNuId(), a = mrLas(), andra = a.filter(x => x.id !== nuId).sort((x, y) => y.t - x.t); if (!andra.length) return null;
+  const namn = andra.map(x => x.namn), siffror = namn.every(t => /^Ritning \d+$/.test(t)) && namn.length > 1, lista = andra.length > 3 ? `${andra.length} ritningar` : siffror
+    ? "Ritning " + namn.map(t => t.slice(8)).sort((x, y) => x - y).join(", ").replace(/, (\d+)$/, " och $1") : namn.join(", ").replace(/, ([^,]+)$/, " och $1");
+  return `<div class="q255-forra286 mr-fr"><small>Dina sparade ritningar</small><span>${f2Esc(lista)} finns kvar.</span><button type="button" data-mr>Visa mina ritningar (${a.length})</button></div>` } catch (_) { return null } }
+{ const _fl = forraLank286; forraLank286 = function () { const x = mrFragorLank(); return x === null ? _fl.apply(this, arguments) : x } }
 let mrRaf = 0; try { new MutationObserver(() => { if (mrRaf) return; mrRaf = requestAnimationFrame(() => { mrRaf = 0; mrKnapp(); if (document.querySelector("#pubmodal .w286c:not([data-mrw])")) mrValkommen() }) }).observe(document.body, { childList: true, subtree: true }) } catch (_) {}
+/* rutan bredvid frågorna ritades kanske innan den här delen var inläst */
+try { if (document.getElementById("q255") && window.__q255S && window.__q255S.steg >= 1) q255Render() } catch (_) {}
+try { mrValkommen(); mrKnapp() } catch (_) {}
 </script>
 <style>
 /* Tillbaka till ritningen: samma ljusa kort, ingen skicka-puff runt den */
@@ -17306,6 +17433,30 @@ body.f2-puffpå #wiz .wiz-foot .f2rit{box-shadow:none!important;animation:none!i
 .mr-wt{display:flex;flex-direction:column;min-width:0}.mr-wt b{font-size:14.5px;color:#1f3a28}.mr-wt small{font-size:12.5px;color:#5b6b61;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mr-wrad i{font-style:normal;font-weight:800;font-size:13px;color:#23412a}
 .mr-walla{align-self:center;border:0;background:none;color:#23412a;font-family:inherit;font-weight:800;font-size:13px;line-height:1;text-decoration:underline;cursor:pointer;padding:6px}
+/* Mina ritningar (Carl 1/1): rutorna som mina ritningar öppnar ligger över frågorna */
+#pubmodal.mr-over{z-index:2147483100}
+.mr-tag.mr-pab{background:#f3e3bf;color:#5e4818}
+.mr-taggar{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.mr-taggar .mr-tag{margin:0}
+/* Välkommen tillbaka: rutan överst med bild, namn och när den ändrades */
+.pubmodal .w286.mr-sen{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:center;text-align:left}
+.pubmodal .w286.mr-sen .mr-bild{width:74px;height:52px;background:#fff}
+.mr-st{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pubmodal .w286.mr-sen .mr-st small{font-size:.72rem}
+.pubmodal .w286.mr-sen .mr-st b{font-size:1.02rem;line-height:1.3}
+.mr-st>span{font-size:13.5px;line-height:1.35;color:#4d5b52}
+.mr-st .mr-tag,.mr-wt .mr-tag{margin:0 0 0 6px;padding:2px 8px;font-size:11.5px;vertical-align:2px;font-style:normal}
+/* knappen i toppen på startsidan och frågorna */
+#q255 .mr-qknapp{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 14px;border-radius:999px;border:1.5px solid rgba(239,230,211,.55);background:rgba(239,230,211,.08);color:#fff;font:700 14.5px Lato,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#q255 .mr-qknapp:hover{background:rgba(239,230,211,.2)}
+#q255 .mr-qknapp:focus-visible{outline:3px solid #c9a86a;outline-offset:2px}
+#q255 .mr-qknapp em{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#c9a86a;color:#1f3324;font-style:normal;font-size:12px;font-weight:800;box-sizing:border-box}
+@media (max-width:1240px){#q255 .mr-qknapp{padding:0 12px}#q255 .mr-qknapp span{display:none}}
+/* rutan bredvid frågorna */
+.q255-forra286.mr-fr{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:12px 14px;border:2px solid #dcc089;border-radius:14px;background:#fff;text-align:left}
+.q255-forra286.mr-fr small{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#7a5f26}
+.q255-forra286.mr-fr span{font-size:13.5px;line-height:1.4;color:#3e4d43}
+.q255-forra286.mr-fr button{align-self:flex-start;min-height:40px;padding:4px 0}
 </style>
 <script>/* Mätning i PostHog (Carl 24/12): vilka vyer kunden tittar på och hur länge, ljusvalet, och om reglagen och 3D används.
    Bara händelser, inget som syns eller ändrar verktyget. Rita: vy {vy, fran, tid (s i förra vyn)}, Rita: ljus {ljus}, Rita: vy används {vad} en gång per besök. */
