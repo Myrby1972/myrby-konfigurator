@@ -11459,6 +11459,25 @@ body.f2 .cfg.f2railon #cfgplan .ichips194{display:none!important}
 /* zoomraden tonas bort medan en box, ett rum eller en del dras, så att långsida B syns hela (Carl 2/1) */
 body.f2.f2-swapdrag #cfgcanvas>.zoom244,body.f2.f2-dragging #cfgcanvas>.zoom244{opacity:0!important;pointer-events:none!important}
 body.f2 #cfgcanvas>.zoom244{transition:opacity .15s ease}
+/* Lugn flytt (Carl 2/1): förhandsvisningen medan en box eller ett rum dras */
+#f2fh{position:fixed;inset:0;pointer-events:none;z-index:2147482000}
+body.f2fh-on #cfgcanvas svg.pretty{opacity:.2;transition:opacity .15s}
+body.f2fh-on .f2-landa{display:none!important}
+body.f2fh-on .f2-ghost{z-index:2147482500}
+.f2fh-del{position:fixed;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:2px;border-radius:3px;overflow:hidden;text-align:center;font:600 11px/1.15 Lato,system-ui,sans-serif;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+.f2fh-del span{overflow:hidden;text-overflow:ellipsis}
+.f2fh-box{background:#fffdf7;border:1.5px solid #4a3523;color:#2b2b2b}
+.f2fh-room{background:#e5eee5;border:1.5px solid #5d7a62;color:#22402a}
+.f2fh-drag{z-index:2;background:#ecd598;border:2.5px solid #b8892c;color:#1f3a2a;box-shadow:0 6px 18px rgba(31,58,42,.28)}
+.f2fh-gap{white-space:pre-line;font-size:10.5px;border:1.5px dashed #b8892c;background:repeating-linear-gradient(45deg,rgba(220,192,137,.2) 0 6px,transparent 6px 12px);color:#7d5f22;font-weight:500}
+.f2fh-langre{z-index:0;justify-content:flex-end;padding:10px 2px;border:2px dashed #b8892c;background:rgba(220,192,137,.24);color:#6f521a;writing-mode:vertical-rl;font-weight:600}
+.f2fh-box,.f2fh-room,.f2fh-gap{z-index:1}
+@media (prefers-reduced-motion:reduce){.f2fh-del{transition:none}}
+/* Korta stallet */
+#cfgcanvas>.f2-korta{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:999px;background:#1f3a2a;color:#fff;font:400 14px Lato,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);white-space:nowrap}
+#cfgcanvas>.f2-korta button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#dcc089;color:#1f3a2a;font:700 14px Lato,system-ui,sans-serif;cursor:pointer}
+#cfgcanvas>.f2-korta button:focus-visible{outline:3px solid #dcc089;outline-offset:2px}
+body.f2-swapdrag #cfgcanvas>.f2-korta,body.f2-kortpa #cfgcanvas>.f2-korta{display:none!important}
 body.f2-dragging{cursor:grabbing;user-select:none}
 #cfgcanvas.f2-over{box-shadow:inset 0 0 0 3px #c9a86a;border-radius:12px}
 /* Ritning, 3D och Stallgången: samma pulserande guldring som punkterna i ritningen */
@@ -14170,9 +14189,58 @@ function f2Dra(v, pt) {
 (() => { const nere = new Set();
   addEventListener("pointerdown", e => nere.add(e.pointerId), true);
   const upp = e => { nere.delete(e.pointerId); if (nere.size) return;
-    setTimeout(() => { if (nere.size) return; document.querySelectorAll(".f2-ghost").forEach(g => g.remove()); document.querySelectorAll(".f2-landa").forEach(l => { l.hidden = true });
+    setTimeout(() => { if (nere.size) return; document.querySelectorAll(".f2-ghost").forEach(g => g.remove()); document.querySelectorAll(".f2-landa").forEach(l => { l.hidden = true }); try { f2Forhand(null) } catch (_) {}
       document.body.classList.remove("f2-swapdrag", "f2-dragging"); document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran")) }, 0) };
   addEventListener("pointerup", upp); addEventListener("pointercancel", upp) })();
+/* Lugn flytt (Carl 2/1 2027, mockupen 28/12 https://claude.ai/artifact/PeSbASNCfjCdzeEMpWYEEd). Vellinge, Göteborg och Trollhättan
+   flyttade samma delar om och om igen: varje släpp ändrade stallets längd och skalan, och man såg inte var det skulle hamna.
+   1. Förhandsvisning medan man drar: flytten körs på en kopia av ritningen (flyttRad, samma kod som släppet) och raderna visas som de blir.
+   2. Fäster lätt på pekplatta: fästavståndet är minst 30 skärmpunkter (snapMm i modulen).
+   3. Stallet står still: en flytt gör aldrig stallet kortare. Kan det bli kortare visas "Korta stallet" (f2KortaKoll), med Ångra. */
+function f2FhRuta(M, x0, y0, x1, y1) { const a = [M.a * x0 + M.c * y0 + M.e, M.b * x0 + M.d * y0 + M.f], b = [M.a * x1 + M.c * y1 + M.e, M.b * x1 + M.d * y1 + M.f];
+  return { l: Math.min(a[0], b[0]), t: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]) } }
+const f2FhDjup = (dr, o) => +o.m.d || +((dr.cfg || {})[o.k] || {}).d || 3000;
+const f2FhM = v => (v / 1000).toLocaleString("sv-SE", { maximumFractionDigits: 1 });
+/* var delarna står i ritningen just nu (skärmpunkter), så att förhandsvisningen börjar där och glider till sina nya platser */
+function f2Fran() { const ut = {}; try { const sv = document.querySelector("#cfgcanvas svg.pretty"), M = sv.getScreenCTM(), dr = D.drawing;
+  layout(dr).filter(o => o.m && (o.k === "N" || o.k === "S") && (o.m.t === "box" || o.m.t === "room")).forEach(o => { const d = f2FhDjup(dr, o), s = +o.start, w = +o.m.w || 0;
+    ut[o.m.id] = f2FhRuta(M, s, o.k === "N" ? 0 : +dr.W - d, s + w, o.k === "N" ? d : +dr.W) }) } catch (_) {}
+  return ut }
+/* sim = { dr: kopian efter flytten, id: delen som dras }, null tar bort förhandsvisningen */
+function f2Forhand(sim, fran) { let lag = document.getElementById("f2fh");
+  if (!sim) { document.body.classList.remove("f2fh-on"); if (lag) lag.innerHTML = ""; return }
+  const sv = document.querySelector("#cfgcanvas svg.pretty"), M = sv && sv.getScreenCTM(); if (!M) return;
+  if (!lag) { lag = document.createElement("div"); lag.id = "f2fh"; lag.setAttribute("aria-hidden", "true"); document.body.appendChild(lag) }
+  document.body.classList.add("f2fh-on");
+  const dr = sim.dr, L0 = +D.drawing.L, delar = []; let lay = []; try { lay = layout(dr) } catch (_) { return }
+  lay.filter(o => o.m && (o.k === "N" || o.k === "S") && (o.m.t === "box" || o.m.t === "room" || (o.m.t === "gap" && +o.m.w >= 400))).forEach(o => {
+    const d = f2FhDjup(dr, o), s = +o.start, w = +o.m.w || 0, typ = o.m.t === "gap" ? "gap" : o.m.id === sim.id ? "drag" : o.m.t;
+    const namn = o.m.t === "box" ? `Box ${o.nr || ""}` : o.m.t === "room" ? (o.m.name || "Rum") : `ledigt\n${f2FhM(w)}\u00a0m`;
+    delar.push(Object.assign({ id: o.m.t === "gap" ? `g-${o.k}-${Math.round(s)}` : o.m.id, typ, namn }, f2FhRuta(M, s, o.k === "N" ? 0 : +dr.W - d, s + w, o.k === "N" ? d : +dr.W))) });
+  /* stallet blir längre: en guldkant där väggen hamnar */
+  if (+dr.L > L0 + 50) delar.push(Object.assign({ id: "langre", typ: "langre", namn: `Stallet blir ${f2FhM(+dr.L - L0)} m längre` }, f2FhRuta(M, L0, 0, +dr.L, +dr.W)));
+  const fanns = new Map([...lag.children].map(x => [x.dataset.id, x]));
+  delar.forEach(p => { let x = fanns.get(p.id); fanns.delete(p.id);
+    if (!x) { x = document.createElement("div"); x.dataset.id = p.id; x.innerHTML = "<span></span>"; lag.appendChild(x);
+      const g = (fran && fran[p.id]) || p; Object.assign(x.style, { left: g.l + "px", top: g.t + "px", width: g.w + "px", height: g.h + "px" }); void x.offsetWidth }
+    x.className = "f2fh-del f2fh-" + p.typ; x.firstChild.textContent = p.namn;
+    Object.assign(x.style, { left: p.l + "px", top: p.t + "px", width: p.w + "px", height: p.h + "px" }) });
+  fanns.forEach(x => x.remove()) }
+/* Korta stallet: bara när stallet kan bli minst en halv meter kortare, och aldrig av sig själv efter en flytt */
+function f2KortaKoll() { document.querySelectorAll(".f2-korta").forEach(x => x.remove());
+  try { if (!isPublic() || !F2_VISNING || !f2On() || !f2PlanOn() || !D.drawing || !(D.ui && D.ui.f2 && D.ui.f2.andrat)) return; if ((f2MattLas() || {}).L) return } catch (_) { return }
+  const cl = JSON.parse(JSON.stringify(D.drawing)); let ok = false; try { ok = f2Tight(cl) } catch (_) {}
+  const spar = +D.drawing.L - +cl.L; if (!ok || spar < 500) return;
+  const cv = document.getElementById("cfgcanvas"); if (!cv) return;
+  const b = document.createElement("div"); b.className = "f2-korta";
+  b.innerHTML = `<span>Stallet kan bli <b>${f2FhM(spar)} m</b> kortare</span><button type="button" data-f2korta>Korta stallet</button>`;
+  cv.appendChild(b) }
+addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-f2korta]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const snap = JSON.stringify(D.drawing), L0 = +D.drawing.L; try { f2Tight(D.drawing) } catch (_) {}
+  try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() }
+  toastAct174(`Stallet är nu ${mm(+D.drawing.L)} mm långt (förut ${mm(L0)})`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
+  f2Track("Rita: korta stallet", { spar: L0 - +D.drawing.L }) }, true);
+{ const _cr = cfgPanelRefresh; cfgPanelRefresh = function () { const r = _cr.apply(this, arguments); setTimeout(() => { try { f2KortaKoll() } catch (_) {} }, 30); return r } }
 
 /* tar kunden bort eller flyttar något i ritningen efter showroomet följer antalet ritningen */
 document.addEventListener("pointerdown", e => { if (!f2On()) return; const c = e.target.closest && e.target.closest("#cfgcanvas.v-plan"); if (c && F2_RAIL.includes((wizPages()[S.wizStep] || {}).key) && e.target.closest("svg.pretty [data-delx],svg.pretty .delx,svg.pretty g[data-id],svg.pretty [data-drag]")) f2St().andrat = true }, true);
@@ -14846,7 +14914,9 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
   const tillPlan = (x, y) => { const sv = svgEl(), m = sv && sv.getScreenCTM(); if (!m) return null; const pt = sv.createSVGPoint(); pt.x = x; pt.y = y; return pt.matrixTransform(m.inverse()) };
   const tillSkarm = (x, y) => { const sv = svgEl(), m = sv && sv.getScreenCTM(); if (!m) return null; return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f] };
   /* raden och platsen (mm längs raden) där den hamnar */
-  const mal = (cx, cy, mod, grab) => { const dr = D.drawing, p = tillPlan(cx, cy); if (!p) return null;
+  /* fästavståndet: 500 mm, men minst 30 skärmpunkter, så att det går att fästa med fingret på en iPad (på stående iPad var 500 mm 16 punkter) */
+  const snapMm = () => { try { const m = svgEl().getScreenCTM(), sc = Math.hypot(m.a, m.b); return sc > 0 ? Math.max(SNAP, 30 / sc) : SNAP } catch (_) { return SNAP } };
+  const mal = (cx, cy, mod, grab) => { const dr = D.drawing, p = tillPlan(cx, cy), SN = snapMm(); if (!p) return null;
     const dN = depthMax(dr, "N"), dS = depthMax(dr, "S"), k = p.y <= dN + 400 ? "N" : p.y >= dr.W - dS - 400 ? "S" : null; if (!k) return null;
     const base = wallBase(dr, k), w = +mod.w || 3500;
     if (p.x < base - 1500 || p.x > dr.L + 6000) return null;
@@ -14855,16 +14925,16 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
        en halv box från väggen och fäste inte ("ibland går det, ibland inte"). */
     const g = grab != null && isFinite(grab) ? Math.max(0, Math.min(w, grab)) : w / 2;
     let s = Math.max(base, p.x - g), fore = null;
-    if (s - base < SNAP) s = base;
+    if (s - base < SN) s = base;
     const gf = gavelFri(dr, k); if (s < gf.a) s = gf.a;
-    for (const it of its) { if (Math.abs(s - (it.s + it.w)) < SNAP) s = it.s + it.w; else if (Math.abs(s + w - it.s) < SNAP && it.s - w >= base) s = it.s - w }
+    for (const it of its) { if (Math.abs(s - (it.s + it.w)) < SN) s = it.s + it.w; else if (Math.abs(s + w - it.s) < SN && it.s - w >= base) s = it.s - w }
     /* intill en ingång: boxen fäster mot öppningens kant (Carl 13/12) */
-    let vidDorr = false; doors(dr).filter(d => d.k === k).forEach(d => { const a = +d.p - 60, b = +d.p + (+d.w || 0) + 60; if (Math.abs(s + w - a) < SNAP) { s = a - w; vidDorr = true } else if (Math.abs(s - b) < SNAP) { s = b; vidDorr = true } });
+    let vidDorr = false; doors(dr).filter(d => d.k === k).forEach(d => { const a = +d.p - 60, b = +d.p + (+d.w || 0) + 60; if (Math.abs(s + w - a) < SN) { s = a - w; vidDorr = true } else if (Math.abs(s - b) < SN) { s = b; vidDorr = true } });
     /* nära väggen i radens slut (eller 2 m framför gavelboxarna): den hamnar tight mot väggen (Carl 12/12) */
     { const slutV = isFinite(gf.b) ? gf.b : dr.L - rowOff(dr).b, fri = !its.some(it => it.s < slutV && it.s + it.w > slutV - w);
       /* med kundens mått står väggen still: dras boxen förbi väggen stannar den mot väggen */
       const fast = (() => { try { return !!(f2MattLas() || {}).L } catch (_) { return false } })();
-      if (fri && (Math.abs(s + w - slutV) < SNAP || (fast && s + w > slutV))) s = slutV - w }
+      if (fri && (Math.abs(s + w - slutV) < SN || (fast && s + w > slutV))) s = slutV - w }
     /* släppt vänster om en ingång (Carl 13/12): får boxen plats före ingången fäster den mot öppningen. Är det för trångt lägger den sig
        intill grannen, ingången flyttar till höger om den och det som stod efter ingången följer med. Väggen dras sedan in (f2Tight). */
     let dorr = null;
@@ -14897,21 +14967,26 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     dr0 = { m: q[2], k: q[0], x: e.clientX, y: e.clientY, p: e.pointerId, on: false, g: null, t: null, grab } }, true);
   addEventListener("pointermove", e => { if (!dr0 || e.pointerId !== dr0.p) return; e.preventDefault(); if (dr0.gavel) return;
     if (!dr0.on) { if (Math.hypot(e.clientX - dr0.x, e.clientY - dr0.y) < 6) return; dr0.on = true; document.body.classList.add("f2-swapdrag");
-      dr0.g = document.createElement("div"); dr0.g.className = "f2-ghost"; document.body.appendChild(dr0.g); elsOf(dr0.m.id).forEach(x => x.classList.add("f2-swapfran")) }
+      dr0.g = document.createElement("div"); dr0.g.className = "f2-ghost"; document.body.appendChild(dr0.g); elsOf(dr0.m.id).forEach(x => x.classList.add("f2-swapfran")); dr0.fran = f2Fran() }
     dr0.g.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 14}px)`;
     dr0.t = mal(e.clientX, e.clientY, dr0.m, dr0.grab); visa(dr0.t);
+    /* förhandsvisning: flytten körs på en kopia, bara när målet ändras */
+    try { const nyk = dr0.t ? [dr0.t.k, Math.round(dr0.t.s), dr0.t.fore || "", dr0.t.dorr ? 1 : 0].join(":") : "";
+      if (nyk !== dr0.fk) { dr0.fk = nyk; if (!dr0.t) f2Forhand(null); else { const cl = JSON.parse(JSON.stringify(D.drawing)), m = Object.values(cl.walls).flat().find(x => x && x.id === dr0.m.id);
+        /* kopian är ritningen medan flytten räknas, så att allt som läser D.drawing ser samma stall. Målet kopieras grunt: gb kan vara Infinity, som JSON gör till null */
+        window.__f2tyst = Date.now(); const ekta = D.drawing; let ok = false; try { D.drawing = cl; ok = !!m && flyttRad(cl, { m, k: dr0.k }, Object.assign({}, dr0.t, { dorr: dr0.t.dorr ? Object.assign({}, dr0.t.dorr) : null })) } finally { D.drawing = ekta }
+        f2Forhand(ok ? { dr: cl, id: dr0.m.id } : null, dr0.fran) } } } catch (_) {}
     dr0.g.textContent = dr0.t ? `${namn(dr0.m)} hamnar här${dr0.t.dorr ? ", ingången flyttar åt höger" : ""}` : `${namn(dr0.m)}: släpp längs en långsida` }, { capture: true, passive: false });
-  const slut = e => { if (!dr0 || (e.pointerId != null && e.pointerId !== dr0.p)) return; const d = dr0; dr0 = null; visa(null); document.body.classList.remove("f2-swapdrag"); if (d.g) d.g.remove();
-    document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran"));
-    if (!d.on) { if (e.type === "pointerup" && d.m.t === "box") f2KortOppna(d.m.id); else if (e.type === "pointerup" && d.m.t === "room") f2KortOppna(d.m.id, "rum"); return } const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m, d.grab) : null;
-    if (!t) { try { toast("Släpp längs en långsida, så hamnar den där") } catch (_) {} return }
-    const dr = D.drawing, snap = JSON.stringify(dr), ro = rowOff(dr); f2Las(dr);
+  /* själva flytten (samma för släppet och förhandsvisningen): d = { m: delen i dr, k: raden den kommer från }, t = målet från mal.
+     Svarar false när delen släpps där den redan står. */
+  const flyttRad = (dr, d, t) => {
+    const ro = rowOff(dr); f2Las(dr);
     /* boxar med standardmått före flytten ska ha det efter: en box som byter granne eller vägg får en stolpe mer eller mindre */
     const varStd = new Set(); try { layout(dr).forEach(o => { if (o.m && o.m.t === "box" && sizeOK(inW246(dr, o.m), dr.front)) varStd.add(o.m.id) }) } catch (_) {}
     /* nuvarande platser innan något flyttas */
     const pos = {}; RAD.forEach(k => { pos[k] = layout(dr).filter(o => o.k === k && o.m && (o.m.t === "box" || o.m.t === "room") && o.m.id !== d.m.id).map(o => ({ m: o.m, s: +o.start, w: +o.m.w || 0 })) });
     const o0 = layout(dr).find(o => o.m && o.m.id === d.m.id), s0 = o0 ? +o0.start : null, w0 = +d.m.w || 0;
-    if (t.k !== d.k) { d.m.d = t.d } else if (o0 && Math.abs(s0 - t.s) < 20) return;
+    if (t.k !== d.k) { d.m.d = t.d } else if (o0 && Math.abs(s0 - t.s) < 20) return false;
     /* platsen den lämnar stängs (Carl 14/12: dra = flytta, inget hål kvar och stallet växer inte i onödan).
        Det som stod efter den i samma rad flyttar in lika mycket, så mellanrum som kunden själv har lämnat står kvar.
        Släpps den längre bort i samma rad flyttar landningen in lika mycket. */
@@ -14938,11 +15013,18 @@ try { ["krubbor", "spolspilta", "solarium", "vaggbekladnad"].forEach(k => { if (
     try { autoAll(dr) } catch (_) {}
     try { Object.values(dr.walls).flat().forEach(m => { if (m.t === "box" && varStd.has(m.id) && !sizeOK(inW246(dr, m), dr.front)) m.w = cc246(dr, m, nearestSize(inW246(dr, m), dr.front)) }) } catch (_) {}
     try { f2Rymligt(dr) } catch (_) {}
-    f2RestSist(dr); f2Tight(dr);
+    f2RestSist(dr); return true };
+  const slut = e => { if (!dr0 || (e.pointerId != null && e.pointerId !== dr0.p)) return; const d = dr0; dr0 = null; visa(null); f2Forhand(null); document.body.classList.remove("f2-swapdrag"); if (d.g) d.g.remove();
+    document.querySelectorAll(".f2-swapfran").forEach(x => x.classList.remove("f2-swapfran"));
+    if (!d.on) { if (e.type === "pointerup" && d.m.t === "box") f2KortOppna(d.m.id); else if (e.type === "pointerup" && d.m.t === "room") f2KortOppna(d.m.id, "rum"); return } const t = e.type === "pointerup" ? mal(e.clientX, e.clientY, d.m, d.grab) : null;
+    if (!t) { try { toast("Släpp längs en långsida, så hamnar den där") } catch (_) {} return }
+    const dr = D.drawing, snap = JSON.stringify(dr);
+    if (!flyttRad(dr, d, t)) return;
+    /* stallet blir aldrig kortare av en flytt (Carl 2/1, mockupen 28/12): ritningen står still, Korta stallet erbjuds i stället */
     const st = f2St(); st.andrat = true; st.ovfOk = f2Sig();
     try { saveD() } catch (_) {} try { cfgPanelRefresh() } catch (_) { wizRefresh() }
     setTimeout(f2PlanCoach, 500);
-    toastAct174(`${d.m.t === "box" ? "Boxen" : (d.m.name || "Rummet")} har flyttats${t.dorr ? ", ingången flyttade med" : ""}`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
+    toastAct174(`${d.m.t === "box" ? "Boxen" : (d.m.name || "Rummet")} har flyttats${t.dorr ? ", ingången flyttade med" : ""}. Det behöver inte vara exakt`, "Ångra", () => { D.drawing = JSON.parse(snap); saveD(); try { cfgPanelRefresh() } catch (_) { wizRefresh() } });
     f2Track("Rita: flytta", { del: d.m.t === "box" ? "box" : d.m.name, rad: t.k }) };
   addEventListener("pointerup", slut, true); addEventListener("pointercancel", slut, true);
   addEventListener("keydown", e => { if (e.key === "Escape" && dr0) slut({ type: "cancel" }) }, true);
@@ -17571,7 +17653,8 @@ function f2MinRuta(id) {
   /* får boxen plats på den andra långsidan? Med kundens mått måste den rymmas i väggen som den är (15/12). */
   const ryms = (k === "N" || k === "S") && (() => { if (!km.L) return true; try { return wallLen2(dr, till) - used(dr, till) >= (+m.w || 0) - 1 } catch (_) { return false } })();
   const fler = (() => { try { return f2Boxes(dr) > 1 } catch (_) { return true } })();
-  const horn = f2Horn().find(h => h.k === k && h.id !== id), hy = horn ? f2HornYta(horn.id) : "";
+  /* boxen som dras kan själv vara hörnboxen (Trollhättan 1/1), annars en hörnbox i samma rad */
+  const horn = f2Horn().find(h => h.id === id) || f2Horn().find(h => h.k === k && h.id !== id), hy = horn ? f2HornYta(horn.id) : "";
   const knappar = [];
   if (horn) knappar.push(["horn", "Gör hörnet tomt", horn.key]);
   if (ryms) knappar.push(["flytta", `Flytta ${namn.toLowerCase()} till ${tillNamn}`]);
